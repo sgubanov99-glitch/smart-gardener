@@ -1,18 +1,35 @@
-// src/main.js — точка входа ревизии 2.116. Связывает слои каркаса.
-// 2.116: глобальный сброс мобильного масштаба к 1:1 после завершения ввода
-//        (focusout / change / закрытие клавиатуры) на всех экранах
-// 2.110: удалён мёртвый блок «Мой календарь»
-// 2.101: Книга отзывов и предложений (guestbookView)
-// 2.100: авто-подсказки погоды и прогноза (reminders.js)
-// 2.95: undo/redo схемы — снапшот-история (history.js), кнопки и Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z
-// 2.89: режимы погоды (WEATHER_MODES), тост при смене режима, погода в самопроверке
-// 2.88: автозапуск обучения, пока не пройдено до конца
-// 2.86: обучение — слайды Садовода и Цыпы
-// 2.85: параметр planting проброшен в календарь и обзор
+// src/main.js — точка входа (ревизия 3.79.4)
+// 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
+//      titleEl до 3 уровней с защитой «в скоупе нет кнопок строк» (titleEl — текстовый лист, svg лежит в обёртке)
+// 3.79.3: KPI-плитка цветов клонируется целиком (предок лейбла с числовым листом), дубль лейбла устранён
+// 3.79.2: столбец цветов = структурный клон столбца «Посаженные культуры» (стиль 1:1, строки-клоны с подменой)
+// 3.79: ОБЗОР: столбец «Посаженные цветы и декор» (культура · клумба, окно цветения / «цветёт сейчас»)
+//      и KPI-клон «N цветов и декора» рядом со счётчиком культур; кнопки «На схему» выделяют клумбу
+// 3.78: чипы компаньонов/сидератов (data-comp-filter/data-sid-filter из модулей) переключают
+//      внутренний фильтр так же, как кнопки типов; читаем .active ДО toggle-делегата в main,
+//      чтобы повторный клик по активному чипу сбрасывал фильтр в «Все»
+// 3.77: аналитический блок «Цветник»: KPI клумб, полоса непрерывности IV–X, подсказка по пробелам, статусы клумб,
+//      исполненность ухода; строка непрерывности в панели клумбы; демо-кадр в пузыре Цыпы
+// 3.74: Цветы/декор: данные с flower_tasks, core/flowerTasks.js в buildCalendarW,
+//      категории каталога, группы Советчика, бейдж «Цветовод», гард добавления в клумбу
+// 3.73: Топ-3 сорта по региону в примечании карточки культуры — core/varieties.js + data/varieties.json;
+//      стартовый набор: 10 овощных культур × 3–4 сорта × региональные предпочтения; цели variety_note_shown / variety_added
+// 3.72: ГИГИЕНА: setGbModerator-обёртка восстановлена (?mod=1); даты из core/dates.js; удалены мёртвые импорты
+//      (phaseMachine/compatibility/weather/regions/gamification/shareSheet) и мёртвые объявления (achGoalSent,
+//      onboardingSkip/Tracked, hapticsWanted-обёртка); ветка дробления закрыта: main.js — композиционный корень
+// 3.71: самопроверка __sgSelfTest → core/selftest.js (installSelfTest с агрегатором getRefs)
+// 3.70: PWA-обвязка → core/pwaUi.js; 3.69: демо-подсказки/авто-Цыпа → core/tsypaUi.js; 3.68: undo/redo UI → core/undoUi.js
+// 3.67: навигация → core/navUi.js; 3.66: кнопки шапки → core/persistenceUi.js; 3.65: вибро/поощрения → core/feedback.js
+// 3.64: мобильный каркас → ui/mobileShell.js; 3.63: авто-заметки → core/autoNotes.js; 3.62: история/оверлеи → ui/historyUi.js
+// 3.61: настройки схемы → ui/settingsUi.js; 3.60: открытка → ui/shareCardPreview.js; 3.59: регион-UI → core/regionUi.js
+// 3.58: онбординг → core/onboarding.js; 3.57: согласие v1.1/метрики → core/gbPrivacy.js; 3.56: Советчик → core/advisor.js
+// 3.55: карточки Обзора → core/overviewCards.js; 3.54: достижения → core/achievements.js
+// 3.53: консолидация; модули quest/briefing (3.45), notesFeed/shareSheet (3.46), quiz (3.48), seasonEvents/winterTasks/dates (3.49),
+//      companions (3.50), siderates (3.51); согласие Политики v1.1 (3.52); факт-окна/значки/миграции (3.43.2–3.45.1)
 import { createScheme, nextUniqueName } from './domain/scheme.js';
-import { buildCalendar, generateTasks } from './core/calendar.js';
-import { advancePhase } from './core/phaseMachine.js';
-import { loadCompatibility } from './core/compatibility.js';
+import { buildCalendar as buildCalendarBase, generateTasks } from './core/calendar.js';
+import { PHASE_META } from './core/phaseMachine.js';                        // 3.72: в main нужна только метка фазы для Обзора
+import { loadCompatibility } from './core/compatibility.js';                // 3.72: familyOf/pairResult живут в модуле достижений
 import { loadPlants } from './domain/plant.js';
 import { StorageService } from './storage/storage.js';
 import { createBot } from './bot/bot.js';
@@ -27,492 +44,1392 @@ import { createTsypa } from './ui/tsypa.js';
 import { createTutorialView } from './ui/tutorialView.js';
 import { createGuestbookView } from './ui/guestbookView.js';
 import { exportPosterPNG } from './core/exportPoster.js';
+import { exportPrint } from './core/exportPrint.js';
+import { exportShareCardPNG } from './core/shareCard.js';
 import { createHistory } from './core/history.js';
 import { createReminders } from './core/reminders.js';
-import { WEATHER_MODES } from './core/weather.js';
-import { APP_VERSION, CHANGELOG } from './core/changelog.js';
-
-/* --- утилита: глубокая обрезка пробелов --- */
+import { WEATHER_MODES } from './core/weather.js';                          // 3.72: isRainExcused живёт в модуле достижений
+import { APP_VERSION } from './core/changelog.js';
+import { swapEmojiInTextNodes } from './ui/icons.js';
+import { cropIconHTML } from './ui/ux.js';
+import { plantingRef } from './core/planting.js';
+import { ensureArtCache } from './core/artCache.js';
+import { regionList, regionOf, seasonBounds } from './core/regions.js';     // 3.72: остальное — в regionUi/advisor
+import { ensureProgress, dailyGoalState, ACHIEVEMENTS, checkAchievements } from './core/gamification.js';   // 3.72: остальное — в overviewCards/achievements
+import { todayISO, addDaysISO2, daysBetweenISO } from './core/dates.js';    // 3.72: общие утилиты дат
+import { createQuest, fmtQuestDate } from './core/quest.js';
+import { createBriefing } from './core/briefing.js';
+import { createQuiz } from './core/quiz.js';
+import { createNotesFeed } from './core/notesFeed.js';
+import { createSeasonEvents } from './core/seasonEvents.js';
+import { addWinterTasks } from './core/winterTasks.js';
+import { addFlowerTasks } from './core/flowerTasks.js';   // 3.74: задачи цветов/декор-кустарников
+import { createFlowerStats } from './core/flowerStats.js';   // 3.77: аналитический блок «Цветник»
+import { createCompanions, COMPANIONS } from './core/companions.js';
+import { createSiderates, SIDERATES } from './core/siderates.js';
+import { createAchievements, ACH_CONGRATS } from './core/achievements.js';
+import { createOverviewCards } from './core/overviewCards.js';
+import { createAdvisor } from './core/advisor.js';
+import { createGbPrivacy, GB_POLICY_VERSION } from './core/gbPrivacy.js';
+import { createOnboarding } from './core/onboarding.js';
+import { createRegionUi } from './core/regionUi.js';
+import { createShareCardPreview } from './ui/shareCardPreview.js';
+import { createSettingsUi } from './ui/settingsUi.js';
+import { createHistoryUi } from './ui/historyUi.js';
+import { createAutoNotes } from './core/autoNotes.js';
+import { createMobileShell } from './ui/mobileShell.js';
+import { createFeedback } from './core/feedback.js';
+import { createPersistenceUi } from './core/persistenceUi.js';
+import { createNavUi } from './core/navUi.js';
+import { createUndoUi } from './core/undoUi.js';
+import { createTsypaUi } from './core/tsypaUi.js';
+import { createPwaUi } from './core/pwaUi.js';
+import { createVarieties } from './core/varieties.js';   // 3.73: топ-3 сорта по региону — модуль
+import { installSelfTest } from './core/selftest.js';
+/* --- утилиты --- */
 function deepTrim(v){
   if (typeof v === 'string') return v.trim();
   if (Array.isArray(v)) return v.map(deepTrim);
-  if (v && typeof v === 'object') {
-    const r = {};
-    for (const [k, val] of Object.entries(v)) r[k.trim()] = deepTrim(val);
-    return r;
-  }
+  if (v && typeof v === 'object') { const r = {}; for (const [k, val] of Object.entries(v)) r[k.trim()] = deepTrim(val); return r; }
   return v;
 }
-
-/* --- безопасная привязка --- */
 function on(id, fn, ev){
   const el = document.getElementById(id);
-  if (el) el.addEventListener(ev || 'click', fn);
-  else console.warn('main.js: нет элемента #' + id);
+  if (el) el.addEventListener(ev || 'click', fn); else console.warn('main.js: нет элемента #' + id);
   return el;
 }
-
-/* --- экранирование для вставки имён в HTML --- */
-function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
-
-/* --- toast-уведомления --- */
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 function showToast(msg){
-  const t = document.getElementById('toast');
-  if (!t) return;
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(t._tm);
-  t._tm = setTimeout(()=>t.classList.remove('show'), 2400);
+  const t = document.getElementById('toast'); if (!t) return;
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tm); t._tm = setTimeout(()=>t.classList.remove('show'), 2400);
 }
-
-/* --- 2.116: сброс мобильного масштаба после завершения ввода --- */
+/* --- 3.22: цели Метрики --- */
+const METRIKA_ID = 111974153;
+let metricsDebugOn = null;
+function metricsDebug(){
+  if (metricsDebugOn !== null) return metricsDebugOn;
+  let v = false;
+  try { v = localStorage.getItem('sg-debug-metrics') === '1'; } catch(e){}
+  try { v = v || new URL(location.href).searchParams.get('debug') === '1'; } catch(e){}
+  metricsDebugOn = v; return v;
+}
+function trackGoal(name, params){
+  try { if (window.ym) window.ym(METRIKA_ID, 'reachGoal', name, params || {}); } catch(e){}
+  if (metricsDebug()) console.info('[metric]', name, params || '');
+}
+function trackStreak7(pr, today){
+  if (pr.streak.count !== 7) return;
+  try { if (localStorage.getItem('sg-metric-streak7') === today) return; localStorage.setItem('sg-metric-streak7', today); } catch(e){}
+  trackGoal('streak_7', { best: pr.streak.best });
+}
+/* --- 3.23: просмотры экранов --- */
+const SCREEN_TITLES = { 'screen-scheme':'Схема', 'screen-plants':'Растения', 'screen-calendar':'Календарь', 'screen-chat':'Чат', 'screen-stats':'Статистика' };
+function trackScreen(id){
+  const url = location.pathname + '?screen=' + String(id).replace('screen-','');
+  try { if (window.ym) window.ym(METRIKA_ID, 'hit', url, { title: 'Умный садовод — ' + (SCREEN_TITLES[id] || '') }); } catch(e){}
+  if (metricsDebug()) console.info('[metric] hit', url);
+}
 function resetMobileZoom(){
   try {
-    const vv = window.visualViewport;
-    if (vv && vv.scale <= 1.01) return; // масштаб не увеличен — не трогаем
-    const m = document.querySelector('meta[name="viewport"]');
-    if (!m) return;
+    const vv = window.visualViewport; if (vv && vv.scale <= 1.01) return;
+    const m = document.querySelector('meta[name="viewport"]'); if (!m) return;
     const old = m.getAttribute('content') || '';
     if (/maximum-scale=1(\D|$)/.test(old)) return;
     m.setAttribute('content', old + ', maximum-scale=1');
     setTimeout(()=>{ m.setAttribute('content', old); }, 150);
   } catch(e){}
 }
-function isFormEl(el){
-  if (!el || !el.tagName) return false;
-  const t = el.tagName.toLowerCase();
-  return t==='input' || t==='textarea' || t==='select';
+function resetViewOffset(){ try { if (window.scrollX !== 0) window.scrollTo(0, window.scrollY); resetMobileZoom(); } catch(e){} }
+function isFormEl(el){ if (!el || !el.tagName) return false; const t = el.tagName.toLowerCase(); return t==='input'||t==='textarea'||t==='select'; }
+document.addEventListener('focusout', (e)=>{ if (!isFormEl(e.target)) return; setTimeout(()=>{ if (!isFormEl(document.activeElement)) resetMobileZoom(); }, 250); });
+document.addEventListener('change', (e)=>{ if (!isFormEl(e.target)) return; setTimeout(resetMobileZoom, 300); });
+if (window.visualViewport) window.visualViewport.addEventListener('resize', ()=>{ if (!isFormEl(document.activeElement)) resetMobileZoom(); });
+function recalcNextId(){ scheme.nextId = scheme.objects.reduce((m,o)=>Math.max(m, o.id||0), 0) + 1; }
+/* --- ПК-режим / мобильная версия --- */
+const mobileModeToggle = document.getElementById('mobileModeToggle');
+function isTouch(){ return (navigator.maxTouchPoints || 0) > 0; }
+function mobileModeWanted(){ try { return localStorage.getItem('sg-mobile-mode') !== '0'; } catch(e){ return true; } }
+function applyMobileMode(){
+  const wantMobile = mobileModeWanted();
+  if (!wantMobile && isTouch()) {
+    document.documentElement.classList.add('fd');
+    const m = document.querySelector('meta[name="viewport"]');
+    if (m) m.setAttribute('content', 'width=1024, user-scalable=yes');
+  }
+  if (mobileModeToggle) mobileModeToggle.checked = wantMobile;
+  if (wantMobile && isTouch() && window.matchMedia && !window.matchMedia('(max-width:900px)').matches) {
+    setTimeout(()=>showToast('Отключите «Версию для ПК» в меню браузера (⋮) один раз'), 1200);
+  }
 }
-// фокус ушёл с поля и не перешёл на другое поле — возвращаем масштаб к 1:1
-document.addEventListener('focusout', (e)=>{
-  if (!isFormEl(e.target)) return;
-  setTimeout(()=>{ if (!isFormEl(document.activeElement)) resetMobileZoom(); }, 250);
-});
-// значение установлено (change) — возвращаем масштаб, даже если фокус ещё на поле
-document.addEventListener('change', (e)=>{
-  if (!isFormEl(e.target)) return;
-  setTimeout(resetMobileZoom, 300);
-});
-// клавиатура закрылась / вьюпорт изменился при увеличенном масштабе и без фокуса в поле
-if (window.visualViewport) {
-  window.visualViewport.addEventListener('resize', ()=>{
-    if (!isFormEl(document.activeElement)) resetMobileZoom();
-  });
-}
-
-/* --- домен --- */
+if (mobileModeToggle) mobileModeToggle.addEventListener('change', ()=>{ try { localStorage.setItem('sg-mobile-mode', mobileModeToggle.checked ? '1' : '0'); } catch(e){} location.reload(); });
+on('fdExit', function(){ try { localStorage.setItem('sg-mobile-mode','1'); } catch(e){} location.reload(); });
+applyMobileMode();
+/* --- домен и данные --- */
 const scheme = createScheme();
 scheme.completedTasks = scheme.completedTasks || {};
-
-/* --- данные --- */
+ensureProgress(scheme);
 const plants = deepTrim(await loadPlants());
-const compat = await loadCompatibility();
-let phases = {};
 try {
-  const res = await fetch('data/phases.json');
-  if (res.ok) phases = deepTrim(await res.json());
-} catch (e) { console.warn('phases.json не загрузился', e); }
-
-let planting = {};
-try {
-  const pres = await fetch('data/planting.json');
-  if (pres.ok) planting = deepTrim(await pres.json());
-} catch (e) { console.warn('planting.json не загрузился', e); }
-
-/* --- 2.86: слайды обучения --- */
-let tutorialSlides = [];
-try {
-  const tres = await fetch('data/tutorial.json');
-  if (tres.ok) tutorialSlides = await tres.json();
-} catch (e) { console.warn('tutorial.json не загрузился', e); }
-
-/* --- инлайним SVG-спрайт иконок --- */
-try {
-  const iconsRes = await fetch('assets/icons.svg');
-  if (iconsRes.ok) {
-    const iconsTxt = await iconsRes.text();
-    if (iconsTxt) document.body.insertAdjacentHTML('afterbegin', iconsTxt);
+  const rawRes = await fetch('data/plants.json', { cache: 'no-store' });
+  if (rawRes.ok){
+    const raw = await rawRes.json();
+    const srcByName = new Map((raw.plants || []).map(p => [String(p.name || '').trim().toLowerCase(), p]));
+    let tagged = 0;
+    plants.forEach(p => {
+      const src = srcByName.get(String(p.name || '').trim().toLowerCase());
+      if (src && Array.isArray(src.regions)){ p.regions = src.regions.map(x => String(x).trim()); tagged++; }
+      if (src){   // 3.76.1: цветочные флаги переживают нормализацию loadPlants
+        if (src.flower !== undefined) p.flower = !!src.flower;
+        if (src.decor !== undefined) p.decor = !!src.decor;
+        if (src.flower_tasks && typeof src.flower_tasks === 'object') p.flower_tasks = src.flower_tasks;
+      }
+    });
+    console.info('[region] regions восстановлены из plants.json:', tagged, 'культур');
   }
-} catch (e) { console.warn('icons.svg не загрузился', e); }
-
-/* --- сервисы --- */
+} catch(e){ console.warn('regions re-attach:', e); }
+const compat = await loadCompatibility();
+let compatRulesRaw = [];
+try {
+  const crres = await fetch('data/compatibility.json', { cache: 'no-store' });
+  if (crres.ok){ const cj = await crres.json(); compatRulesRaw = Array.isArray(cj.rules) ? cj.rules : []; }
+} catch(e){ console.warn('compatibility.json rules re-attach:', e); }
+let phases = {};
+try { const res = await fetch('data/phases.json'); if (res.ok) phases = deepTrim(await res.json()); } catch(e){ console.warn('phases.json не загрузился', e); }
+let planting = {};
+try { const pres = await fetch('data/planting.json'); if (pres.ok) planting = deepTrim(await pres.json()); } catch(e){ console.warn('planting.json не загрузился', e); }
+if (!planting || !Object.keys(planting).length) console.warn('main.js: planting.json пуст или не загружен — расчёт урожая будет недоступен');
+setTimeout(()=>{ if (!planting || !Object.keys(planting).length) showToast('Внимание: справочник схем посадки не загружен — оценка урожая недоступна'); }, 1500);
+let tutorialSlides = [];
+try { const tres = await fetch('data/tutorial.json'); if (tres.ok) tutorialSlides = await tres.json(); } catch(e){ console.warn('tutorial.json не загрузился', e); }
+let regionsData = null;
+try { const rres = await fetch('data/regions.json'); if (rres.ok) regionsData = deepTrim(await rres.json()); } catch(e){ console.warn('regions.json не загрузился', e); }
+const REGIONS_CANON = [
+  { id:'base',  name:'Средняя полоса (Подмосковье)', city:'Москва',          lat:55.75, lon:37.62, frostLast:'05-15', frostFirst:'09-25', growthCoef:1.0,  startMonth:4, endMonth:10, tip:'Базовый климат средней полосы.' },
+  { id:'nw',    name:'Северо-Запад',                 city:'Санкт-Петербург', lat:59.94, lon:30.31, frostLast:'06-05', frostFirst:'09-15', growthCoef:1.1,  startMonth:5, endMonth:9,  tip:'Прохладное лето, короткая весна.' },
+  { id:'ural',  name:'Урал',                         city:'Екатеринбург',    lat:56.84, lon:60.65, frostLast:'06-10', frostFirst:'09-10', growthCoef:1.15, startMonth:5, endMonth:9,  tip:'Поздние заморозки, рискованное земледелие.' },
+  { id:'sib',   name:'Сибирь',                       city:'Новосибирск',     lat:55.03, lon:82.92, frostLast:'06-15', frostFirst:'09-05', growthCoef:1.2,  startMonth:5, endMonth:9,  tip:'Короткое лето, сейте под укрытия.' },
+  { id:'south', name:'Юг',                           city:'Краснодар',       lat:45.04, lon:38.98, frostLast:'04-15', frostFirst:'10-15', growthCoef:0.9,  startMonth:3, endMonth:11, tip:'Длинный тёплый сезон, возможен второй оборот.' }
+];
+function normalizeRegionsData(rd){
+  const merge = (arr)=>{
+    const byId = new Map((arr||[]).filter(r=>r&&r.id).map(r=>[r.id, r]));
+    REGIONS_CANON.forEach(r=> byId.set(r.id, Object.assign({}, r, byId.get(r.id)||{})));
+    return REGIONS_CANON.map(r=>byId.get(r.id));
+  };
+  if (Array.isArray(rd)) return merge(rd);
+  if (rd && typeof rd === 'object'){ rd.regions = merge(rd.regions || rd.list || []); return rd; }
+  return { regions: merge([]) };
+}
+regionsData = normalizeRegionsData(regionsData);
+function regionListFull(){
+  let list = []; try { list = regionList(regionsData) || []; } catch(e){}
+  const byId = new Map(list.filter(r=>r&&r.id).map(r=>[r.id, r]));
+  REGIONS_CANON.forEach(r=>{ if (!byId.has(r.id)) byId.set(r.id, r); });
+  return REGIONS_CANON.map(r=>byId.get(r.id)).filter(Boolean);
+}
+window.__sgSeasonBounds = (year)=> seasonBounds(regionOf(regionsData, scheme), year || new Date().getFullYear());
+let advicesData = null;
+try { const ares = await fetch('data/advices.json'); if (ares.ok) advicesData = deepTrim(await ares.json()); } catch(e){ console.warn('advices.json не загрузился', e); }
+const SEASON_ADVICE = {0:'Сезон закрыт: отдыхаем и планируем схемы участка. Ждём Вас в апреле!',1:'Сезон закрыт: перебираем семена и точим инструмент. Ждём Вас в апреле!',2:'Сезон закрыт: готовим рассадные ёмкости и грунт. Ждём Вас в апреле!',3:'Апрель: прогреваем грядки, сеем холодостойкие и высаживаем рассаду под плёнку; не спешим с теплолюбивыми.',4:'Май: после угрозы заморозков высаживаем рассаду в грунт и теплицу, мульчируем и ставим дуги для зелени.',5:'Июнь: полив утром/вечером, подкормки азотом, пасынкуем томаты и прореживаем всходы.',6:'Июль: полив участился, теплицу проветриваем днём; собираем первые овощи и ягоды.',7:'Август: полив стабильный, вечером проветриваем теплицу; массовый сбор и закладка компоста.',8:'Полив к сентябрю сокращаем: томатам хватит одного раза в 4–5 дней, а зелени хватит дождей. Теплицу вечером проветривайте — от конденсата берётся фитофтора.',9:'Октябрь: последний сбор, уборка ботвы и мойка теплицы; укрываем многолетники перед заморозками.',10:'Сезон закрыт: убираем ботву и моем теплицу. Ждём Вас в апреле!',11:'Сезон закрыт: укрываем многолетники и планируем посадки. Ждём Вас в апреле!'};
+function adviceFor(region, monthIdx){
+  const ov = advicesData && advicesData.overrides && region ? advicesData.overrides[region.id] : null;
+  if (ov && ov[String(monthIdx)]) return ov[String(monthIdx)];
+  if (advicesData && Array.isArray(advicesData.base) && advicesData.base[monthIdx]) return advicesData.base[monthIdx];
+  return SEASON_ADVICE[monthIdx] || '';
+}
+const PLANTS_ALL = plants.slice();
+window.__sgPlantsAll = PLANTS_ALL;   // 3.74: flowerTasks читает флаги flower_tasks без протаскивания ctx
+const PHASES_BASE = JSON.parse(JSON.stringify(phases));
+function regionNow(){ return regionOf(regionsData, scheme); }
+window.__sgRegion = regionNow();
+function applyRegionToPlants(){
+  const r = regionNow();
+  const visible = PLANTS_ALL.filter(p => !Array.isArray(p.regions) || p.regions.includes(r.id));
+  plants.length = 0;
+  visible.forEach(p => plants.push(p));
+  console.info('[region] apply:', r.id, '→', plants.length + '/' + PLANTS_ALL.length + ' культур');
+  return visible.length;
+}
+function applyRegionPhases(){
+  const coef = Number(regionNow().growthCoef) || 1;
+  Object.keys(phases).forEach(k => delete phases[k]);
+  Object.entries(PHASES_BASE).forEach(([culture, ph]) => {
+    const copy = {};
+    Object.entries(ph).forEach(([phase, body]) => {
+      const b = Object.assign({}, body);
+      if (b.duration_days) b.duration_days = Math.max(1, Math.round(Number(b.duration_days) * coef));
+      copy[phase] = b;
+    });
+    phases[culture] = copy;
+  });
+}
+try { const iconsRes = await fetch('assets/icons.svg'); if (iconsRes.ok){ const t = await iconsRes.text(); if (t) document.body.insertAdjacentHTML('afterbegin', t); } } catch(e){ console.warn('icons.svg не загрузился', e); }
+try { const siteRes = await fetch('assets/smart-gardener.svg'); if (siteRes.ok){ const t = await siteRes.text(); if (t) document.body.insertAdjacentHTML('afterbegin', t); } } catch(e){ console.warn('smart-gardener.svg не загрузился', e); }
+/* --- сервисы и представления --- */
 const storage = new StorageService();
-
-/* --- UI: схема --- */
 const schemeView = new SchemeView({ scheme, plants, phases, nextUniqueName, compat, planting });
-
-/* --- календарь по фазам (2.91: с погодой и уведомлениями) --- */
+/* --- 3.75: паттерн клумбы (тайл flowerbed-tile.svg из пакета V3; селекторы как в живой разметке) --- */
+(function injectFlowerbedCss(){
+  if (document.getElementById('sg-flowerbed-css')) return;
+  const st = document.createElement('style');
+  st.id = 'sg-flowerbed-css';
+  st.textContent =
+    ':root{ --flowerbed-tile: url("assets/flowerbed-tile.svg"); }' +
+    '.obj.o-flowerbed{ background-color: rgba(138,155,110,.18); }' +
+    '.obj.o-flowerbed.o-empty{ background-image: var(--flowerbed-tile); background-size: 24px 24px; background-repeat: repeat; }' +
+    '.obj.o-flowerbed:not(.o-empty){ background-color: rgba(215,149,172,.16); }' +          // 3.75.2: роза #D795AC, 16%
+    '.obj.o-flowerbed:not(.o-empty).selected{ background-color: rgba(215,149,172,.32); }' + // 3.75.2: выделение 32%
+    '.obj.o-flowerbed.selected{ background-color: rgba(138,155,110,.35); }';
+  document.head.appendChild(st);
+})();
 const calendarView = createCalendarView({
-  scheme, phases, plants, planting, buildCalendar,
+  scheme, phases, plants, planting, buildCalendar: buildCalendarW,
   onChange: function(){ calendarView.render(); },
-  onWeatherChange: function(modeId){
-    const m = WEATHER_MODES.find(x=>x.id===modeId);
-    showToast(m ? `Погода: ${m.label}. ${m.hint}` : 'Погода обновлена');
-    if (window.__tsypa) window.__tsypa.refresh();
-  },
+  onWeatherChange: function(modeId){ const m = WEATHER_MODES.find(x=>x.id===modeId); showToast(m ? `Погода: ${m.label}. ${m.hint}` : 'Погода обновлена'); if (window.__tsypa) window.__tsypa.refresh(); },
   onNotify: function(msg){ showToast(msg); }
 });
 schemeView.onPhaseChange = function(){ calendarView.render(); };
-
-/* --- бот --- */
 const bot = createBot({
-  scheme: scheme,
-  plants: plants,
-  phases: phases,
-  compat: compat,
-  generateTasks: generateTasks,
+  scheme, plants, phases, compat, generateTasks,
   onAdvancePhase: function(bedId, bedIndex, newPhase){ schemeView.advancePhaseForBed(bedId, bedIndex, newPhase); },
   onStateChanged: function(){ schemeView.render(); calendarView.render(); if (window.__tsypa) window.__tsypa.refresh(); }
 });
-const chatView = createChatView({ bot: bot });
-
-/* --- каталог растений --- */
+const chatView = createChatView({ bot });
+/* --- 3.73: топ-3 сорта культуры по региону — модуль core/varieties.js --- */
+const varietiesApi = createVarieties({
+  getRegion: regionNow,
+  normName,
+  trackGoal,
+  getPlantsAll: ()=>PLANTS_ALL,   // 3.80: coverage() сверяет ключи данных со справочником
+  specialPlantKind: (name)=>{   // тот же helper, что и в CTA-логике (3.43.6)
+    const n = normName(name);
+    if (SIDERATES.map(normName).includes(n)) return 'sid';
+    if (COMPANIONS.includes(n)) return 'comp';
+    return null;
+  }
+});
+varietiesApi.load();   // prefetch; если не успеет — первый рендер карточки будет без блока
 const plantsView = createPlantsView({
-  plants: plants,
-  compat: compat,
+  plants, compat,
+  varietiesApi,                                   // 3.73
   onAddToScheme: function(plantName, plantType){
-    schemeView.addNewObjectForPlant(plantName, plantType);
-    showScreen('screen-scheme');
+    const t = String(plantType||'').toLowerCase();
+    if (t.includes('компаньон')){
+      showToast('Компаньоны не сажаются отдельной грядкой — назначьте их в настройках грядки или теплицы');
+      return;
+    }
+    if (t.includes('сидерат') || SIDERATES.map(normName).includes(normName(plantName))){
+      showToast('Сидерат не сажают как основную культуру: выберите грядку на схеме и назначьте его в настройках грядки — приложение посчитает норму, сроки посева и укоса');
+      return;
+    }
+    if (t.includes('цветок') || t.includes('декор')){   // 3.74/3.76.1: цветы сажаются в клумбу (после компаньонского гарда)
+      const before = scheme.objects.length;
+      try { schemeView.addNewObjectForPlant(plantName, 'flowerbed'); } catch(e){}
+      if (scheme.objects.length > before){
+        trackGoal('add_to_scheme', { plant: plantName, via:'flowerbed' });
+        showScreen('screen-scheme');
+      } else {
+        showToast('Клумбы подключаются в ревизии 3.75 (интеграция SchemeView); пока посадите цветок на обычную грядку — задачи цветов уже работают');
+      }
+      return;
+    }
+    trackGoal('add_to_scheme', { plant: plantName }); schemeView.addNewObjectForPlant(plantName, plantType); showScreen('screen-scheme');
   }
 });
-schemeView.onOpenPlantCard = function(plantName){ plantsView.openPlantCard(plantName); };
-
-/* --- обзор (2.85: с planting) --- */
-const homeView = createHomeView({
-  scheme: scheme,
-  phases: phases,
-  plants: plants,
-  planting: planting,
-  buildCalendar: buildCalendar,
-  onSelectObject: function(objId){ showScreen('screen-scheme'); schemeView.selectAndShow(objId); },
-  onGoToCalendar: function(){ showScreen('screen-calendar'); }
+let compFilterOn = false;
+let sidFilterOn = false;
+if (plantsView && typeof plantsView.render === 'function'){
+  const _plantsRender0 = plantsView.render.bind(plantsView);
+  plantsView.render = function(){ applyRegionToPlants(); const r = _plantsRender0(); companionsApi.ensureChip(); sideratesApi.ensureChip(); companionsApi.annotateCards(); sideratesApi.annotateCards(); companionsApi.applyViewFilter(); return r; };   // 3.50/3.51: каталожные хуки из модулей
+}
+schemeView.onOpenPlantCard = function(plantName){
+  trackGoal('open_plant_modal', { plant: plantName });
+  showScreen('screen-plants');
+  setTimeout(()=>{ if (plantsView.openPlantCard) plantsView.openPlantCard(plantName); }, 80);
+};
+const homeView = createHomeView({ scheme, phases, plants, planting, buildCalendar: buildCalendarW, onSelectObject: function(objId){ showScreen('screen-scheme'); schemeView.selectAndShow(objId); }, onGoToCalendar: function(){ showScreen('screen-calendar'); } });
+const analyticsView = createAnalyticsView({ scheme, plants, phases, compat, buildCalendar: buildCalendarW, planting });
+const notesApi = createNotesFeed({
+  getScheme: ()=>scheme,
+  openObject: (id)=>{ showScreen('screen-scheme'); schemeView.selectAndShow(id); },
+  renderHomeBody: ()=>renderHomeBody()
 });
-
-/* --- аналитика --- */
-const analyticsView = createAnalyticsView({ scheme: scheme, plants: plants, phases: phases, compat: compat, buildCalendar: buildCalendar, planting: planting });
-
-/* --- 2.95: undo/redo схемы --- */
+notesApi.init();
+/* --- Обзор: пересборка блоков (даты — из core/dates.js, 3.72) --- */
+function taskKeyOf(t){ return t.date + '|' + t.bed_id + '|' + t.name; }
+function rowPlanted(culture, objName, phase, objId){
+  const pm = (phase && PHASE_META[phase]) || null;
+  return '<div class="hm-row"><div class="hm-line">' + esc(culture) + ' · ' + esc(objName) + '</div>' +
+    '<div class="hm-line hm-phase">' + (pm ? (pm.label) : 'фаза не указана') + '</div>' +
+    '<button type="button" class="btn hm-btn" data-obj-id="' + objId + '">На схему</button></div>';
+}
+function plantedRowsHTML(){
+  const rows = [];
+  (scheme.objects||[]).forEach(o=>{
+    if (o.type==='greenhouse') (o.greenhouseBedCultures||[]).forEach((c,i)=>{ if (c){ const ph=((o.greenhouseBedPhases||[])[i]||{}).phase; rows.push(rowPlanted(c, o.name+', грядка '+(i+1), ph, o.id)); } });
+    else if (o.culture && ['bed','tree','bush'].includes(o.type)) rows.push(rowPlanted(o.culture, o.name, o.phase, o.id));
+  });
+  if (!rows.length) return '<div class="hm-line" style="color:var(--ink-soft)">Пока ничего не посажено — добавьте культуры на «Схеме».</div>';
+  return rows.join('');
+}
+/* --- 3.79: цветы/декор в Обзоре: строки столбца и KPI-клон --- */
+function isFlowerCulture(culture){
+  const p = PLANTS_ALL.find(x=>normName(x.name)===normName(culture));
+  return !!(p && (p.flower || p.decor || (p.flower_tasks && typeof p.flower_tasks === 'object')));
+}
+function flowerObjectsCount(){ return (scheme.objects||[]).filter(o=>o.culture && isFlowerCulture(o.culture)).length; }
+/* --- 3.79.2: столбец цветов = структурный клон столбца «Посаженные культуры» (стиль 1:1) --- */
+function leafEls(scope){ return Array.from(scope.querySelectorAll('*')).filter(el=>!el.querySelector('*')); }
+function flowerRowsData(){
+  const MN = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+  const out = [];
+  (scheme.objects||[]).forEach(o=>{
+    if (!o.culture || !isFlowerCulture(o.culture)) return;
+    const p = PLANTS_ALL.find(x=>normName(x.name)===normName(o.culture));
+    const b = p && p.flower_tasks && Array.isArray(p.flower_tasks.bloom) ? p.flower_tasks.bloom : null;
+    const mNow = new Date().getMonth()+1;
+    out.push({ culture:o.culture, objName:o.name, objId:o.id,
+      chip: b ? (mNow>=b[0]&&mNow<=b[1] ? 'цветёт' : MN[b[0]-1]+'–'+MN[b[1]-1]) : null });
+  });
+  return out;
+}
+function cropIconId(culture){   // id символа crop-* из cropIconHTML (main уже импортирует его)
+  try {
+    const html = cropIconHTML(culture, 24);
+    if (!html) return null;
+    const d = document.createElement('div'); d.innerHTML = html;
+    const u = d.querySelector('use');
+    return u ? (u.getAttribute('href')||u.getAttribute('xlink:href')||'').replace('#','') : null;
+  } catch(e){ return null; }
+}
+function buildFlowerColumn(pc, flowers){   // клон колонки + клоны строк с подменой содержимого
+  if (!flowers.length) return null;
+  const srcButtons = Array.from(pc.querySelectorAll('button[data-obj-id]'));
+  if (!srcButtons.length) return null;
+  const template = srcButtons[0].parentElement;
+  const block = pc.cloneNode(true);
+  block.id = 'hmFlowersBlock';
+  const bt = findBlock(block, /Посаженные культуры/i);
+  if (bt && bt.titleEl){   // 3.79.5: заголовок — текст без эмодзи + знак si-flower (гонка с swapEmojiInTextNodes)
+    const EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu;
+    let done = false;
+    bt.titleEl.childNodes.forEach(n=>{
+      if (!done && n.nodeType === 3 && (n.textContent||'').trim()){
+        n.textContent = n.textContent.replace(/Посаженные культуры/i, 'Посаженные цветы и декор').replace(EMOJI_RE, '').trim();
+        done = true;
+      }
+    });
+    if (!done) bt.titleEl.appendChild(document.createTextNode('Посаженные цветы и декор'));
+    // эмодзи из соседних текстовых нод шапки убираем тоже: иначе наблюдатель 2.168 подставит
+    // знак ростка уже ПОСЛЕ нашего клона
+    const wrapEl = bt.titleEl.parentElement || bt.titleEl;
+    wrapEl.childNodes.forEach(n=>{ if (n.nodeType === 3) n.textContent = (n.textContent||'').replace(EMOJI_RE, ''); });
+    // знак: перекрашиваем существующий use (если иконка уже была знаком), иначе вставляем свой svg перед листом заголовка
+    let tScope = bt.titleEl, doneIcon = false;
+    for (let i = 0; i < 3 && tScope; i++){
+      const u = tScope.querySelector('use');
+      if (u && !tScope.querySelector('button[data-obj-id]')){
+        u.setAttribute('href', '#si-flower');
+        u.setAttribute('xlink:href', '#si-flower');
+        doneIcon = true;
+        break;
+      }
+      tScope = tScope.parentElement;
+    }
+    if (!doneIcon){
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'ic-site');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.style.cssText = 'display:inline-block;width:22px;height:22px;vertical-align:-4px;margin-right:6px';   // 3.79.6: inline-block на случай block-правил в CSS
+      const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+      use.setAttribute('href', '#si-flower');
+      use.setAttribute('xlink:href', '#si-flower');
+      svg.appendChild(use);
+      bt.titleEl.insertBefore(svg, bt.titleEl.firstChild);   // 3.79.6: знак ВНУТРЬ заголовочного листа — одна строка с текстом, как у соседних заголовков
+    }
+  }
+  const dstRows = Array.from(block.querySelectorAll('button[data-obj-id]')).map(b=>b.parentElement);
+  const dstParent = dstRows[0] ? dstRows[0].parentElement : null;
+  dstRows.forEach(r=>r.remove());
+  if (!dstParent) return null;
+  flowers.forEach(f=>{
+    const r = template.cloneNode(true);
+    if (r.querySelector('.hm-line')){   // мобильная разметка restyleHomeBlocks: две hm-line + кнопка
+      const lines = r.querySelectorAll('.hm-line');
+      if (lines[0]) lines[0].textContent = f.culture + ' · ' + f.objName;
+      if (lines[1]) lines[1].textContent = f.chip || '—';
+    } else {                            // десктопная разметка homeView: имя, объект, чип, кнопка
+      const leaves = leafEls(r);
+      const txt = leaves.map(l=>(l.textContent||'').trim());
+      const btnIdx = txt.findIndex(t=>t==='На схему');
+      if (btnIdx > 0) leaves[btnIdx-1].textContent = f.chip || '';   // чип фазы → окно цветения/«цветёт»
+      if (btnIdx > 1) leaves[btnIdx-2].textContent = f.objName;     // подстрока объекта
+      if (btnIdx > 2) leaves[btnIdx-3].textContent = f.culture;     // имя культуры
+      if (!f.chip && btnIdx > 0){ const chipEl = leaves[btnIdx-1].closest('button,span,div'); if (chipEl && chipEl !== r) chipEl.style.display = 'none'; }
+    }
+    const id = cropIconId(f.culture);   // иконка культуры без своих подложек — как в исходной строке
+    const useEl = r.querySelector('use');
+    if (id && useEl){ useEl.setAttribute('href', '#'+id); useEl.setAttribute('xlink:href', '#'+id); }
+    const btn = r.querySelector('button[data-obj-id]');
+    if (btn) btn.dataset.objId = f.objId;
+    dstParent.appendChild(r);
+  });
+  block.style.alignSelf = 'stretch';          // 3.79.2: колонки одной высоты в общей сетке
+  block.style.minHeight = pc.offsetHeight + 'px';
+  return block;
+}
+function insertFlowerBlock(){
+  const root = document.getElementById('screen-home-body'); if (!root) return;
+  const old = root.querySelector('#hmFlowersBlock'); if (old) old.remove();
+  const planted = findBlock(root, /Посаженные культуры/i);
+  const flowers = flowerRowsData();
+  if (!planted || !planted.container || !flowers.length) return;
+  const block = buildFlowerColumn(planted.container, flowers);
+  if (!block) return;
+  planted.container.parentElement.insertBefore(block, planted.container.nextSibling);
+}
+function patchHomeKpi(){   // 3.79.3: клонируем ВСЮ плитку KPI (предок лейбла с числовым листом), а не сам лейбл
+  const root = document.getElementById('screen-home-body'); if (!root) return;
+  root.querySelectorAll('[data-flower-kpi]').forEach(el=>el.remove());   // убирает и бракованный клон-лейбл из 3.79.2
+  const n = flowerObjectsCount();
+  if (!n) return;
+  const cands = Array.from(root.querySelectorAll('*')).filter(el=>{
+    const t = (el.textContent||'').trim();
+    return /культу/i.test(t) && t.length <= 40 && !el.querySelector('div');
+  });
+  if (!cands.length) return;
+  const label = cands.sort((a,b)=>a.textContent.length - b.textContent.length)[0];
+  let tile = label.parentElement;   // closest('div') нельзя: лейбл сам может быть div
+  for (let i=0; i<4 && tile; i++){
+    if (leafEls(tile).some(l=>/^\d+$/.test((l.textContent||'').trim()))) break;   // нашли контейнер с числом = плитка
+    tile = tile.parentElement;
+  }
+  if (!tile || !tile.parentElement) return;
+  const clone = tile.cloneNode(true);
+  clone.setAttribute('data-flower-kpi','1');
+  leafEls(clone).forEach(l=>{
+    const t = (l.textContent||'').trim();
+    if (/культу/i.test(t)) l.textContent = 'цветов и декора';
+    else if (/^\d+$/.test(t)) l.textContent = String(n);
+  });
+  tile.parentElement.insertBefore(clone, tile.nextSibling);
+}
+function tasksRowsHTML(){
+  const today = todayISO(); const horizon = addDaysISO2(today, 7);
+  let byDay = {};
+  try { byDay = buildCalendarW(scheme.objects, phases, true, plants, planting, scheme.weather) || {}; } catch(e){}
+  const rows = [];
+  Object.keys(byDay).sort().forEach(d=>{
+    if (d < today || d > horizon) return;
+    (byDay[d]||[]).forEach(t=>{
+      const key = taskKeyOf(t); const done = !!(scheme.completedTasks||{})[key];
+      rows.push('<div class="hm-row' + (done?' hm-done':'') + '"><label class="hm-line hm-check"><input type="checkbox" data-task-key="' + esc(key) + '"' + (done?' checked':'') + ' /><span class="hm-task-text">' + esc(t.name||'') + (t.crop ? ' · '+esc(t.crop) : '') + ' · ' + d.slice(8,10)+'.'+d.slice(5,7) + '</span></label><button type="button" class="btn hm-btn" data-go-cal="1">К календарю</button></div>');
+    });
+  });
+  if (!rows.length) return '<div class="hm-line" style="color:var(--ink-soft)">Задач на ближайшие 7 дней нет.</div>';
+  return rows.join('');
+}
+function findBlock(root, re){
+  const titleEl = Array.from(root.querySelectorAll('h1,h2,h3,h4,h5,h6,div,span,b,strong')).find(el => el.children.length === 0 && re.test((el.textContent||'').trim()));
+  if (!titleEl) return null;
+  let n = titleEl;
+  for (let i=0;i<6 && n;i++){ n = n.parentElement; if (!n) break; if (n !== titleEl && (n.querySelector('button') || n.querySelector('ul,ol'))) return { container:n, titleEl }; }
+  return { container: titleEl.parentElement, titleEl };
+}
+function restyleHomeBlocks(){
+  const root = document.getElementById('screen-home-body'); if (!root) return;
+  [ [/Посаженные культуры/i, plantedRowsHTML()], [/Задачи на ближайшие/i, tasksRowsHTML()] ].forEach(function(pair){
+    const b = findBlock(root, pair[0]); if (!b) return;
+    const c = b.container; c.removeAttribute('style'); c.classList.add('hm-block');
+    b.titleEl.classList.add('hm-title'); b.titleEl.style.display='block'; b.titleEl.style.width='100%'; b.titleEl.style.whiteSpace='normal';
+    const box = document.createElement('div'); box.className='hm-box'; box.innerHTML = pair[1];
+    c.innerHTML=''; c.appendChild(b.titleEl); c.appendChild(box);
+  });
+}
+function emptyHomeHTML(){
+  return '<div class="empty-state"><div class="empty-state-icon"><svg class="ic-site" style="width:44px;height:44px"><use href="#si-house"/></svg></div><div class="empty-state-title">Участок пока пуст</div><div class="empty-state-text">Добавьте грядки, теплицы, деревья и кустарники на «Схеме» — и здесь появится обзор сезона.</div><button type="button" class="btn btn-olive empty-state-action" data-goto="screen-scheme">Перейти к Схеме</button><button type="button" class="btn empty-state-action" data-goto="screen-plants">Открыть Каталог растений</button><button type="button" class="btn empty-state-action" data-goto="screen-calendar">Посмотреть Календарь</button></div>';
+}
+function renderHomeBody(){
+  updateStatsHead();
+  const body = document.getElementById('screen-home-body');
+  const isMob = window.matchMedia && window.matchMedia('(max-width:900px)').matches;
+  if (!(scheme.objects||[]).length) { if (body) body.innerHTML = emptyHomeHTML(); return; }
+  homeView.render();
+  if (isMob) restyleHomeBlocks();
+  insertFlowerBlock();   // 3.79: столбец цветов/декора после «Посаженные культуры»
+  patchHomeKpi();        // 3.79: KPI-клон «N цветов и декора»
+  if (body) body.insertAdjacentHTML('afterbegin', eventsApi.eventCardHTML() + quizApi.quizCardHTML() + questApi.questCardHTML() + overviewApi.weekendCardHTML() + overviewApi.gamifyCardHTML() + overviewApi.challengeCardHTML() + notesApi.notesFeedHTML());   // 3.55
+}
+/* --- 3.55: геймификация/задания — модуль core/overviewCards.js; обёртки сохраняют все точки вызова --- */
+function gamifyTouch(n){ overviewApi.gamifyTouch(n); }
+function challengeTouch(key){ overviewApi.challengeTouch(key); }
+function scheduleGamifyRefresh(){ overviewApi.scheduleRefresh(); }
+/* --- делегаты геймификации/целей (лента — в модуле notesFeed) --- */
+document.addEventListener('change', (e)=>{
+  const t = e.target;
+  if (!t || t.type !== 'checkbox') return;
+  const path = (typeof e.composedPath === 'function') ? e.composedPath() : [];
+  const inHome = path.some(n => n && n.id === 'screen-home-body') || !!t.closest('#screen-home-body');
+  if (inHome) return;
+  const inCal = path.some(n => n && n.id === 'screen-calendar-body') || !!t.closest('#screen-calendar-body');
+  if (inCal && t.checked) gamifyTouch(1);
+});
+document.addEventListener('click', (e)=>{ if (e.target.closest('#opNoteAdd')){ challengeTouch('note'); trackGoal('note_added', { kind:'manual' }); questApi.questCheck(); } });
+document.addEventListener('click', (e)=>{ if (e.target.closest('#screen-calendar-body .m-cell')) trackGoal('click_calendar_day'); });
+document.addEventListener('click', (e)=>{ if (e.target.closest('.plants-type-btn')) trackGoal('filter_tag'); });
+document.addEventListener('click', (e)=>{ const b = e.target.closest('.gb-send'); if (b && !b.disabled) trackGoal('gb_message_sent'); });
+document.addEventListener('click', (e)=>{   // 3.79: строки цветника → выделение объекта на схеме
+  const b = e.target.closest('#screen-home-body .hm-btn[data-obj-id]');
+  if (!b) return;
+  showScreen('screen-scheme');
+  schemeView.selectAndShow(Number(b.dataset.objId));
+});
+/* --- 3.54: достижения — модуль core/achievements.js; обёртки сохраняют все точки вызова в main --- */
+function normName(s){ return String(s||'').trim().toLowerCase(); }   // остаётся в main: нужен plantsView-гарду и каталогу
+const achApi = createAchievements({
+  getScheme: ()=>scheme,
+  getCompat: ()=>compat,
+  getPlantsAll: ()=>PLANTS_ALL,
+  fullCalendar: ()=>buildCalendarW(scheme.objects, phases, true, plants, planting, scheme.weather),
+  ensureProgress,
+  lsGet,
+  getQuizBest: ()=> (quizApi.quizData().best || 0),
+  getQuestData: ()=>questApi.questData(),
+  trackGoal,
+  vibrate,
+  refreshAnalytics: ()=>{ const active = document.querySelector('.screen.active'); if (active && active.id === 'screen-stats' && statsTab === 'analytics') renderAnalytics(); }
+});
+achApi.bindPopup();
+function maybeUnlockAchievements(){ achApi.maybeUnlock(); }
+function achievementsCtx(){ return achApi.ctxSnapshot(); }
+function countGoodPairs(){ return achApi.countGoodPairs(); }
+function seasonCleanNow(){ return achApi.seasonCleanNow(); }
+function appendAchievements(){ achApi.appendSection(); }
+/* --- 3.77: аналитический блок «Цветник» — модуль core/flowerStats.js --- */
+const flowerStatsApi = createFlowerStats({
+  getScheme: ()=>scheme,
+  getPlantsAll: ()=>PLANTS_ALL,
+  fullCalendar: ()=>buildCalendarW(scheme.objects, phases, true, plants, planting, scheme.weather)
+});
+function appendFlowerSection(){ flowerStatsApi.appendSection(); }   // hoisted: вызывается из renderAnalytics
+/* --- 3.9: шапка и подвкладки Статистики --- */
+function updateStatsHead(){
+  const hpn = document.getElementById('homePlotName');
+  if (!hpn) return;
+  const pn = (scheme.plotName||'').trim();
+  hpn.innerHTML = pn ? '<svg class="ic-site" style="width:24px;height:24px"><use href="#si-house"/></svg> Участок «'+esc(pn)+'»' : '';
+  hpn.style.display = pn ? '' : 'none';
+}
+function stripAnalyticsDupName(){
+  const body = document.getElementById('screen-analytics-body');
+  if (!body) return;
+  let dup = body.querySelector('.an-plot-name');
+  if (!dup){
+    const pn = (scheme.plotName||'').trim();
+    if (pn){
+      const els = body.querySelectorAll('div,span,h2,h3,b,strong');
+      for (const el of els){
+        if (el.children.length) continue;
+        const t = (el.textContent||'').trim();
+        if (t === pn || t === 'Участок «'+pn+'»'){ dup = el; break; }
+      }
+    }
+  }
+  if (dup && body.contains(dup)) dup.remove();
+}
+function renderAnalytics(){ analyticsView.render(); stripAnalyticsDupName(); appendFlowerSection(); appendAchievements(); }   // 3.77: «Цветник» перед достижениями
+let statsTab = 'overview';
+function setStatsTab(tab){
+  statsTab = (tab === 'analytics') ? 'analytics' : 'overview';
+  document.querySelectorAll('.stats-tab').forEach(b=>b.classList.toggle('active', b.dataset.stats === statsTab));
+  const ov = document.getElementById('statsOverview');
+  const an = document.getElementById('statsAnalytics');
+  if (ov) ov.classList.toggle('hidden', statsTab !== 'overview');
+  if (an) an.classList.toggle('hidden', statsTab !== 'analytics');
+  const stP = document.getElementById('statsStickerPuppy');
+  const stC = document.getElementById('statsStickerCat');
+  if (stP) stP.classList.toggle('hidden', statsTab !== 'overview');
+  if (stC) stC.classList.toggle('hidden', statsTab !== 'analytics');
+  renderStatsCurrent();
+}
+function renderStatsCurrent(){ if (statsTab === 'analytics') renderAnalytics(); else renderHomeBody(); }
+document.addEventListener('click', (e)=>{ const t=e.target.closest('.stats-tab'); if (t) setStatsTab(t.dataset.stats); });
+on('chatFab', function(){ showScreen('screen-chat'); });
+/* --- undo/redo --- */
 function refreshAfterHistory(){
-  schemeView.render();
-  calendarView.render();
+  schemeView.render(); calendarView.render();
   const active = document.querySelector('.screen.active');
-  if (active) {
-    if (active.id === 'screen-home') homeView.render();
-    if (active.id === 'screen-analytics') analyticsView.render();
-  }
+  if (active && active.id==='screen-stats') renderStatsCurrent();
   if (window.__tsypa) window.__tsypa.refresh();
 }
 function applySchemeState(parsed){
   Object.keys(scheme).forEach(k=>{ delete scheme[k]; });
   Object.assign(scheme, parsed);
   scheme.completedTasks = scheme.completedTasks || {};
+  ensureProgress(scheme);
+  recalcNextId();
   refreshAfterHistory();
 }
 const history = createHistory({ getState: ()=>scheme, applyState: applySchemeState, limit: 60 });
-function updateHistoryButtons(){
-  const u = document.getElementById('undoBtn'), r = document.getElementById('redoBtn');
-  if (u) u.disabled = !history.canUndo();
-  if (r) r.disabled = !history.canRedo();
-}
+function updateHistoryButtons(){ const u=document.getElementById('undoBtn'), r=document.getElementById('redoBtn'); if (u) u.disabled=!history.canUndo(); if (r) r.disabled=!history.canRedo(); }
 history.onStacksChange(updateHistoryButtons);
-// фиксация состояния после потенциально изменяющих взаимодействий
 document.addEventListener('click', ()=>history.commit());
 document.addEventListener('change', ()=>history.commit());
-document.addEventListener('pointerup', ()=>history.commit());
-let __inputCommitTimer = null;
-document.addEventListener('input', ()=>{ clearTimeout(__inputCommitTimer); __inputCommitTimer = setTimeout(()=>history.commit(), 500); });
+document.addEventListener('pointerup', ()=>history.commit(), { passive:true });
+let __ict = null; document.addEventListener('input', ()=>{ clearTimeout(__ict); __ict = setTimeout(()=>history.commit(), 500); });
 updateHistoryButtons();
-
-/* --- 2.100: авто-подсказки (погода, прогноз, истечение режима) --- */
-const reminders = createReminders({
-  scheme,
-  notify: function(msg){ showToast(msg); },
-  refreshTsypa: function(){ if (window.__tsypa) window.__tsypa.refresh(); }
-});
-
-/* --- Цыпа — маскот-агроном (2.100: с авто-подсказками) --- */
-const tsypa = createTsypa({ scheme, phases, plants, buildCalendar, getReminders: ()=>reminders.list() });
-window.__tsypa = tsypa;
-reminders.start();
-
-/* --- 2.86: Обучение (слайды Садовода и Цыпы) --- */
-const tutorialView = createTutorialView({ slides: tutorialSlides });
-on('tutorialBtn', function(){
-  if (!tutorialSlides.length) { showToast('Обучение не загрузилось — проверьте data/tutorial.json'); return; }
-  tutorialView.open(0);
-});
-
-/* --- 2.101: Книга отзывов и предложений --- */
-const guestbookView = createGuestbookView({
-  overlay: document.getElementById('guestbookOverlay'),
-  panel: document.getElementById('gbPanel'),
-  getDiagnostics: function(){
-    return `версия ${APP_VERSION}; объектов: ${scheme.objects.length}; культур: ${scheme.objects.filter(o=>o.culture).length}; браузер: ${navigator.userAgent}`;
-  },
-  notify: function(msg){ showToast(msg); }
-});
-on('guestbookBtn', function(){ guestbookView.open(); });
-on('gbClose', function(){ guestbookView.close(); });
-
-/* --- поощрение за закрытие задачи --- */
-const ENCOURAGEMENTS = [
-  'Так держать! Ты молодец! 🌟',
-  'Отличная работа! Так и дальше! 💪',
-  'Здорово! Участок скажет спасибо! 🌱',
-  'Молодец! Ещё одна задача закрыта! ✅',
-  'Супер! Цыпа гордится тобой! 🐤',
-  'Прекрасно! Урожай будет что надо! 🧺',
-  'Есть! Такими темпами весь участок в порядке! 🎉'
-];
-window.addEventListener('sg-task-done', () => {
-  showToast(ENCOURAGEMENTS[Math.floor(Math.random()*ENCOURAGEMENTS.length)]);
-  if (window.__tsypa && window.__tsypa.celebrate) window.__tsypa.celebrate();
-});
-
-/* --- массовое отметание просроченных задач --- */
-window.addEventListener('sg-tasks-bulk-done', (e) => {
-  const n = (e.detail && e.detail.count) || 0;
-  showToast(`Отмечено выполненными: ${n} просроченных задач ✓`);
+/* --- 2.176: автосохранение --- */
+const AUTOSAVE_KEY = 'sg-autosave';
+const AUTOSAVE_DEBOUNCE = 5000;
+let autosaveTimer = null;
+let autosaveDirty = false;
+function autosaveNow(){
+  if (!autosaveDirty) return;
+  try { localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({ at: Date.now(), scheme })); autosaveDirty = false; } catch(e){}
+}
+function scheduleAutosave(){
+  autosaveDirty = true;
+  if (autosaveTimer) clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(autosaveNow, AUTOSAVE_DEBOUNCE);
+}
+document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState === 'hidden') autosaveNow(); });
+window.addEventListener('pagehide', autosaveNow);
+window.addEventListener('beforeunload', autosaveNow);
+const _historyCommit = history.commit.bind(history);
+history.commit = function(){ const r = _historyCommit(); scheduleAutosave(); return r; };
+function applyScheme(s){
+  Object.keys(scheme).forEach(k=>{ delete scheme[k]; });
+  Object.assign(scheme, s);
+  scheme.completedTasks = scheme.completedTasks || {};
+  ensureProgress(scheme);
+  sideratesApi.migrateCultures();
+  healFactMarks();
+  notesApi.reset();
+  recalcNextId();
+  const set=(id,v)=>{ const el=document.getElementById(id); if (el) el.value=v; };
+  set('plotW',scheme.widthM); set('plotL',scheme.lengthM); set('gridStep',String(scheme.gridStepM)); set('sunDir',scheme.sunDir||'S'); set('plotNameInput',scheme.plotName||'');
+  syncRegionUI();
+  window.__sgRegion = regionNow(); applyRegionToPlants(); applyRegionPhases();
+  schemeView.render(); calendarView.render();
   if (window.__tsypa) window.__tsypa.refresh();
+  if (typeof updateCompass === 'function') updateCompass();
+  history.commit();
+  maybeUnlockAchievements();
+  questApi.questCheck();
+}
+function tryRestoreAutosave(){
+  try {
+    const raw = localStorage.getItem(AUTOSAVE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    const s = data && data.scheme;
+    if (!s || !Array.isArray(s.objects) || !s.objects.length) return;
+    if (scheme.objects.length) return;
+    applyScheme(s);
+    showToast('Восстановлено автосохранение (доступно отменить)');
+  } catch(e){}
+}
+/* --- авто-подсказки и Цыпа --- */
+const reminders = createReminders({ scheme, notify: m=>showToast(m), refreshTsypa: ()=>{ if (window.__tsypa) window.__tsypa.refresh(); } });
+const tsypa = createTsypa({ scheme, phases, plants, buildCalendar: buildCalendarW, getReminders: ()=>reminders.list() });
+window.__tsypa = tsypa; reminders.start();
+function tsypaSay(text, ms){
+  const el = document.getElementById('tsypa');
+  if (!el) { showToast(text); return; }
+  const b = el.querySelector('.tsypa-bubble');
+  if (b) b.textContent = text;
+  el.classList.remove('tsypa-quiet');
+  el.style.display = '';
+  clearTimeout(el._sayT);
+  el._sayT = setTimeout(()=>{ if (window.__tsypa && window.__tsypa.refresh) window.__tsypa.refresh(); }, ms || 9000);
+}
+/* --- 3.69: демо-подсказки и режимы авто-Цыпы — модуль core/tsypaUi.js; обёртки сохраняют вызовы render-обёртки и navUi --- */
+const tsypaUiApi = createTsypaUi({
+  getScheme: ()=>scheme,
+  isIsoOn: ()=>isoOn,
+  getSelectedObjId: ()=>schemeView.selectedObjId,
+  tsypaSay,
+  showToast,
+  refreshTsypa: ()=>{ if (window.__tsypa && window.__tsypa.refresh) window.__tsypa.refresh(); }
 });
-
-/* --- псевдо-3D --- */
+tsypaUiApi.init();
+function demoHintHide(){ tsypaUiApi.hide(); }     // hoisted: navUi ctx + showScreen
+function demoHintSync(){ tsypaUiApi.sync(); }     // hoisted: обёртка schemeView.render
+/* --- 3.65: вибро-отклик и поощрения — модуль core/feedback.js; обёртка vibrate сохраняет все ctx.vibrate-вызовы модулей --- */
+const feedbackApi = createFeedback({
+  isTouch,
+  showToast,
+  trackGoal,
+  commitHistory: ()=>history.commit(),
+  gamifyTouch,
+  refreshTsypa: ()=>{ if (window.__tsypa && window.__tsypa.refresh) window.__tsypa.refresh(); },
+  celebrateTsypa: ()=>{ if (window.__tsypa && window.__tsypa.celebrate) window.__tsypa.celebrate(); }
+});
+feedbackApi.init();
+function vibrate(pattern){ feedbackApi.vibrate(pattern); }          // hoisted: ctx.vibrate в overviewCards/achievements/quest
+/* --- 3.24: локальные напоминания --- */
+function remindersWanted(){ try { return localStorage.getItem('sg-reminders') === '1'; } catch(e){ return false; } }
+function notificationsReady(){ return ('Notification' in window) && Notification.permission === 'granted'; }
+function remindOnce(kind, title, body){
+  if (!remindersWanted() || !notificationsReady()) return;
+  const flag = 'sg-rem-' + kind + '-' + todayISO();
+  try { if (localStorage.getItem(flag)) return; localStorage.setItem(flag, '1'); } catch(e){ return; }
+  const opts = { body, icon: 'assets/icon-192.png', badge: 'assets/icon-192.png', tag: 'sg-' + kind, data: { goto: 'calendar' }, requireInteraction: false };
+  try {
+    if (navigator.serviceWorker && navigator.serviceWorker.ready){
+      navigator.serviceWorker.ready.then(reg => reg.showNotification(title, opts)).catch(()=>{ try { new Notification(title, opts); } catch(e){} });
+    } else { new Notification(title, opts); }
+  } catch(e){}
+}
+function runReminderChecks(){
+  if (!remindersWanted() || !notificationsReady()) return;
+  const today = todayISO();
+  let overdue = 0;
+  try {
+    const byDay = buildCalendarW(scheme.objects, phases, true, plants, planting, scheme.weather) || {};
+    Object.keys(byDay).forEach(d=>{
+      if (d >= today) return;
+      (byDay[d]||[]).forEach(t=>{ const key = t.date+'|'+t.bed_id+'|'+t.name; if (!(scheme.completedTasks||{})[key]) overdue++; });
+    });
+  } catch(e){}
+  if (overdue > 0){
+    remindOnce('overdue', 'Умный садовод: просроченные задачи', 'Накопилось ' + overdue + ' просроченных задач — загляните в Календарь, чтобы закрыть или перенести.');
+  }
+  const dg = dailyGoalState(ensureProgress(scheme), today);
+  if (new Date().getHours() >= 18 && !dg.met && (scheme.objects||[]).length){
+    remindOnce('daily', 'Умный садовод: цель дня', 'Цель дня ещё не закрыта (' + dg.done + '/' + dg.goal + '): 10 минут — и день засчитан в серию.');
+  }
+}
+const remindersToggle = document.getElementById('remindersToggle');
+function syncRemindersToggle(){ if (remindersToggle) remindersToggle.checked = remindersWanted() && notificationsReady(); }
+if (remindersToggle) remindersToggle.addEventListener('change', ()=>{
+  if (remindersToggle.checked){
+    if (!('Notification' in window)){ showToast('Браузер не поддерживает уведомления'); remindersToggle.checked = false; return; }
+    Notification.requestPermission().then(p=>{
+      if (p === 'granted'){ try { localStorage.setItem('sg-reminders','1'); } catch(e){} showToast('Напоминания включены'); runReminderChecks(); }
+      else { remindersToggle.checked = false; try { localStorage.setItem('sg-reminders','0'); } catch(e){} showToast('Браузер заблокировал уведомления — напоминания выключены'); }
+    });
+  } else {
+    try { localStorage.setItem('sg-reminders','0'); } catch(e){}
+    showToast('Напоминания выключены');
+  }
+});
+syncRemindersToggle();
+setInterval(runReminderChecks, 60*60*1000);
+/* --- 3.40+3.45.1+3.49+3.53: обёртка Календаря (зима/компаньоны/сидераты/цветы — из модулей, план из scheme.objects) --- */
+function buildCalendarW(objects, phasesArg, inc, plantsArg, plantingArg, weather){
+  const all = (typeof scheme !== 'undefined' && scheme && Array.isArray(scheme.objects) && scheme.objects.length) ? scheme.objects : objects;
+  const phaseObjects = all.filter(o => o.type !== 'flowerbed');   // 3.75.2: клумбы вне фазовой модели (пункт 4)
+  const bd = buildCalendarBase(phaseObjects, phasesArg, inc, plantsArg, plantingArg, weather) || {};
+  addWinterTasks(bd, all, regionNow());
+  companionsApi.addSowingTasks(bd, all, regionNow());
+  sideratesApi.addTasks(bd, all, regionNow());
+  addFlowerTasks(bd, all, regionNow());
+  return bd;
+}
+window.__sgSidTasks = function(){
+  const bd = buildCalendarW(scheme.objects, phases, true, plants, planting, scheme.weather) || {};
+  const out = [];
+  Object.keys(bd).sort().forEach(d=> bd[d].forEach(t=>{
+    if (/сидерат/i.test(t.name)) out.push({ date:d, bed:t.bed_id, name:t.name, done: !!(scheme.completedTasks||{})[d+'|'+t.bed_id+'|'+t.name] });
+  }));
+  return out;
+};
+window.__sgCompTasks = function(){
+  const bd = buildCalendarW(scheme.objects, phases, true, plants, planting, scheme.weather) || {};
+  const out = [];
+  Object.keys(bd).sort().forEach(d=> bd[d].forEach(t=>{
+    if (/компаньона/i.test(t.name)) out.push({ date:d, bed:t.bed_id, name:t.name, done: !!(scheme.completedTasks||{})[d+'|'+t.bed_id+'|'+t.name] });
+  }));
+  return out;
+};
+window.__sgFlowerTasks = function(){   // 3.74: диагностика цветочных задач
+  const bd = buildCalendarW(scheme.objects, phases, true, plants, planting, scheme.weather) || {};
+  const out = [];
+  Object.keys(bd).sort().forEach(dt=> bd[dt].forEach(t=>{
+    if (/рассаду|луковицы|отцветшие|Укрыть многолетник|Формирующая обрезка|Обрезка стеблей|Выкопать/i.test(t.name)) out.push({ date:dt, bed:t.bed_id, name:t.name });
+  }));
+  return out;
+};
+/* --- 3.45: инстанции квеста и брифинга --- */
+const briefingApi = createBriefing({
+  notificationsReady, trackGoal, showToast, todayISO, daysBetweenISO,
+  questData: ()=>questApi.questData(),
+  questCheck: ()=>questApi.questCheck(),
+  tasksToday: ()=>{ try { const bd = buildCalendarW(scheme.objects, phases, true, plants, planting, scheme.weather) || {}; return (bd[todayISO()]||[]).length; } catch(e){ return 0; } },
+  weatherLabel: ()=>{ const wm = (scheme.weather && scheme.weather.mode) || 'normal'; return ((WEATHER_MODES.find(x=>x.id===wm)||{}).label || 'обычная').toLowerCase(); },
+  adviceFirstPhrase: ()=> String(adviceFor(regionNow(), new Date().getMonth())||'').split('. ')[0]
+});
+const questApi = createQuest({
+  scheme, lsGet, todayISO, daysBetweenISO, vibrate, trackGoal, showToast,
+  briefingWanted: ()=>briefingApi.briefingWanted(),
+  ensureProgress, scheduleGamifyRefresh, ACH_CONGRATS
+});
+briefingApi.init();
+runReminderChecks = briefingApi.withBriefingChecks(runReminderChecks);
+/* --- 3.48: инстанс квиза (core/quiz.js) --- */
+const quizApi = createQuiz({
+  getRegion: regionNow,
+  getPlants: ()=>plants,
+  getScheme: ()=>scheme,
+  getPhases: ()=>phases,
+  getCompat: ()=>compat,
+  getCompatRulesRaw: ()=>compatRulesRaw,
+  getCompanions: ()=>COMPANIONS,
+  regionList: ()=>regionList(regionsData),
+  adviceFor,
+  trackGoal,
+  maybeUnlockAchievements,
+  vibrate,
+  tsypaSay,
+  renderHomeBody
+});
+quizApi.init();
+/* --- 3.49/3.53: инстанс сезонных вех (core/seasonEvents.js) + обёртка напоминаний вехи --- */
+const eventsApi = createSeasonEvents({
+  getScheme: ()=>scheme,
+  getRegion: regionNow,
+  adviceFor,
+  fmtQuestDate,
+  trackGoal,
+  showToast,
+  remindersWanted,
+  notificationsReady,
+  remindOnce
+});
+eventsApi.injectCss();
+eventsApi.initClicks();
+window.__sgEvents = ()=> eventsApi.seasonEventsFor(regionNow(), new Date().getFullYear());
+window.__sgRemindNow = ()=> runReminderChecks();
+runReminderChecks = eventsApi.withEventChecks(runReminderChecks);
+/* --- 3.55: инстанс модуля карточек Обзора (core/overviewCards.js) --- */
+const overviewApi = createOverviewCards({
+  getScheme: ()=>scheme,
+  fullCalendar: ()=>buildCalendarW(scheme.objects, phases, true, plants, planting, scheme.weather),
+  ensureProgress,
+  trackStreak7,
+  vibrate,
+  trackGoal,
+  showToast,
+  maybeUnlock: maybeUnlockAchievements,
+  questCheck: ()=>questApi.questCheck(),
+  isOverviewActive: ()=>{ const a = document.querySelector('.screen.active'); return !!(a && a.id === 'screen-stats' && statsTab === 'overview'); },
+  refreshHome: ()=>renderHomeBody(),
+  getRegion: regionNow,
+  adviceFor
+});
+overviewApi.init();
+/* --- 3.13: подписи FAB --- */
+(function fabTips(){
+  function showFabTip(btn, text, ms){
+    if (!btn) return null;
+    const old = document.querySelector('.fab-tip'); if (old) old.remove();
+    const tip = document.createElement('div');
+    tip.className = 'fab-tip'; tip.textContent = text;
+    document.body.appendChild(tip);
+    const r = btn.getBoundingClientRect();
+    tip.style.left = (r.left + r.width / 2) + 'px';
+    tip.style.top = (r.top - 8) + 'px';
+    if (ms) setTimeout(()=>tip.remove(), ms);
+    return tip;
+  }
+  let seen = false; try { seen = localStorage.getItem('sg-fab-tips-seen') === '1'; } catch(e){}
+  if (!seen){
+    setTimeout(()=>{
+      showFabTip(document.getElementById('addFab'), 'Добавить объект на участок', 2600);
+      setTimeout(()=>showFabTip(document.getElementById('chatFab'), 'Чат с садоводом: посадка словами', 2600), 2800);
+      setTimeout(()=>{ try { localStorage.setItem('sg-fab-tips-seen','1'); } catch(e){} }, 5600);
+    }, 1200);
+  }
+  ['#addFab','#chatFab','#undoFab','#redoFab'].forEach(sel=>{
+    const btn = document.querySelector(sel); if (!btn) return;
+    let t = 0, tip = null;
+    btn.addEventListener('touchstart', ()=>{ t = setTimeout(()=>{ tip = showFabTip(btn, btn.getAttribute('aria-label') || '', 0); }, 450); }, { passive:true });
+    const clear = ()=>{ clearTimeout(t); if (tip){ setTimeout(()=>tip.remove(), 900); tip = null; } };
+    btn.addEventListener('touchend', clear);
+    btn.addEventListener('touchcancel', clear);
+    btn.addEventListener('touchmove', ()=>{ clearTimeout(t); }, { passive:true });
+  });
+})();
+/* --- 3.25.2: пузырьковые подсказки меню --- */
+(function menuTips(){
+  const SEL = '#mMenuSheet [data-tip]';
+  let tip = null, pressT = 0, swallow = false, longFired = false, hideT = 0;
+  function hideTip(){ clearTimeout(hideT); if (tip){ tip.remove(); tip = null; } }
+  function scheduleHide(ms){ clearTimeout(hideT); hideT = setTimeout(hideTip, ms); }
+  function showTip(el){
+    hideTip();
+    tip = document.createElement('div');
+    tip.className = 'fab-tip';
+    tip.textContent = el.getAttribute('data-tip') || '';
+    document.body.appendChild(tip);
+    const r = el.getBoundingClientRect();
+    const half = (tip.offsetWidth || 200) / 2;
+    const cx = Math.max(half + 8, Math.min(window.innerWidth - half - 8, r.left + r.width / 2));
+    tip.style.left = cx + 'px';
+    if (r.top > 96){ tip.style.top = (r.top - 8) + 'px'; }
+    else { tip.style.top = (r.bottom + 8) + 'px'; tip.classList.add('below'); }
+  }
+  document.addEventListener('pointerover', (e)=>{ if (e.pointerType !== 'mouse') return; const el = e.target.closest(SEL); if (el) showTip(el); });
+  document.addEventListener('pointerout',  (e)=>{ if (e.pointerType !== 'mouse') return; if (e.target.closest(SEL)) hideTip(); });
+  document.addEventListener('touchstart', (e)=>{
+    const el = e.target.closest(SEL); if (!el) return;
+    longFired = false; swallow = false; clearTimeout(pressT);
+    pressT = setTimeout(()=>{ showTip(el); longFired = true; swallow = true; }, 450);
+  }, { passive:true });
+  document.addEventListener('touchmove', ()=>{ clearTimeout(pressT); if (!longFired) hideTip(); }, { passive:true });
+  document.addEventListener('touchend', ()=>{ clearTimeout(pressT); if (longFired) scheduleHide(3000); else hideTip(); }, { passive:true });
+  document.addEventListener('touchcancel', ()=>{ clearTimeout(pressT); if (longFired) scheduleHide(3000); else hideTip(); }, { passive:true });
+  document.addEventListener('click', (e)=>{
+    if (swallow){ swallow = false; longFired = false; e.stopPropagation(); e.preventDefault(); scheduleHide(3000); return; }
+    if (e.target.closest(SEL) || !e.target.closest('#mMenuSheet')) hideTip();
+  }, true);
+  const panel = document.querySelector('#mMenuSheet .m-sheet-panel');
+  if (panel) panel.addEventListener('scroll', hideTip, { passive:true });
+  document.addEventListener('focusin',  (e)=>{ const el = e.target.closest(SEL); if (el) showTip(el); });
+  document.addEventListener('focusout', (e)=>{ if (e.target.closest(SEL)) hideTip(); });
+})();
+/* --- 3.25.6: липкая пилюля «Закрыть» --- */
+;(function initModalCloseBar(){
+  function pinModalClose(modal){
+    if (!modal) return;
+    var btn = modal.querySelector('.modal-head .m-close');
+    if (!btn) return;
+    var bar = modal.querySelector('.modal-closebar');
+    if (!bar){ bar = document.createElement('div'); bar.className = 'modal-closebar'; modal.appendChild(bar); }
+    if (btn.parentElement !== bar) bar.appendChild(btn);
+  }
+  var ids = ['compatModal', 'historyModal'];
+  for (var i = 0; i < ids.length; i++){
+    (function(id){
+      var modal = document.getElementById(id);
+      if (!modal) return;
+      pinModalClose(modal);
+      if (window.MutationObserver){
+        new MutationObserver(function(){ pinModalClose(modal); }).observe(modal, { childList: true });
+      }
+    })(ids[i]);
+  }
+  pinModalClose(document.querySelector('#schemeSettingsOverlay .modal'));
+})();
+/* --- обучение, книга отзывов --- */
+const tutorialView = createTutorialView({ slides: tutorialSlides });
+on('tutorialBtn', function(){ if (!tutorialSlides.length){ showToast('Обучение не загрузилось — проверьте data/tutorial.json'); return; } tutorialView.open(0); });
+const guestbookView = createGuestbookView({ overlay: document.getElementById('guestbookOverlay'), panel: document.getElementById('gbPanel'), getDiagnostics: ()=>`версия ${APP_VERSION}; объектов: ${scheme.objects.length}; культур: ${scheme.objects.filter(o=>o.culture).length}; браузер: ${navigator.userAgent}`, notify: m=>showToast(m) });
+on('guestbookBtn', function(){ ensureGbBg(); guestbookView.open(); setTimeout(()=>{ injectGbMetrics(); injectGbConsent(); }, 80); });
+on('gbClose', function(){ guestbookView.close(); });
+/* --- 3.29.2 + 3.52: Политика v1.1 и версионированное согласие --- */
+on('privacyBtn', function(){ window.open('privacy.html', '_blank', 'noopener'); });
+/* --- 3.57: согласие Политики v1.1 + метрики модератора — модуль core/gbPrivacy.js; обёртки сохраняют точки вызова --- */
+const gbPrivacyApi = createGbPrivacy({
+  getGuestbookView: ()=>guestbookView,
+  trackGoal,
+  showToast
+});
+gbPrivacyApi.init();
+function gbConsentSessionKey(){ return gbPrivacyApi.consentSessionKey(); }
+function logGbConsent(){ gbPrivacyApi.logConsent(); }
+function injectGbConsent(){ gbPrivacyApi.injectConsent(); }
+function injectGbMetrics(){ gbPrivacyApi.injectMetrics(); }
+function gbModeratorWanted(){ return gbPrivacyApi.moderatorWanted(); }
+function setGbModerator(on){ gbPrivacyApi.setModerator(on); }   // 3.72: нужна ctx.setModeratorFlag в pwaUi (?mod=1)
+/* --- 3.27.1: фон Книги отзывов лениво --- */
+const gbBg = document.getElementById('guestbookBg');
+function ensureGbBg(){
+  if (!gbBg) return;
+  const isMob = window.matchMedia && window.matchMedia('(max-width:900px)').matches;
+  if (isMob){ gbBg.removeAttribute('src'); return; }
+  if (!gbBg.getAttribute('src')) gbBg.setAttribute('src','gb.webp');
+}
+function fixRelativeImages(root){ (root||document).querySelectorAll('img[src^="/"]').forEach(im=>im.setAttribute('src', im.getAttribute('src').replace(/^\/\//,''))); }
+fixRelativeImages(document);
+const plantsBody = document.getElementById('screen-plants-body');
+if (plantsBody && window.MutationObserver) new MutationObserver(()=>fixRelativeImages(plantsBody)).observe(plantsBody, { childList:true, subtree:true });
+/* --- 3.64: мобильный каркас — модуль ui/mobileShell.js; обёртка нужна PWA-обработчику установки --- */
+const shellApi = createMobileShell({ getHistory: ()=>history });
+shellApi.init();
+function mCloseSheets(){ shellApi.closeSheets(); }   // hoisted: вызывается из installBtn-обработчика
+/* --- 3D и обёртка рендера --- */
 let isoOn = false;
-const isoView = createIsoView({ scheme: scheme, plants: plants, onSelect: function(id){ schemeView.selectAndShow(id); } });
+const isoView = createIsoView({ scheme, plants, onSelect: id=>schemeView.selectAndShow(id) });
 const _schemeRender = schemeView.render.bind(schemeView);
-schemeView.render = function(){ _schemeRender(); if (isoOn) isoView.render(); };
-
+schemeView.render = function(){ _schemeRender(); if (isoOn) isoView.render(); fixBadges(); sideratesApi.decorateBadges(); companionsApi.decorateBadges(); demoHintSync(); };   // 3.50/3.51: значки из модулей
 const isoBtn = document.getElementById('isoBtn');
 const plotWrap = document.getElementById('plotWrap');
 const isoWrap = document.getElementById('isoWrap');
 function setIsoLabel(){ if (isoBtn) isoBtn.textContent = isoOn ? '2D' : '3D'; }
 setIsoLabel();
-if (isoBtn) isoBtn.addEventListener('click', function(){
-  isoOn = !isoOn;
-  if (plotWrap) plotWrap.classList.toggle('hidden', isoOn);
-  if (isoWrap) isoWrap.classList.toggle('hidden', !isoOn);
-  setIsoLabel();
-  if (isoOn) isoView.render();
+if (isoBtn) isoBtn.addEventListener('click', function(){ isoOn=!isoOn; if (plotWrap) plotWrap.classList.toggle('hidden', isoOn); if (isoWrap) isoWrap.classList.toggle('hidden', !isoOn); setIsoLabel(); if (isoOn) isoView.render(); });
+/* --- bottom-sheet заголовок настроек --- */
+(function injectOpsHead(){
+  const panel = document.getElementById('objPanel'); if (!panel || panel.querySelector('.ops-head')) return;
+  const head = document.createElement('div'); head.className='ops-head';
+  head.innerHTML = '<span>Настройки объекта</span><button type="button" id="opClose" aria-label="Закрыть настройки">✕</button>';
+  panel.prepend(head);
+  head.addEventListener('click', (e)=>{ if (e.target.closest('#opClose')) { if (typeof schemeView.closePanel==='function') schemeView.closePanel(); else panel.classList.add('hidden'); } });
+})();
+function fixBadges(){
+  const box = document.getElementById('plotBox'); if (!box) return;
+  box.querySelectorAll('.obj').forEach(o=>{ const w=o.offsetWidth, h=o.offsetHeight; const ultra=(w<20||h<20); const tiny=!ultra&&(w<34||h<34); o.classList.toggle('obj-tiny', tiny); o.classList.toggle('obj-ultra', ultra); });
+}
+let schemeHooksRaf = 0;
+function scheduleSchemeHooks(){ if (schemeHooksRaf) return; schemeHooksRaf = requestAnimationFrame(()=>{ schemeHooksRaf=0; try { fixBadges(); } catch(e){} }); }
+document.addEventListener('click', scheduleSchemeHooks);
+document.addEventListener('pointerup', scheduleSchemeHooks);
+/* --- защита теплицы + вибро + достижения + цель add_object + квест d2 --- */
+(function guardGreenhouse(){
+  const _add = schemeView.addObject.bind(schemeView);
+  schemeView.addObject = function(type){
+    const obj=_add(type);
+    if (obj) {
+      vibrate(15);
+      trackGoal('add_object', { type });
+      maybeUnlockAchievements();
+      questApi.questFlag('ownObject', 1);
+      if (type==='greenhouse'){
+        if (!obj.greenhouseBedCount) obj.greenhouseBedCount=1;
+        if (!Array.isArray(obj.greenhouseBedCultures)) obj.greenhouseBedCultures=[null];
+        if (!Array.isArray(obj.greenhouseBedPlantingDates)) obj.greenhouseBedPlantingDates=[null];
+        if (!Array.isArray(obj.greenhouseBedPhases)) obj.greenhouseBedPhases=[null];
+      }
+    }
+    return obj;
+  };
+})();
+/* --- общий селектор выделенного объекта (нужен модулям компаньонов/сидератов) --- */
+function getSelectedObj(){
+  let id = schemeView.selectedObjId;
+  if (id == null){
+    const el = document.querySelector('#plot .obj.selected');
+    if (el && el.dataset && el.dataset.id != null) id = el.dataset.id;
+  }
+  if (id == null) return null;
+  return scheme.objects.find(o=>o.id===Number(id)) || null;
+}
+/* --- перерисовка панели при изменениях (+3.43.4 согласование культура⊕сидерат через модуль) --- */
+const opExtraEl = document.getElementById('opExtra');
+if (opExtraEl) opExtraEl.addEventListener('change', (e)=>{
+  sideratesApi.reconcileExclusion(getSelectedObj());
+  const id = e.target && e.target.id;
+  const cls = e.target && e.target.className;
+  const isEstimate = (id === 'opPlantedCount' || id === 'opActualYield' || cls === 'opGhPlanted' || cls === 'opGhYield');
+  if (!isEstimate) return;
+  setTimeout(()=>{ try { schemeView.render(); } catch(e){} scheduleSchemeHooks(); maybeUnlockAchievements(); }, 0);
 });
-
-/* --- экспорт постера --- */
+/* --- 3.50/3.51/3.53: инстанции модулей компаньонов и сидератов; init обоих после объявления констант --- */
+function pruneFactMarks(bid, prefix){
+  const store = scheme.completedTasks || {};
+  Object.keys(store).forEach(k=>{
+    const p = k.split('|');
+    if (p[1] === String(bid) && p.slice(2).join('|').startsWith(prefix)) delete store[k];
+  });
+}
+function healFactMarks(){   // 3.53: факт-части — из модулей
+  (scheme.objects||[]).forEach(o=>{
+    scheme.completedTasks = scheme.completedTasks || {};
+    sideratesApi.healMarks(o);
+    companionsApi.healMarks(o);
+  });
+}
+const companionsApi = createCompanions({
+  getScheme: ()=>scheme,
+  getStore: ()=> (scheme.completedTasks || (scheme.completedTasks = {})),
+  getRegion: regionNow,
+  getPlantsAll: ()=>PLANTS_ALL,
+  getPlanting: ()=>planting,
+  getCompat: ()=>compat,
+  getCompatRulesRaw: ()=>compatRulesRaw,
+  getSiderates: ()=>SIDERATES,
+  getFilters: ()=>({ compOn: compFilterOn, sidOn: sidFilterOn }),
+  getSelectedObj,
+  injectSiderateRow: ()=>sideratesApi.injectRow(),
+  annotateSiderateCards: ()=>sideratesApi.annotateCards(),
+  ensureSiderateChip: ()=>sideratesApi.ensureChip(),
+  commit: ()=>history.commit(),
+  trackGoal,
+  showToast,
+  tsypaSay,
+  unlock: maybeUnlockAchievements,
+  gamify: gamifyTouch,
+  autoNote: autoNoteFromTask,
+  prune: pruneFactMarks,
+  refreshCalendar: ()=>calendarView.render(),
+  refreshAnalytics: ()=>{ if (statsTab === 'analytics') renderAnalytics(); }
+});
+const sideratesApi = createSiderates({
+  getScheme: ()=>scheme,
+  getStore: ()=> (scheme.completedTasks || (scheme.completedTasks = {})),
+  getRegion: regionNow,
+  getPlantsAll: ()=>PLANTS_ALL,
+  getPlanting: ()=>planting,
+  getPhases: ()=>phases,
+  getCompat: ()=>compat,
+  getCompanions: ()=>COMPANIONS,
+  getSelectedObj,
+  cropIconHTML,
+  applyViewFilter: ()=>companionsApi.applyViewFilter(),
+  prune: pruneFactMarks,
+  commit: ()=>history.commit(),
+  trackGoal,
+  showToast,
+  tsypaSay,
+  unlock: maybeUnlockAchievements,
+  gamify: gamifyTouch,
+  autoNote: autoNoteFromTask,
+  refreshCalendar: ()=>calendarView.render(),
+  refreshAnalytics: ()=>{ if (statsTab === 'analytics') renderAnalytics(); }
+});
+companionsApi.init();
+sideratesApi.init();
+/* --- 3.50/3.51: фильтры каталога (флаги в main, применение в модуле компаньонов) --- */
+document.addEventListener('click', (e)=>{
+  const c = e.target.closest('[data-comp-filter]');
+  const s = e.target.closest('[data-sid-filter]');
+  if (c){ compFilterOn = !compFilterOn; if (compFilterOn) sidFilterOn = false; }
+  else if (s){ sidFilterOn = !sidFilterOn; if (sidFilterOn) compFilterOn = false; }
+  else { if (e.target.closest('.plants-type-btn')){ compFilterOn = false; sidFilterOn = false; } else return; }
+  document.querySelectorAll('[data-comp-filter]').forEach(b=>b.classList.toggle('active', compFilterOn));
+  document.querySelectorAll('[data-sid-filter]').forEach(b=>b.classList.toggle('active', sidFilterOn));
+  companionsApi.applyViewFilter();
+  trackGoal('filter_tag', { tag: s ? 'siderates' : (c ? 'companions' : 'type') });
+});
+document.addEventListener('click', (e)=>{   // 3.73: цель variety_added — клик по кнопке сорта в блоке «Популярные сорта» модалки культуры
+  const b = e.target.closest('.vr-add[data-variety]');
+  if (!b) return;
+  const card = b.closest('.plant-detail, .plant-modal, .plant-card');
+  const nameEl = card && card.querySelector('.plant-name, .plant-title');
+  const culture = (nameEl && nameEl.textContent) || '';
+  if (!culture) return;
+  varietiesApi.trackAdded(culture, b.dataset.variety);
+});
+/* --- постер PNG --- */
 on('exportBtn', async function(){
   const btn = document.getElementById('exportBtn');
   try {
-    if (btn) { btn.disabled = true; btn.textContent = '⏳ Рисуем постер…'; }
+    if (btn) { btn.disabled = true; btn.textContent = 'Рисуем постер…'; }
     showToast('Готовим постер…');
-    await exportPosterPNG({ scheme, plants, phases, planting, compat, buildCalendar });
+    await exportPosterPNG({ scheme, plants, phases, planting, compat, buildCalendar: buildCalendarW });
     showToast('Постер сохранён ✓');
-  } catch (e) {
-    console.error('exportPosterPNG:', e);
-    showToast('Не удалось собрать постер');
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '🖼 Постер PNG'; }
+    ensureProgress(scheme).counters.prints++; maybeUnlockAchievements();
+    trackGoal('export_print_poster', { kind:'png' });
+    questApi.questCheck();
   }
+  catch(e){ console.error('exportPosterPNG:', e); showToast('Не удалось собрать постер'); }
+  finally { if (btn) { btn.disabled = false; btn.textContent = 'Постер PNG'; } }
 });
-
-/* --- 2.95: кнопки undo/redo и горячие клавиши --- */
-on('undoBtn', function(){ if (history.undo()) showToast('Отменено ↩'); });
-on('redoBtn', function(){ if (history.redo()) showToast('Повторено ↪'); });
-document.addEventListener('keydown', function(e){
-  const tag = ((e.target && e.target.tagName) || '').toLowerCase();
-  if (tag==='input' || tag==='textarea' || tag==='select') return; // в полях ввода работает родной undo
-  if ((e.ctrlKey||e.metaKey) && !e.altKey && (e.key==='z' || e.key==='Z' || e.key==='я' || e.key==='Я')) {
-    if (e.shiftKey) { if (history.redo()) showToast('Повторено ↪'); }
-    else if (history.undo()) showToast('Отменено ↩');
-    e.preventDefault();
-  } else if ((e.ctrlKey||e.metaKey) && !e.altKey && (e.key==='y' || e.key==='Y')) {
-    if (history.redo()) showToast('Повторено ↪');
-    e.preventDefault();
-  }
-});
-
-/* --- навигация --- */
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(function(s){ s.classList.toggle('active', s.id === id); });
-  document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.goto === id); });
-  if (id === 'screen-scheme') schemeView.render();
-  if (id === 'screen-calendar') calendarView.render();
-  if (id === 'screen-chat') chatView.render();
-  if (id === 'screen-plants') plantsView.render();
-  if (id === 'screen-analytics') analyticsView.render();
-  if (id === 'screen-home') {
-    homeView.render();
-    const hpn = document.getElementById('homePlotName');
-    if (hpn) {
-      const pn = (scheme.plotName || '').trim();
-      hpn.innerHTML = pn ? '🏡 Участок «' + esc(pn) + '»' : '';
-      hpn.style.display = pn ? '' : 'none';
-    }
-  }
-  if (window.__tsypa) window.__tsypa.refresh();
-}
-document.addEventListener('click', function(e){
-  const g = e.target.closest('[data-goto]');
-  if (g) showScreen(g.dataset.goto);
-});
-
-/* --- делегирование кнопок «Обзора» --- */
-document.addEventListener('click', function(e){
-  const objBtn = e.target.closest('button[data-obj-id]');
-  if (objBtn) { showScreen('screen-scheme'); schemeView.selectAndShow(parseInt(objBtn.dataset.objId, 10)); return; }
-  const calBtn = e.target.closest('button[data-go-cal]');
-  if (calBtn) { showScreen('screen-calendar'); return; }
-});
-
-/* --- кнопки шапки (с toast) --- */
-on('saveBtn', function(){
-  storage.save(scheme);
-  const pn = (scheme.plotName || '').trim();
-  showToast(pn ? 'План «' + pn + '» сохранён ✓' : 'План сохранён ✓');
-});
-on('loadBtn', function(){
-  storage.load(scheme, function(){
-    const setVal = function(id, val){ const el = document.getElementById(id); if (el) el.value = val; };
-    setVal('plotW', scheme.widthM);
-    setVal('plotL', scheme.lengthM);
-    setVal('gridStep', String(scheme.gridStepM));
-    setVal('sunDir', scheme.sunDir || 'S');
-    setVal('plotNameInput', scheme.plotName || '');
-    schemeView.render();
-    calendarView.render();
-    if (window.__tsypa) window.__tsypa.refresh();
-    showToast('План загружен ✓');
-    history.commit(); // 2.95: загрузка файла асинхронная — фиксируем вручную
-  });
-});
-on('gridStep', function(){
-  const el = document.getElementById('gridStep');
-  scheme.gridStepM = Number(el && el.value) || 0.5;
-  schemeView.render();
-}, 'change');
-on('resetBtn', function(){
-  if (!confirm('Очистить схему участка?')) return;
-  scheme.objects = [];
-  scheme.plotName = '';
-  const pn = document.getElementById('plotNameInput');
-  if (pn) pn.value = '';
-  schemeView.render();
-  showToast('Схема очищена ✓');
-});
-
-/* --- Советчик --- */
-const MONTHS_LOW = ['январ','феврал','март','апрел','ма','июн','июл','август','сентябр','октябр','ноябр','декабр'];
-const MONTHS_NOM = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
-const SEASON_ADVICE = {
-  0:'Сезон закрыт: отдыхаем и планируем схемы участка. Ждём Вас в апреле!',
-  1:'Сезон закрыт: перебираем семена и точим инструмент. Ждём Вас в апреле!',
-  2:'Сезон закрыт: готовим рассадные ёмкости и грунт. Ждём Вас в апреле!',
-  3:'Апрель: прогреваем грядки, сеем холодостойкие и высаживаем рассаду под плёнку; не спешим с теплолюбивыми.',
-  4:'Май: после угрозы заморозков высаживаем рассаду в грунт и теплицу, мульчируем и ставим дуги для зелени.',
-  5:'Июнь: полив утром/вечером, подкормки азотом, пасынкуем томаты и прореживаем всходы.',
-  6:'Июль: полив участился, теплицу проветриваем днём; собираем первые овощи и ягоды.',
-  7:'Август: полив стабильный, вечером проветриваем теплицу; массовый сбор и закладка компоста.',
-  8:'Полив к сентябрю сокращаем: томатам хватит одного раза в 4–5 дней, а зелени хватит дождей. Теплицу вечером проветривайте — от конденсата берётся фитофтора.',
-  9:'Октябрь: последний сбор, уборка ботвы и мойка теплицы; укрываем многолетники перед заморозками.',
-  10:'Сезон закрыт: убираем ботву и моем теплицу. Ждём Вас в апреле!',
-  11:'Сезон закрыт: укрываем многолетники и планируем посадки. Ждём Вас в апреле!'
-};
-function groupByType(list) {
-  const groups = { 'дерево': [], 'кустарник': [], 'овощ': [], 'зелень': [], 'ягода': [] };
-  const labels = { 'дерево': '🌳 Деревья', 'кустарник': '🌿 Кустарники', 'овощ': '🥕 Овощи', 'зелень': '🌱 Зелень', 'ягода': '🍓 Ягоды' };
-  list.forEach(function(p){
-    const t = (p.type || '').toLowerCase();
-    for (const k of Object.keys(groups)) {
-      if (t.includes(k)) { groups[k].push(p.name); return; }
-    }
-  });
-  return Object.keys(groups).filter(function(k){ return groups[k].length; })
-    .map(function(k){ return '<div class="tip-group"><b>' + labels[k] + ':</b> ' + groups[k].join(', ') + '</div>'; }).join('');
-}
-on('advisorBtn', function(){
-  const bubble = document.getElementById('tipBubble');
-  if (!bubble) return;
-  if (!bubble.classList.contains('hidden')) { bubble.classList.add('hidden'); return; }
-  const now = new Date();
-  const m = MONTHS_LOW[now.getMonth()];
-  const sowP = plants.filter(function(p){ return ((p.sowing_timing || p.sowing) || '').toLowerCase().includes(m); });
-  const harP = plants.filter(function(p){ return ((p.harvest_timing || p.harvest) || '').toLowerCase().includes(m); });
-
-  let body;
-  if(!sowP.length && !harP.length){
-    body = '<div class="m-row">В этом месяце в открытом грунте обычно не сажают и не собирают — загляните в «Календарь», там актуальные задачи по фазам.</div>';
-  } else {
-    body = '<b>Сейчас можно посадить:</b>' + (sowP.length ? groupByType(sowP) : '—') + '<br>' +
-           '<b>Пора собирать:</b>' + (harP.length ? groupByType(harP) : '—') + '<br>';
-  }
-
-  bubble.innerHTML =
-    '<button type="button" class="tip-close" id="tipClose" aria-label="Закрыть">✕</button>' +
-    '<strong style="font-family:\'Neucha\';font-size:19px;display:inline-flex;align-items:center;gap:6px"><img src="assets/chick.svg" alt="" style="width:28px;height:28px" />Советчик · ' + MONTHS_NOM[now.getMonth()].toLowerCase() + '</strong>' +
-    '<div class="tip-season"><b>Совет сезона</b>' + (SEASON_ADVICE[now.getMonth()] || '') + '</div>' +
-    '<span class="tip-count">посадить сейчас: ' + sowP.length + ' · собрать: ' + harP.length + '</span><br><br>' +
-    body +
-    'В засуху — полив и мульча! 🌿';
-  const tc = bubble.querySelector('#tipClose');
-  if (tc) tc.addEventListener('click', function(e){ e.stopPropagation(); bubble.classList.add('hidden'); });
-  bubble.classList.remove('hidden');
-});
-document.addEventListener('pointerdown', function(e){
-  const bubble = document.getElementById('tipBubble');
-  if (bubble && !bubble.classList.contains('hidden') && !e.target.closest('#tipBubble') && !e.target.closest('#advisorBtn')) {
-    bubble.classList.add('hidden');
-  }
-});
-
-/* --- История ревизий --- */
-on('historyBtn', function(){
-  const modal=document.getElementById('historyModal');
-  if(!modal) return;
-  let html = '<div class="modal-head"><h2>🕘 История ревизий</h2><button type="button" class="m-close" id="historyClose">✕</button></div>' +
-             '<p class="m-row">Текущая версия: <b>v'+APP_VERSION+'</b></p>';
-  html += CHANGELOG.map(function(e){
-    const notes=(e.notes||[]).filter(Boolean).map(function(n){ return '<li>'+n+'</li>'; }).join('');
-    return '<div class="history-item"><div class="history-head">v'+e.v+' · '+e.date+' — <b>'+e.title+'</b></div><ul>'+notes+'</ul></div>';
-  }).join('');
-  modal.innerHTML = html;
-  const ov=document.getElementById('historyOverlay'); if(ov) ov.classList.remove('hidden');
-  const hc=modal.querySelector('#historyClose');
-  if(hc) hc.addEventListener('click', function(){ const o=document.getElementById('historyOverlay'); if(o) o.classList.add('hidden'); });
-});
-on('historyOverlay', function(e){ if(e.target===document.getElementById('historyOverlay')) document.getElementById('historyOverlay').classList.add('hidden'); }, 'pointerdown');
-
-/* --- подсказки «4 шага» --- */
-on('closeHintBtn', function(){ const h=document.getElementById('hintBar'); if(h) h.remove(); });
-
-const av=document.getElementById('appVersion'); if(av) av.textContent='v'+APP_VERSION;
-
-/* --- самопроверка --- */
-window.__sgSelfTest = function(){
-  const report = [];
-  const push = (name, ok, info) => report.push({ check:name, result: ok?'PASS':'FAIL', info: info||'' });
-  push('plants loaded', Array.isArray(plants) && plants.length>0, (plants.length||0)+' items');
-  push('phases loaded', !!phases && Object.keys(phases).length>0, Object.keys(phases||{}).length+' cultures');
-  push('compat loaded', !!compat && Array.isArray(compat.good) && Array.isArray(compat.bad), '');
-  push('planting loaded', !!planting && Object.keys(planting).length>0, Object.keys(planting||{}).length+' cultures');
-  push('tutorial loaded', Array.isArray(tutorialSlides) && tutorialSlides.length>0, (tutorialSlides.length||0)+' slides');
-  push('scheme bounds', scheme.widthM>=4 && scheme.widthM<=60 && scheme.lengthM>=4 && scheme.lengthM<=60, scheme.widthM+'×'+scheme.lengthM);
-  const inBounds = scheme.objects.every(o => o.x>=-0.001 && o.y>=-0.001 && o.x+o.w<=scheme.widthM+0.001 && o.y+o.l<=scheme.lengthM+0.001);
-  push('objects within bounds', inBounds, scheme.objects.length+' objects');
-  push('completedTasks is object', !!scheme.completedTasks && typeof scheme.completedTasks==='object', Object.keys(scheme.completedTasks||{}).length+' marks');
-  let calOk=true, calDays=0;
+on('printBtn', async function(){
   try {
-    const beds = scheme.objects.filter(o => (o.type==='bed'&&o.culture)||(o.type==='greenhouse'&&(o.greenhouseBedCultures||[]).some(Boolean))||((o.type==='tree'||o.type==='bush')&&o.culture));
-    const bd = buildCalendar(beds, phases, true, plants, planting, scheme.weather);
-    calDays = Object.keys(bd).length;
-  } catch(e){ calOk=false; console.error(e); }
-  push('calendar builds', calOk, calDays+' days with tasks');
-  console.table(report);
-  return report;
-};
-console.info('Умный садовод: самопроверка доступна в консоли — __sgSelfTest()');
-
-/* --- первичный рендер --- */
-schemeView.render();
-
-/* --- 2.88: автозапуск обучения при первом визите (пока не пройдено до конца) --- */
-try {
-  if (!localStorage.getItem('sg-tutorial-seen') && tutorialSlides.length) {
-    setTimeout(function(){ tutorialView.open(0); }, 600);
+    showToast('Готовлю печатную версию…');
+    await exportPrint({ scheme, plants, phases, planting, compat, buildCalendar: buildCalendarW, appVersion: APP_VERSION });
+    ensureProgress(scheme).counters.prints++; maybeUnlockAchievements();
+    trackGoal('export_print_poster', { kind:'print' });
+    questApi.questCheck();
   }
-} catch(e){}
+  catch(e){ console.error('exportPrint:', e); showToast('Не удалось подготовить печать'); }
+});
+/* --- 3.60: предпросмотр открытки — модуль ui/shareCardPreview.js; sheetApi живёт внутри него --- */
+const shareCardApi = createShareCardPreview({
+  getScheme: ()=>scheme,
+  getRegion: regionNow,
+  ensureProgress,
+  countCompanions: ()=>companionsApi.countAssigned(),
+  showToast,
+  trackGoal,
+  onShared: ()=>{ ensureProgress(scheme).counters.prints++; maybeUnlockAchievements(); questApi.questCheck(); }
+});
+shareCardApi.init();
+const sheetApi = shareCardApi.sheetApi;   // алиас для selftest и внешних проверок
+/* --- 3.68: undo/redo клавиши и кнопки + capture resetViewOffset — модуль core/undoUi.js --- */
+const undoUiApi = createUndoUi({
+  getHistory: ()=>history,
+  showToast,
+  vibrate,
+  resetViewOffset
+});
+undoUiApi.init();
+/* --- 3.67: навигация экранов — модуль core/navUi.js; обёртка сохраняет все точки вызова showScreen --- */
+const navApi = createNavUi({
+  trackScreen,
+  demoHintHide,
+  refreshScheme: ()=>{ schemeView.render(); scheduleSchemeHooks(); },
+  refreshCalendar: ()=>calendarView.render(),
+  calendarPending: ()=>regionUiApi.isPending(),
+  applyWxDeferred: ()=>setTimeout(()=>regionUiApi.applyWxToCalendar(false), 0),
+  challengeTouch,
+  trackGoal,
+  refreshChat: ()=>chatView.render(),
+  refreshPlants: ()=>{ plantsView.render(); fixRelativeImages(document); },
+  refreshStats: ()=>{ updateStatsHead(); renderStatsCurrent(); },
+  refreshTsypa: ()=>{ if (window.__tsypa) window.__tsypa.refresh(); },
+  resetViewOffset,
+  isFormEl,
+  selectAndShow: (id)=>schemeView.selectAndShow(id)
+});
+navApi.init();
+function showScreen(id){ navApi.showScreen(id); }   // hoisted: plantsView-гард, onOpenPlantCard, notesApi, launch-параметры, chatFab
+document.addEventListener('change', function(e){
+  const cb=e.target.closest('#screen-home-body input[data-task-key]');
+  if (!cb) return;
+  const key=cb.dataset.taskKey;
+  if (!scheme.completedTasks) scheme.completedTasks={};
+  if (cb.checked){ scheme.completedTasks[key]={ at: todayISO() }; gamifyTouch(1); window.dispatchEvent(new CustomEvent('sg-task-done',{detail:{}})); } else delete scheme.completedTasks[key];
+  calendarView.render(); renderHomeBody(); if (statsTab==='analytics') renderAnalytics(); if (window.__tsypa) window.__tsypa.refresh();
+});
+/* --- 3.66: кнопки шапки и восстановление автосейва — модуль core/persistenceUi.js --- */
+const persistenceApi = createPersistenceUi({
+  getScheme: ()=>scheme,
+  getStorage: ()=>storage,
+  autosaveKey: AUTOSAVE_KEY,
+  ensureProgress,
+  unlock: maybeUnlockAchievements,
+  trackGoal,
+  showToast,
+  recalcNextId,
+  migrateSiderates: ()=>sideratesApi.migrateCultures(),
+  healFacts: healFactMarks,
+  syncRegionUI: (force)=>syncRegionUI(force),
+  syncGlobalRegion: ()=>{ window.__sgRegion = regionNow(); },
+  applyRegionToPlants,
+  applyRegionPhases,
+  refreshScheme: ()=>schemeView.render(),
+  refreshCalendar: ()=>calendarView.render(),
+  refreshTsypa: ()=>{ if (window.__tsypa) window.__tsypa.refresh(); },
+  updateCompass: ()=>{ if (typeof updateCompass === 'function') updateCompass(); },
+  commit: ()=>history.commit(),
+  questCheck: ()=>questApi.questCheck(),
+  applyScheme
+});
+persistenceApi.init();
+/* --- 3.61: модалка настроек схемы + компас + пресеты — модуль ui/settingsUi.js; обёртка для applyScheme/load --- */
+const settingsApi = createSettingsUi({
+  syncRegionUI: (force)=>syncRegionUI(force),
+  syncSettingsUI: ()=>{ if (schemeView && schemeView._syncSettingsUI) schemeView._syncSettingsUI(); }
+});
+settingsApi.init();
+function updateCompass(){ settingsApi.updateCompass(); }   // hoisted: вызывается из applyScheme и колбэка loadBtn
+/* --- 3.59: регион-UI — модуль core/regionUi.js; обёртки сохраняют точки вызова в main --- */
+const regionUiApi = createRegionUi({
+  getScheme: ()=>scheme,
+  getRegion: regionNow,
+  getRegionsData: ()=>regionsData,
+  regionOptions: ()=>{ const list = regionList(regionsData); return (list && list.length >= 5) ? list : regionListFull(); },
+  applyRegionToPlants,
+  applyRegionPhases,
+  commit: ()=>history.commit(),
+  trackGoal,
+  showToast,
+  refreshCalendar: ()=>calendarView.render(),
+  refreshPlants: ()=>plantsView.render(),
+  refreshStatsOrHome: ()=>{ if (statsTab === 'analytics') renderAnalytics(); else renderHomeBody(); },
+  questCheck: ()=>questApi.questCheck(),
+  unlock: maybeUnlockAchievements,
+  weatherRefresh: ()=>{ if (calendarView && typeof calendarView.refreshWeather === 'function' && navigator.onLine) calendarView.refreshWeather(); }
+});
+regionUiApi.init();
+function syncRegionUI(forceCity){ regionUiApi.syncRegionUI(forceCity); }
+function applyWxToCalendar(force){ regionUiApi.applyWxToCalendar(force); }
+/* --- 3.56: инстанс Советчика (core/advisor.js); пузырь и делегаты — в модуле --- */
+const advisorApi = createAdvisor({
+  getScheme: ()=>scheme,
+  getPlants: ()=>plants,
+  getRegion: regionNow,
+  adviceFor,
+  isBedFinished: (o)=>sideratesApi.isBedFinished(o),
+  applyRegionToPlants,
+  ensureProgress,
+  maybeUnlock: maybeUnlockAchievements,
+  trackGoal,
+  fixRelativeImages,
+  getWeatherMode: ()=> (scheme.weather && scheme.weather.mode) || 'normal'
+});
+advisorApi.init();
+/* --- 3.62: история ревизий + закрытие оверлеев + hintBar — модуль ui/historyUi.js --- */
+const historyUiApi = createHistoryUi();
+historyUiApi.init();
+const av=document.getElementById('appVersion'); if (av) av.textContent='v'+APP_VERSION;
+/* --- 3.71: самопроверка — модуль core/selftest.js; агрегатор строится в момент вызова __sgSelfTest() --- */
+installSelfTest(()=>({
+  plants, phases, compat, planting, plantingRef, schemeView, tutorialSlides, scheme,
+  buildCalendarW, addWinterTasks, addFlowerTasks, scheduleAutosave, ensureProgress, todayISO, lsGet,
+  ACHIEVEMENTS, checkAchievements, achApi, flowerStatsApi,
+  gbPrivacyApi, injectGbConsent, logGbConsent, GB_POLICY_VERSION, gbConsentSessionKey,
+  trackGoal, METRIKA_ID, trackScreen, runReminderChecks, remindOnce, remindersWanted,
+  notesApi, ensureArtCache, regionOf, regionListFull, regionNow,
+  questApi, briefingApi, overviewApi, eventsApi, quizApi, sheetApi, shareCardApi,
+  companionsApi, sideratesApi, advisorApi, onboardingApi, regionUiApi, settingsApi, historyUiApi,
+  autoNotesApi, autoNoteFromTask, shellApi, feedbackApi, persistenceApi, navApi, undoUiApi, tsypaUiApi, pwaApi,
+  adviceFor, advicesData, countGoodPairs, seasonCleanNow, achievementsCtx,
+  COMPANIONS, SIDERATES, compatRulesRaw, compFilterOn, PLANTS_ALL,
+  pruneFactMarks, healFactMarks, varietiesApi
+}));
+console.info('Умный садовод: самопроверка — __sgSelfTest()');
+/* --- 3.63: авто-заметки из выполненных задач — модуль core/autoNotes.js; обёртка сохраняет ctx модулей компаньонов/сидератов --- */
+const autoNotesApi = createAutoNotes({
+  getScheme: ()=>scheme,
+  addNote: (objId, type, text)=>schemeView.addNote(objId, type, text),
+  trackGoal,
+  challengeTouch,
+  questCheck: ()=>questApi.questCheck()
+});
+autoNotesApi.init();
+function autoNoteFromTask(key){ autoNotesApi.autoNoteFromTask(key); }   // hoisted: используется ctx.autoNote в companions/siderates
+/* --- 3.6: первый вход --- */
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+/* --- 3.58: онбординг — модуль core/onboarding.js; lsGet/lsSet остаются в main --- */
+const onboardingApi = createOnboarding({
+  lsGet, lsSet,
+  getScheme: ()=>scheme,
+  applyScheme,
+  getTutorialView: ()=>tutorialView,
+  getTutorialSlides: ()=>tutorialSlides,
+  trackGoal,
+  showToast,
+  vibrate,
+  deepTrim,
+  phaseDataFor: (c)=>schemeView._phaseDataFor(c),
+  initialPhaseFor: (o,cp)=>schemeView._initialPhaseFor(o,cp)
+});
+onboardingApi.init();
+/* --- 3.70: PWA (установка/офлайн/SW/launch-параметры/launchQueue) — модуль core/pwaUi.js --- */
+const pwaApi = createPwaUi({
+  showToast,
+  closeSheets: ()=>mCloseSheets(),
+  showScreen: (id)=>showScreen(id),
+  setStatsTab,
+  setModeratorFlag: ()=>setGbModerator(true),   // ?mod=1 → режим модератора через gbPrivacy (3.57); обёртка добавлена в 3.72
+  applyScheme
+});
+pwaApi.init();
+/* --- первичный рендер и онбординг --- */
+schemeView.render();
+tryRestoreAutosave();
+if (sideratesApi.migrateCultures()){ schemeView.render(); calendarView.render(); }
+healFactMarks();
+onboardingApi.startOnboarding();
+document.body.classList.toggle('on-scheme', true);
+maybeUnlockAchievements();
+try { localStorage.removeItem('sg-gb-mod'); } catch(_){}
+runReminderChecks();
+applyRegionPhases(); applyRegionToPlants();
+window.__sgRegion = regionNow();
+calendarView.render();
+syncRegionUI(true);
+questApi.questStart(); questApi.questCheck();
+briefingApi.scheduleBriefingPriming();
+setTimeout(()=>{
+  if ('requestIdleCallback' in window) requestIdleCallback(()=> ensureArtCache(), { timeout: 10000 });
+  else ensureArtCache();
+}, 6000);
+/* --- 2.168: рантайм-замена эмодзи на знаки спрайта --- */
+let swapRaf = 0;
+function scheduleSwap(){
+  if (swapRaf) return;
+  swapRaf = requestAnimationFrame(()=>{ swapRaf = 0; try { swapEmojiInTextNodes(document.body); } catch(e){} });
+}
+if (window.MutationObserver){
+  const mo = new MutationObserver(scheduleSwap);
+  mo.observe(document.body, { childList:true, subtree:true });
+}
+scheduleSwap();

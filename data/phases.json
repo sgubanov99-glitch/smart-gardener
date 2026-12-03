@@ -1,46 +1,3866 @@
 {
- "томат":{"seed":{"label":"Посев семян","duration_days":7,"tasks":[{"name":"Посев семян в рассадные стаканы","offset_days":0,"category":"planting","priority":"high","frequency":null},{"name":"Полив тёплой водой","offset_days":0,"category":"watering","priority":"medium","frequency":"every_2_days"}]},"seedling":{"label":"Рассада","duration_days":35,"tasks":[{"name":"Пикировка в большие стаканы","offset_days":3,"category":"care","priority":"high","frequency":null},{"name":"Подкормка азотным удобрением","offset_days":10,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"vegetative":{"label":"Активный рост","duration_days":25,"tasks":[{"name":"Формировка в 1–2 стебля","offset_days":5,"category":"care","priority":"high","frequency":null},{"name":"Пасынкование","offset_days":7,"category":"care","priority":"medium","frequency":"every_5_days"}]},"flowering":{"label":"Цветение","duration_days":15,"tasks":[{"name":"Подкормка фосфорно-калийная","offset_days":0,"category":"fertilizing","priority":"high","frequency":"once_per_10_days"},{"name":"Опыление (встряхивание кистей)","offset_days":2,"category":"care","priority":"medium","frequency":"every_3_days"}]},"fruiting":{"label":"Плодоношение","duration_days":45,"tasks":[{"name":"Сбор урожая","offset_days":5,"category":"harvest","priority":"high","frequency":"every_2_days"},{"name":"Подкормка калийная","offset_days":0,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"senescence":{"label":"Завершение сезона","duration_days":10,"tasks":[{"name":"Уборка ботвы","offset_days":0,"category":"care","priority":"high","frequency":null}]}},
- "огурец":{"seed":{"label":"Посев семян","duration_days":5,"tasks":[{"name":"Посев на рассаду","offset_days":0,"category":"planting","priority":"high","frequency":null},{"name":"Полив тёплой водой","offset_days":0,"category":"watering","priority":"medium","frequency":"every_2_days"}]},"seedling":{"label":"Рассада","duration_days":25,"tasks":[{"name":"Подкормка комплексная","offset_days":10,"category":"fertilizing","priority":"medium","frequency":"once_per_10_days"}]},"vegetative":{"label":"Активный рост","duration_days":20,"tasks":[{"name":"Прищипка боковых побегов","offset_days":5,"category":"care","priority":"medium","frequency":"every_7_days"}]},"flowering":{"label":"Цветение","duration_days":10,"tasks":[{"name":"Подкормка фосфорно-калийная","offset_days":0,"category":"fertilizing","priority":"high","frequency":"once_per_10_days"}]},"fruiting":{"label":"Плодоношение","duration_days":40,"tasks":[{"name":"Сбор урожая","offset_days":3,"category":"harvest","priority":"high","frequency":"every_2_days"},{"name":"Полив тёплой водой","offset_days":0,"category":"watering","priority":"high","frequency":"every_2_days"}]},"senescence":{"label":"Завершение сезона","duration_days":10,"tasks":[{"name":"Уборка плетей","offset_days":0,"category":"care","priority":"high","frequency":null}]}},
- "перец":{"seed":{"label":"Посев семян","duration_days":10,"tasks":[{"name":"Посев на рассаду","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"seedling":{"label":"Рассада","duration_days":50,"tasks":[{"name":"Пикировка","offset_days":10,"category":"care","priority":"high","frequency":null}]},"vegetative":{"label":"Активный рост","duration_days":25,"tasks":[{"name":"Удаление пасынков","offset_days":7,"category":"care","priority":"medium","frequency":"every_7_days"}]},"flowering":{"label":"Цветение","duration_days":15,"tasks":[{"name":"Подкормка калийная","offset_days":0,"category":"fertilizing","priority":"high","frequency":"once_per_10_days"}]},"fruiting":{"label":"Плодоношение","duration_days":50,"tasks":[{"name":"Сбор урожая","offset_days":10,"category":"harvest","priority":"high","frequency":"every_3_days"}]},"senescence":{"label":"Завершение сезона","duration_days":10,"tasks":[{"name":"Уборка растений","offset_days":0,"category":"care","priority":"high","frequency":null}]}},
- "капуста":{"seed":{"label":"Посев семян","duration_days":7,"tasks":[{"name":"Посев на рассаду","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"seedling":{"label":"Рассада","duration_days":35,"tasks":[{"name":"Пикировка","offset_days":7,"category":"care","priority":"high","frequency":null}]},"vegetative":{"label":"Активный рост","duration_days":30,"tasks":[{"name":"Окучивание","offset_days":7,"category":"care","priority":"medium","frequency":"every_10_days"},{"name":"Полив обильный","offset_days":0,"category":"watering","priority":"high","frequency":"every_3_days"}]},"flowering":{"label":"Цветение","duration_days":10,"tasks":[{"name":"Подкормка калийно-кальциевая","offset_days":0,"category":"fertilizing","priority":"high","frequency":"once_per_10_days"}]},"fruiting":{"label":"Формирование кочана","duration_days":40,"tasks":[{"name":"Сбор урожая","offset_days":15,"category":"harvest","priority":"high","frequency":"every_5_days"}]},"senescence":{"label":"Завершение сезона","duration_days":10,"tasks":[{"name":"Уборка кочерыг","offset_days":0,"category":"care","priority":"high","frequency":null}]}},
- "редис":{"seed":{"label":"Посев семян","duration_days":3,"tasks":[{"name":"Посев в грунт","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост","duration_days":15,"tasks":[{"name":"Прореживание всходов","offset_days":3,"category":"care","priority":"medium","frequency":null},{"name":"Полив ежедневный","offset_days":0,"category":"watering","priority":"high","frequency":"every_1_days"}]},"fruiting":{"label":"Сбор урожая","duration_days":10,"tasks":[{"name":"Сбор урожая","offset_days":5,"category":"harvest","priority":"high","frequency":"every_2_days"}]}},
- "кабачок":{"seed":{"label":"Посев семян","duration_days":5,"tasks":[{"name":"Посев на рассаду","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"seedling":{"label":"Рассада","duration_days":25,"tasks":[{"name":"Подкормка комплексная","offset_days":10,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"vegetative":{"label":"Активный рост","duration_days":20,"tasks":[{"name":"Удаление лишних листьев","offset_days":7,"category":"care","priority":"medium","frequency":"every_7_days"}]},"flowering":{"label":"Цветение","duration_days":10,"tasks":[{"name":"Подкормка комплексная","offset_days":0,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"fruiting":{"label":"Плодоношение","duration_days":45,"tasks":[{"name":"Сбор молодых плодов","offset_days":3,"category":"harvest","priority":"high","frequency":"every_3_days"}]},"senescence":{"label":"Завершение сезона","duration_days":10,"tasks":[{"name":"Уборка растений","offset_days":0,"category":"care","priority":"high","frequency":null}]}},
- "картофель":{"seed":{"label":"Подготовка клубней","duration_days":10,"tasks":[{"name":"Проращивание клубней","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Активный рост","duration_days":40,"tasks":[{"name":"Окучивание","offset_days":7,"category":"care","priority":"high","frequency":"every_10_days"},{"name":"Полив при засухе","offset_days":0,"category":"watering","priority":"medium","frequency":"every_5_days"}]},"flowering":{"label":"Цветение","duration_days":15,"tasks":[{"name":"Подкормка калийная","offset_days":0,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"fruiting":{"label":"Клубнеобразование","duration_days":30,"tasks":[{"name":"Сбор урожая","offset_days":10,"category":"harvest","priority":"high","frequency":"every_7_days"}]},"senescence":{"label":"Завершение сезона","duration_days":10,"tasks":[{"name":"Уборка ботвы","offset_days":0,"category":"care","priority":"high","frequency":null}]}},
- "клубника":{"seed":{"label":"Посадка рассады","duration_days":7,"tasks":[{"name":"Посадка рассады","offset_days":0,"category":"planting","priority":"high","frequency":null},{"name":"Полив капельный","offset_days":0,"category":"watering","priority":"medium","frequency":"every_2_days"}]},"vegetative":{"label":"Активный рост","duration_days":30,"tasks":[{"name":"Удаление усов","offset_days":7,"category":"care","priority":"medium","frequency":"every_7_days"}]},"flowering":{"label":"Цветение","duration_days":15,"tasks":[{"name":"Подкормка калийная","offset_days":0,"category":"fertilizing","priority":"high","frequency":"once_per_10_days"}]},"fruiting":{"label":"Плодоношение","duration_days":30,"tasks":[{"name":"Сбор урожая","offset_days":5,"category":"harvest","priority":"high","frequency":"every_2_days"}]},"senescence":{"label":"Завершение сезона","duration_days":15,"tasks":[{"name":"Удаление старых листьев","offset_days":0,"category":"care","priority":"medium","frequency":null},{"name":"Мульчирование на зиму","offset_days":7,"category":"care","priority":"medium","frequency":null}]}},
- "земляника садовая":{"seed":{"label":"Посадка рассады","duration_days":7,"tasks":[{"name":"Посадка рассады","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Активный рост","duration_days":30,"tasks":[{"name":"Удаление усов","offset_days":7,"category":"care","priority":"medium","frequency":"every_7_days"}]},"flowering":{"label":"Цветение","duration_days":15,"tasks":[{"name":"Подкормка калийная","offset_days":0,"category":"fertilizing","priority":"high","frequency":"once_per_10_days"}]},"fruiting":{"label":"Плодоношение","duration_days":30,"tasks":[{"name":"Сбор урожая","offset_days":5,"category":"harvest","priority":"high","frequency":"every_2_days"}]},"senescence":{"label":"Завершение сезона","duration_days":15,"tasks":[{"name":"Мульчирование на зиму","offset_days":7,"category":"care","priority":"medium","frequency":null}]}},
- "яблоня":{"planting":{"label":"Посадка саженца","duration_days":14,"tasks":[{"name":"Посадка саженца","offset_days":0,"category":"planting","priority":"high","frequency":null},{"name":"Полив после посадки","offset_days":0,"category":"watering","priority":"high","frequency":"every_3_days"}]},"vegetative":{"label":"Весенний рост","duration_days":40,"tasks":[{"name":"Подкормка азотная","offset_days":0,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"flowering":{"label":"Цветение","duration_days":14,"tasks":[{"name":"Обработка от вредителей","offset_days":2,"category":"protection","priority":"medium","frequency":null}]},"fruiting":{"label":"Плодоношение","duration_days":90,"tasks":[{"name":"Сбор урожая","offset_days":10,"category":"harvest","priority":"high","frequency":"every_3_days"}]},"senescence":{"label":"Подготовка к зиме","duration_days":30,"tasks":[{"name":"Санитарная обрезка","offset_days":0,"category":"care","priority":"medium","frequency":null},{"name":"Побелка стволов","offset_days":10,"category":"care","priority":"medium","frequency":null}]}},
- "груша":{"planting":{"label":"Посадка саженца","duration_days":14,"tasks":[{"name":"Посадка саженца","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Весенний рост","duration_days":40,"tasks":[{"name":"Подкормка комплексная","offset_days":0,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"flowering":{"label":"Цветение","duration_days":14,"tasks":[{"name":"Обработка от парши","offset_days":2,"category":"protection","priority":"medium","frequency":null}]},"fruiting":{"label":"Плодоношение","duration_days":50,"tasks":[{"name":"Сбор урожая","offset_days":10,"category":"harvest","priority":"high","frequency":"every_3_days"}]},"senescence":{"label":"Подготовка к зиме","duration_days":30,"tasks":[{"name":"Санитарная обрезка","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "вишня":{"planting":{"label":"Посадка саженца","duration_days":14,"tasks":[{"name":"Посадка саженца","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Весенний рост","duration_days":35,"tasks":[{"name":"Подкормка минеральная","offset_days":0,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"flowering":{"label":"Цветение","duration_days":12,"tasks":[{"name":"Обработка от монилиоза","offset_days":2,"category":"protection","priority":"medium","frequency":null}]},"fruiting":{"label":"Плодоношение","duration_days":30,"tasks":[{"name":"Сбор урожая","offset_days":5,"category":"harvest","priority":"high","frequency":"every_2_days"}]},"senescence":{"label":"Подготовка к зиме","duration_days":30,"tasks":[{"name":"Санитарная обрезка","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "слива":{"planting":{"label":"Посадка саженца","duration_days":14,"tasks":[{"name":"Посадка саженца","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Весенний рост","duration_days":35,"tasks":[{"name":"Подкормка","offset_days":0,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"flowering":{"label":"Цветение","duration_days":12,"tasks":[{"name":"Обработка от вредителей","offset_days":2,"category":"protection","priority":"medium","frequency":null}]},"fruiting":{"label":"Плодоношение","duration_days":40,"tasks":[{"name":"Сбор урожая","offset_days":8,"category":"harvest","priority":"high","frequency":"every_3_days"}]},"senescence":{"label":"Подготовка к зиме","duration_days":30,"tasks":[{"name":"Удаление поросли","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "черешня":{"planting":{"label":"Посадка саженца","duration_days":14,"tasks":[{"name":"Посадка саженца","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Весенний рост","duration_days":35,"tasks":[{"name":"Подкормка","offset_days":0,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"flowering":{"label":"Цветение","duration_days":12,"tasks":[{"name":"Обработка от гнилей","offset_days":2,"category":"protection","priority":"medium","frequency":null}]},"fruiting":{"label":"Плодоношение","duration_days":30,"tasks":[{"name":"Сбор урожая","offset_days":5,"category":"harvest","priority":"high","frequency":"every_2_days"}]},"senescence":{"label":"Подготовка к зиме","duration_days":30,"tasks":[{"name":"Укрытие молодых деревьев","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "смородина":{"planting":{"label":"Посадка саженца","duration_days":14,"tasks":[{"name":"Посадка саженца","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Весенний рост","duration_days":35,"tasks":[{"name":"Подкормка","offset_days":0,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"flowering":{"label":"Цветение","duration_days":12,"tasks":[{"name":"Обработка от почкового клеща","offset_days":2,"category":"protection","priority":"medium","frequency":null}]},"fruiting":{"label":"Плодоношение","duration_days":30,"tasks":[{"name":"Сбор ягод","offset_days":5,"category":"harvest","priority":"high","frequency":"every_2_days"}]},"senescence":{"label":"Подготовка к зиме","duration_days":30,"tasks":[{"name":"Омолаживающая обрезка","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "крыжовник":{"planting":{"label":"Посадка саженца","duration_days":14,"tasks":[{"name":"Посадка саженца","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Весенний рост","duration_days":35,"tasks":[{"name":"Подкормка калийно-фосфорная","offset_days":0,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"flowering":{"label":"Цветение","duration_days":12,"tasks":[{"name":"Обработка от огнёвки","offset_days":2,"category":"protection","priority":"medium","frequency":null}]},"fruiting":{"label":"Плодоношение","duration_days":30,"tasks":[{"name":"Сбор ягод","offset_days":5,"category":"harvest","priority":"high","frequency":"every_3_days"}]},"senescence":{"label":"Подготовка к зиме","duration_days":30,"tasks":[{"name":"Прореживание","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "жимолость":{"planting":{"label":"Посадка саженца","duration_days":14,"tasks":[{"name":"Посадка 2–3 сортов рядом","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Весенний рост","duration_days":30,"tasks":[{"name":"Подкормка","offset_days":0,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"flowering":{"label":"Цветение","duration_days":12,"tasks":[{"name":"Полив в засуху","offset_days":0,"category":"watering","priority":"medium","frequency":"every_3_days"}]},"fruiting":{"label":"Плодоношение","duration_days":25,"tasks":[{"name":"Сбор ягод","offset_days":3,"category":"harvest","priority":"high","frequency":"every_2_days"}]},"senescence":{"label":"Подготовка к зиме","duration_days":30,"tasks":[{"name":"Санитарная обрезка","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "малина":{"planting":{"label":"Посадка саженца","duration_days":14,"tasks":[{"name":"Посадка саженца","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост побегов","duration_days":40,"tasks":[{"name":"Подвязка","offset_days":10,"category":"care","priority":"high","frequency":null},{"name":"Подкормка азотная","offset_days":0,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"flowering":{"label":"Цветение","duration_days":15,"tasks":[{"name":"Полив обильный","offset_days":0,"category":"watering","priority":"medium","frequency":"every_3_days"}]},"fruiting":{"label":"Плодоношение","duration_days":40,"tasks":[{"name":"Сбор ягод","offset_days":3,"category":"harvest","priority":"high","frequency":"every_2_days"}]},"senescence":{"label":"Подготовка к зиме","duration_days":30,"tasks":[{"name":"Обрезка отплодоносивших побегов","offset_days":0,"category":"care","priority":"high","frequency":null}]}},
- "ежевика":{"planting":{"label":"Посадка саженца","duration_days":14,"tasks":[{"name":"Посадка саженца","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост побегов","duration_days":40,"tasks":[{"name":"Подвязка","offset_days":10,"category":"care","priority":"high","frequency":null}]},"flowering":{"label":"Цветение","duration_days":15,"tasks":[{"name":"Полив","offset_days":0,"category":"watering","priority":"medium","frequency":"every_3_days"}]},"fruiting":{"label":"Плодоношение","duration_days":40,"tasks":[{"name":"Сбор ягод","offset_days":3,"category":"harvest","priority":"high","frequency":"every_3_days"}]},"senescence":{"label":"Подготовка к зиме","duration_days":30,"tasks":[{"name":"Укрытие на зиму","offset_days":0,"category":"care","priority":"high","frequency":null}]}},
- "виноград":{"planting":{"label":"Посадка саженца","duration_days":14,"tasks":[{"name":"Посадка после заморозков","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост лозы","duration_days":45,"tasks":[{"name":"Формирующая обрезка","offset_days":10,"category":"care","priority":"high","frequency":null},{"name":"Подкормка","offset_days":0,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"flowering":{"label":"Цветение","duration_days":12,"tasks":[{"name":"Профилактика милдью","offset_days":2,"category":"protection","priority":"high","frequency":null}]},"fruiting":{"label":"Плодоношение","duration_days":50,"tasks":[{"name":"Сбор гроздей","offset_days":10,"category":"harvest","priority":"high","frequency":"every_5_days"}]},"senescence":{"label":"Подготовка к зиме","duration_days":30,"tasks":[{"name":"Укрытие лозы","offset_days":0,"category":"care","priority":"high","frequency":null}]}},
- "ирга":{"planting":{"label":"Посадка саженца","duration_days":14,"tasks":[{"name":"Посадка саженца","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Весенний рост","duration_days":35,"tasks":[{"name":"Подкормка комплексная","offset_days":0,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"flowering":{"label":"Цветение","duration_days":12,"tasks":[{"name":"Полив в засуху","offset_days":0,"category":"watering","priority":"medium","frequency":"every_5_days"}]},"fruiting":{"label":"Плодоношение","duration_days":30,"tasks":[{"name":"Сбор ягод","offset_days":5,"category":"harvest","priority":"high","frequency":"every_3_days"}]},"senescence":{"label":"Подготовка к зиме","duration_days":30,"tasks":[{"name":"Контроль поросли","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "голубика":{"planting":{"label":"Посадка в кислую почву","duration_days":14,"tasks":[{"name":"Посадка (pH 4.0–5.0)","offset_days":0,"category":"planting","priority":"high","frequency":null},{"name":"Мульча корой","offset_days":0,"category":"care","priority":"high","frequency":null}]},"vegetative":{"label":"Весенний рост","duration_days":35,"tasks":[{"name":"Подкормка для вересковых","offset_days":0,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"flowering":{"label":"Цветение","duration_days":12,"tasks":[{"name":"Полив","offset_days":0,"category":"watering","priority":"medium","frequency":"every_3_days"}]},"fruiting":{"label":"Плодоношение","duration_days":35,"tasks":[{"name":"Сбор ягод","offset_days":5,"category":"harvest","priority":"high","frequency":"every_3_days"}]},"senescence":{"label":"Подготовка к зиме","duration_days":30,"tasks":[{"name":"Обрезка старых побегов","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "облепиха":{"planting":{"label":"Посадка с опылителем","duration_days":14,"tasks":[{"name":"Посадка (1 мужской на 3–5 женских)","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Весенний рост","duration_days":35,"tasks":[{"name":"Подкормка","offset_days":0,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"flowering":{"label":"Цветение","duration_days":12,"tasks":[{"name":"Полив в засуху","offset_days":0,"category":"watering","priority":"medium","frequency":"every_5_days"}]},"fruiting":{"label":"Плодоношение","duration_days":40,"tasks":[{"name":"Сбор ягод","offset_days":10,"category":"harvest","priority":"high","frequency":"every_5_days"}]},"senescence":{"label":"Подготовка к зиме","duration_days":30,"tasks":[{"name":"Санитарная обрезка","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "арония (черноплодная рябина)":{"planting":{"label":"Посадка саженца","duration_days":14,"tasks":[{"name":"Посадка саженца","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Весенний рост","duration_days":35,"tasks":[{"name":"Подкормка","offset_days":0,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"flowering":{"label":"Цветение","duration_days":12,"tasks":[{"name":"Полив в жару","offset_days":0,"category":"watering","priority":"medium","frequency":"every_5_days"}]},"fruiting":{"label":"Плодоношение","duration_days":35,"tasks":[{"name":"Сбор ягод","offset_days":8,"category":"harvest","priority":"high","frequency":"every_5_days"}]},"senescence":{"label":"Подготовка к зиме","duration_days":30,"tasks":[{"name":"Удаление поросли","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "барбарис":{"planting":{"label":"Посадка саженца","duration_days":14,"tasks":[{"name":"Посадка саженца","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Весенний рост","duration_days":35,"tasks":[{"name":"Подкормка раз в сезон","offset_days":0,"category":"fertilizing","priority":"low","frequency":null}]},"flowering":{"label":"Цветение","duration_days":12,"tasks":[{"name":"Полив в сильную засуху","offset_days":0,"category":"watering","priority":"low","frequency":"every_7_days"}]},"fruiting":{"label":"Плодоношение","duration_days":35,"tasks":[{"name":"Сбор ягод","offset_days":10,"category":"harvest","priority":"medium","frequency":"every_5_days"}]},"senescence":{"label":"Подготовка к зиме","duration_days":30,"tasks":[{"name":"Санитарная обрезка","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "лук":{"planting":{"label":"Посадка севка/семян","duration_days":7,"tasks":[{"name":"Посадка","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост пера","duration_days":50,"tasks":[{"name":"Полив умеренный","offset_days":0,"category":"watering","priority":"medium","frequency":"every_5_days"},{"name":"Подкормка азотная","offset_days":10,"category":"fertilizing","priority":"medium","frequency":"once_per_14_days"}]},"fruiting":{"label":"Созревание луковиц","duration_days":30,"tasks":[{"name":"Прекратить полив за 2 недели до уборки","offset_days":0,"category":"care","priority":"high","frequency":null},{"name":"Сбор урожая","offset_days":20,"category":"harvest","priority":"high","frequency":null}]},"senescence":{"label":"Сушка и закладка","duration_days":14,"tasks":[{"name":"Сушка и закладка на хранение","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "чеснок":{"planting":{"label":"Посадка зубков","duration_days":7,"tasks":[{"name":"Посадка","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост","duration_days":60,"tasks":[{"name":"Полив умеренный","offset_days":0,"category":"watering","priority":"medium","frequency":"every_5_days"},{"name":"Удаление стрелок","offset_days":30,"category":"care","priority":"medium","frequency":"every_7_days"}]},"fruiting":{"label":"Созревание головок","duration_days":30,"tasks":[{"name":"Сократить полив","offset_days":0,"category":"care","priority":"high","frequency":null},{"name":"Сбор урожая","offset_days":20,"category":"harvest","priority":"high","frequency":null}]},"senescence":{"label":"Сушка","duration_days":14,"tasks":[{"name":"Сушка и закладка","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "морковь":{"seed":{"label":"Посев семян","duration_days":5,"tasks":[{"name":"Посев в грунт","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост корнеплодов","duration_days":60,"tasks":[{"name":"Прореживание всходов","offset_days":10,"category":"care","priority":"high","frequency":null},{"name":"Полив регулярный","offset_days":0,"category":"watering","priority":"medium","frequency":"every_3_days"}]},"fruiting":{"label":"Налив корнеплодов","duration_days":30,"tasks":[{"name":"Сбор урожая","offset_days":15,"category":"harvest","priority":"high","frequency":"every_5_days"}]}},
- "свёкла":{"seed":{"label":"Посев семян","duration_days":5,"tasks":[{"name":"Посев в грунт","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост корнеплодов","duration_days":55,"tasks":[{"name":"Прореживание","offset_days":10,"category":"care","priority":"high","frequency":null},{"name":"Подкормка калий и бор","offset_days":20,"category":"fertilizing","priority":"medium","frequency":null}]},"fruiting":{"label":"Налив корнеплодов","duration_days":30,"tasks":[{"name":"Сбор урожая","offset_days":15,"category":"harvest","priority":"high","frequency":"every_5_days"}]}},
- "репа":{"seed":{"label":"Посев семян","duration_days":5,"tasks":[{"name":"Посев в грунт","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост корнеплодов","duration_days":45,"tasks":[{"name":"Прореживание","offset_days":10,"category":"care","priority":"high","frequency":null},{"name":"Защита от блошки","offset_days":5,"category":"protection","priority":"medium","frequency":null}]},"fruiting":{"label":"Налив корнеплодов","duration_days":25,"tasks":[{"name":"Сбор урожая","offset_days":10,"category":"harvest","priority":"high","frequency":"every_5_days"}]}},
- "укроп":{"seed":{"label":"Посев семян","duration_days":5,"tasks":[{"name":"Посев","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост зелени","duration_days":20,"tasks":[{"name":"Полив","offset_days":0,"category":"watering","priority":"medium","frequency":"every_2_days"},{"name":"Прореживание","offset_days":7,"category":"care","priority":"medium","frequency":null}]},"fruiting":{"label":"Сбор зелени","duration_days":15,"tasks":[{"name":"Срезка","offset_days":0,"category":"harvest","priority":"medium","frequency":"every_3_days"}]}},
- "петрушка":{"seed":{"label":"Посев семян","duration_days":5,"tasks":[{"name":"Посев","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост зелени","duration_days":35,"tasks":[{"name":"Полив","offset_days":0,"category":"watering","priority":"medium","frequency":"every_3_days"}]},"fruiting":{"label":"Сбор зелени","duration_days":30,"tasks":[{"name":"Срезка листьев","offset_days":0,"category":"harvest","priority":"medium","frequency":"every_4_days"}]}},
- "салат":{"seed":{"label":"Посев семян","duration_days":5,"tasks":[{"name":"Посев","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост","duration_days":25,"tasks":[{"name":"Полив регулярный","offset_days":0,"category":"watering","priority":"medium","frequency":"every_2_days"}]},"fruiting":{"label":"Сбор","duration_days":15,"tasks":[{"name":"Срезка/выдёргивание","offset_days":0,"category":"harvest","priority":"medium","frequency":"every_3_days"}]}},
- "шпинат":{"seed":{"label":"Посев семян","duration_days":5,"tasks":[{"name":"Посев","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост","duration_days":22,"tasks":[{"name":"Полив постоянный","offset_days":0,"category":"watering","priority":"high","frequency":"every_2_days"}]},"fruiting":{"label":"Сбор","duration_days":12,"tasks":[{"name":"Сбор молодых листьев","offset_days":0,"category":"harvest","priority":"medium","frequency":"every_3_days"}]}},
- "кинза":{"seed":{"label":"Посев семян","duration_days":5,"tasks":[{"name":"Посев","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост зелени","duration_days":25,"tasks":[{"name":"Полив","offset_days":0,"category":"watering","priority":"medium","frequency":"every_2_days"}]},"fruiting":{"label":"Сбор","duration_days":15,"tasks":[{"name":"Срезка","offset_days":0,"category":"harvest","priority":"medium","frequency":"every_4_days"}]}},
- "рукола":{"seed":{"label":"Посев семян","duration_days":5,"tasks":[{"name":"Посев","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост","duration_days":18,"tasks":[{"name":"Полив","offset_days":0,"category":"watering","priority":"medium","frequency":"every_2_days"}]},"fruiting":{"label":"Сбор","duration_days":12,"tasks":[{"name":"Срезка на 2–3 см","offset_days":0,"category":"harvest","priority":"medium","frequency":"every_3_days"}]}},
- "щавель":{"vegetative":{"label":"Рост","duration_days":30,"tasks":[{"name":"Полив","offset_days":0,"category":"watering","priority":"medium","frequency":"every_3_days"},{"name":"Подкормка азотная","offset_days":0,"category":"fertilizing","priority":"medium","frequency":null}]},"fruiting":{"label":"Сбор листьев","duration_days":40,"tasks":[{"name":"Сбор","offset_days":0,"category":"harvest","priority":"medium","frequency":"every_4_days"}]},"senescence":{"label":"Омоложение","duration_days":20,"tasks":[{"name":"Удаление цветоносов","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "горох":{"seed":{"label":"Посев семян","duration_days":5,"tasks":[{"name":"Посев","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост","duration_days":30,"tasks":[{"name":"Установка шпалеры","offset_days":10,"category":"care","priority":"high","frequency":null}]},"flowering":{"label":"Цветение","duration_days":12,"tasks":[{"name":"Полив обильный","offset_days":0,"category":"watering","priority":"medium","frequency":"every_3_days"}]},"fruiting":{"label":"Налив стручков","duration_days":25,"tasks":[{"name":"Сбор стручков","offset_days":3,"category":"harvest","priority":"high","frequency":"every_2_days"}]},"senescence":{"label":"Завершение","duration_days":10,"tasks":[{"name":"Уборка ботвы","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "фасоль":{"seed":{"label":"Посев семян","duration_days":5,"tasks":[{"name":"Посев в прогретую почву","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост","duration_days":30,"tasks":[{"name":"Шпалера для вьющихся","offset_days":10,"category":"care","priority":"high","frequency":null}]},"flowering":{"label":"Цветение","duration_days":12,"tasks":[{"name":"Полив","offset_days":0,"category":"watering","priority":"medium","frequency":"every_3_days"}]},"fruiting":{"label":"Налив бобов","duration_days":30,"tasks":[{"name":"Сбор бобов","offset_days":5,"category":"harvest","priority":"high","frequency":"every_3_days"}]},"senescence":{"label":"Завершение","duration_days":10,"tasks":[{"name":"Уборка","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "баклажан":{"seed":{"label":"Посев семян","duration_days":10,"tasks":[{"name":"Посев на рассаду","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"seedling":{"label":"Рассада","duration_days":50,"tasks":[{"name":"Пикировка","offset_days":10,"category":"care","priority":"high","frequency":null}]},"planting":{"label":"Высадка в теплицу","duration_days":5,"tasks":[{"name":"Высадка","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Активный рост","duration_days":25,"tasks":[{"name":"Пасынкование","offset_days":7,"category":"care","priority":"medium","frequency":"every_7_days"}]},"flowering":{"label":"Цветение","duration_days":15,"tasks":[{"name":"Подкормка","offset_days":0,"category":"fertilizing","priority":"high","frequency":"once_per_10_days"}]},"fruiting":{"label":"Плодоношение","duration_days":45,"tasks":[{"name":"Сбор плодов","offset_days":8,"category":"harvest","priority":"high","frequency":"every_3_days"}]},"senescence":{"label":"Завершение","duration_days":10,"tasks":[{"name":"Уборка","offset_days":0,"category":"care","priority":"high","frequency":null}]}},
- "тыква":{"seed":{"label":"Посев семян","duration_days":5,"tasks":[{"name":"Посев","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"seedling":{"label":"Рассада","duration_days":25,"tasks":[{"name":"Подкормка","offset_days":10,"category":"fertilizing","priority":"medium","frequency":null}]},"planting":{"label":"Высадка","duration_days":5,"tasks":[{"name":"Высадка","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост плетей","duration_days":30,"tasks":[{"name":"Формирование 1–3 плетей","offset_days":10,"category":"care","priority":"high","frequency":null}]},"flowering":{"label":"Цветение","duration_days":12,"tasks":[{"name":"Подкормка калий","offset_days":0,"category":"fertilizing","priority":"medium","frequency":null}]},"fruiting":{"label":"Созревание","duration_days":50,"tasks":[{"name":"Сбор","offset_days":20,"category":"harvest","priority":"high","frequency":null}]},"senescence":{"label":"Завершение","duration_days":10,"tasks":[{"name":"Уборка плетей","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "патиссон":{"seed":{"label":"Посев семян","duration_days":5,"tasks":[{"name":"Посев","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"seedling":{"label":"Рассада","duration_days":25,"tasks":[{"name":"Подкормка","offset_days":10,"category":"fertilizing","priority":"medium","frequency":null}]},"planting":{"label":"Высадка","duration_days":5,"tasks":[{"name":"Высадка","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост","duration_days":25,"tasks":[{"name":"Удаление части листьев","offset_days":10,"category":"care","priority":"medium","frequency":"every_7_days"}]},"flowering":{"label":"Цветение","duration_days":10,"tasks":[{"name":"Подкормка","offset_days":0,"category":"fertilizing","priority":"medium","frequency":null}]},"fruiting":{"label":"Плодоношение","duration_days":45,"tasks":[{"name":"Сбор молодых плодов","offset_days":3,"category":"harvest","priority":"high","frequency":"every_3_days"}]},"senescence":{"label":"Завершение","duration_days":10,"tasks":[{"name":"Уборка","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "дыня":{"seed":{"label":"Посев семян","duration_days":5,"tasks":[{"name":"Посев на рассаду","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"seedling":{"label":"Рассада","duration_days":25,"tasks":[{"name":"Прищипка после 5–6 листа","offset_days":10,"category":"care","priority":"high","frequency":null}]},"planting":{"label":"Высадка в теплицу","duration_days":5,"tasks":[{"name":"Высадка","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост побегов","duration_days":25,"tasks":[{"name":"Формирование 2–3 побегов","offset_days":10,"category":"care","priority":"high","frequency":null}]},"flowering":{"label":"Цветение","duration_days":12,"tasks":[{"name":"Подкормка калий","offset_days":0,"category":"fertilizing","priority":"medium","frequency":null}]},"fruiting":{"label":"Созревание","duration_days":40,"tasks":[{"name":"Прекратить полив за 1–2 недели","offset_days":10,"category":"care","priority":"high","frequency":null},{"name":"Сбор","offset_days":25,"category":"harvest","priority":"high","frequency":null}]},"senescence":{"label":"Завершение","duration_days":10,"tasks":[{"name":"Уборка","offset_days":0,"category":"care","priority":"medium","frequency":null}]}},
- "арбуз":{"seed":{"label":"Посев семян","duration_days":5,"tasks":[{"name":"Посев на рассаду","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"seedling":{"label":"Рассада","duration_days":25,"tasks":[{"name":"Прищипка","offset_days":10,"category":"care","priority":"high","frequency":null}]},"planting":{"label":"Высадка в тёплое место","duration_days":5,"tasks":[{"name":"Высадка","offset_days":0,"category":"planting","priority":"high","frequency":null}]},"vegetative":{"label":"Рост плетей","duration_days":25,"tasks":[{"name":"Формирование 1–2 стебля","offset_days":10,"category":"care","priority":"high","frequency":null}]},"flowering":{"label":"Цветение","duration_days":12,"tasks":[{"name":"Подкормка калийно-фосфорная","offset_days":0,"category":"fertilizing","priority":"medium","frequency":null}]},"fruiting":{"label":"Созревание","duration_days":40,"tasks":[{"name":"Сократить полив","offset_days":10,"category":"care","priority":"high","frequency":null},{"name":"Сбор","offset_days":25,"category":"harvest","priority":"high","frequency":null}]},"senescence":{"label":"Завершение","duration_days":10,"tasks":[{"name":"Уборка","offset_days":0,"category":"care","priority":"medium","frequency":null}]}}
+  "яблоня": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка саженца",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Весенний рост",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Подкормка азотная",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Профилактика парши",
+          "offset_days": 2,
+          "category": "protection",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Сбор урожая",
+          "offset_days": 5,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Побелка и санитарная обрезка",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "слива": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка саженца",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Весенний рост",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Подкормка",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Профилактика монилиоза",
+          "offset_days": 2,
+          "category": "protection",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Сбор урожая",
+          "offset_days": 5,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Удаление поросли и обрезка",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "груша": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка саженца",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Весенний рост",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Подкормка",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Профилактика парши",
+          "offset_days": 2,
+          "category": "protection",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Сбор урожая",
+          "offset_days": 5,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Санитарная обрезка",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "вишня": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка саженца",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Весенний рост",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Подкормка",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Профилактика коккомикоза",
+          "offset_days": 2,
+          "category": "protection",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 25,
+      "tasks": [
+        {
+          "name": "Сбор ягод",
+          "offset_days": 3,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_2_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Санитарная обрезка и мульчирование",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "черешня": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка саженца",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Весенний рост",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Подкормка",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Профилактика монилиоза",
+          "offset_days": 2,
+          "category": "protection",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 25,
+      "tasks": [
+        {
+          "name": "Сбор ягод",
+          "offset_days": 3,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_2_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Укрытие молодых деревьев",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "абрикос": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка саженца",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Весенний рост",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Подкормка азотная",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Обработка от монилиоза",
+          "offset_days": 2,
+          "category": "protection",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Сбор урожая",
+          "offset_days": 5,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Санитарная обрезка и побелка",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "персик": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка саженца",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост побегов",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Подкормка",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Обработка от курчавости листьев",
+          "offset_days": 2,
+          "category": "protection",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Сбор урожая",
+          "offset_days": 5,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_2_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Обрезка «чашей» и укрытие",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "инжир": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка в защищённое место",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост побегов",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Полив и подкормка",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение (сиконии)",
+      "duration_days": 15,
+      "tasks": [
+        {
+          "name": "Контроль влажности и проветривание",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": "every_7_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Две волны плодоношения",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Сбор спелых соплодий",
+          "offset_days": 5,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Укрытие на зиму",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Пригибание и укрытие",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "смородина": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка саженца",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Весенний рост",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Подкормка",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Обработка от почкового клеща",
+          "offset_days": 2,
+          "category": "protection",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 25,
+      "tasks": [
+        {
+          "name": "Сбор ягод",
+          "offset_days": 3,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Омолаживающая обрезка",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "крыжовник": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка саженца",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Весенний рост",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Подкормка",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Обработка от пилильщика",
+          "offset_days": 2,
+          "category": "protection",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Сбор ягод",
+          "offset_days": 5,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Омолаживающая обрезка",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "жимолость": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка 2–3 сортов рядом",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Весенний рост",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Подкормка",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Контроль опыления",
+          "offset_days": 2,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 20,
+      "tasks": [
+        {
+          "name": "Сбор ягод",
+          "offset_days": 3,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_2_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Санитарная обрезка",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "low",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "малина": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка саженца",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост побегов",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Подвязка к шпалере",
+          "offset_days": 10,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 15,
+      "tasks": [
+        {
+          "name": "Подкормка",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Сбор ягод",
+          "offset_days": 3,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_2_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Вырезка отплодоносивших побегов",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "ежевика": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка саженца",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост побегов",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Подвязка к шпалере",
+          "offset_days": 10,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 15,
+      "tasks": [
+        {
+          "name": "Подкормка",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Сбор ягод",
+          "offset_days": 5,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Снятие со шпалеры и укрытие",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "виноград": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка саженца",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост лозы",
+      "duration_days": 45,
+      "tasks": [
+        {
+          "name": "Формирующая обрезка",
+          "offset_days": 10,
+          "category": "care",
+          "priority": "high",
+          "frequency": null
+        },
+        {
+          "name": "Подкормка",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Профилактика милдью",
+          "offset_days": 2,
+          "category": "protection",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Сбор гроздей",
+          "offset_days": 10,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Укрытие на зиму",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Обрезка лоз и укрытие",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "ирга": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка саженца",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Весенний рост",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Полив в засуху",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "low",
+          "frequency": "every_10_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Контроль опыления",
+          "offset_days": 2,
+          "category": "care",
+          "priority": "low",
+          "frequency": null
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 20,
+      "tasks": [
+        {
+          "name": "Сбор ягод",
+          "offset_days": 3,
+          "category": "harvest",
+          "priority": "medium",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Прореживание кроны",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "low",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "голубика": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка в кислую почву",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Весенний рост",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Мульчирование корой",
+          "offset_days": 5,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Полив в цветение",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Сбор ягод",
+          "offset_days": 5,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Санитарная обрезка",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "low",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "облепиха": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка пары (мужское+женское)",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Весенний рост",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Полив в засуху",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "low",
+          "frequency": "every_7_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Контроль опыления",
+          "offset_days": 2,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Сбор ягод",
+          "offset_days": 10,
+          "category": "harvest",
+          "priority": "medium",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Вырезка старой поросли",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "арония": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка саженца",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Весенний рост",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Прореживание",
+          "offset_days": 10,
+          "category": "care",
+          "priority": "low",
+          "frequency": null
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Полив в засуху",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "low",
+          "frequency": "every_10_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 25,
+      "tasks": [
+        {
+          "name": "Сбор ягод",
+          "offset_days": 5,
+          "category": "harvest",
+          "priority": "medium",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Омолаживающая обрезка",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "low",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "барбарис": {
+    "planting": {
+      "label": "Посадка саженца",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка саженца",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Весенний рост",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Стрижка живой изгороди",
+          "offset_days": 15,
+          "category": "care",
+          "priority": "low",
+          "frequency": null
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Полив в засуху",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "low",
+          "frequency": "every_10_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Сбор ягод",
+          "offset_days": 10,
+          "category": "harvest",
+          "priority": "low",
+          "frequency": null
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Санитарная обрезка",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "low",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "актинидия": {
+    "planting": {
+      "label": "Посадка на шпалеру",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка пары (мужское+женское)",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост побегов",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Полив и мульчирование",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_7_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Контроль опыления",
+          "offset_days": 2,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Сбор ягод (созревают неодновременно)",
+          "offset_days": 5,
+          "category": "harvest",
+          "priority": "medium",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Санитарная обрезка после сокодвижения",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "картофель": {
+    "planting": {
+      "label": "Посадка клубней",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Посадка пророщенных клубней",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост и окучивание",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Окучивание",
+          "offset_days": 10,
+          "category": "care",
+          "priority": "high",
+          "frequency": "once_per_14_days"
+        },
+        {
+          "name": "Полив в засуху",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_7_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 15,
+      "tasks": [
+        {
+          "name": "Профилактика фитофтороза",
+          "offset_days": 2,
+          "category": "protection",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Налив клубней",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Пробная копка раннего",
+          "offset_days": 10,
+          "category": "harvest",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Уборка",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Выкопка и просушка клубней",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "лук": {
+    "planting": {
+      "label": "Посадка севка",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Посадка севка",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост пера",
+      "duration_days": 60,
+      "tasks": [
+        {
+          "name": "Полив",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_7_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Налив луковицы",
+      "duration_days": 20,
+      "tasks": [
+        {
+          "name": "Прекратить полив",
+          "offset_days": 5,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Уборка и сушка",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Уборка после полегания пера",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "чеснок": {
+    "planting": {
+      "label": "Посадка зубков",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Посадка озимого/ярового чеснока",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 60,
+      "tasks": [
+        {
+          "name": "Полив и рыхление",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_7_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Налив головки",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Удаление стрелок",
+          "offset_days": 5,
+          "category": "care",
+          "priority": "medium",
+          "frequency": "once_per_10_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Уборка и сушка",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Выкопка по пожелтению листьев",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "редис": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 5,
+      "tasks": [
+        {
+          "name": "Посев в грунт",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 20,
+      "tasks": [
+        {
+          "name": "Полив",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "high",
+          "frequency": "every_2_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Налив корнеплода",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Прореживание",
+          "offset_days": 2,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Уборка",
+      "duration_days": 5,
+      "tasks": [
+        {
+          "name": "Выборочная уборка",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_2_days"
+        }
+      ]
+    }
+  },
+  "огурец": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 6,
+      "tasks": [
+        {
+          "name": "Посев на рассаду или в грунт",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "seedling": {
+      "label": "Рассада",
+      "duration_days": 25,
+      "tasks": [
+        {
+          "name": "Полив рассады",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "planting": {
+      "label": "Высадка",
+      "duration_days": 8,
+      "tasks": [
+        {
+          "name": "Высадка на шпалеру",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост плетей",
+      "duration_days": 25,
+      "tasks": [
+        {
+          "name": "Полив тёплой водой",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "high",
+          "frequency": "every_2_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Подкормка",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_10_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Сбор зеленцов",
+          "offset_days": 3,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_2_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Завершение сезона",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Уборка плетей",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "томат": {
+    "seed": {
+      "label": "Посев на рассаду",
+      "duration_days": 7,
+      "tasks": [
+        {
+          "name": "Посев семян",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "seedling": {
+      "label": "Рассада",
+      "duration_days": 45,
+      "tasks": [
+        {
+          "name": "Полив рассады",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_3_days"
+        },
+        {
+          "name": "Подкормка рассады",
+          "offset_days": 14,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "planting": {
+      "label": "Высадка в грунт/теплицу",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Высадка рассады",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост и пасынкование",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Полив под корень",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_5_days"
+        },
+        {
+          "name": "Пасынкование",
+          "offset_days": 7,
+          "category": "care",
+          "priority": "medium",
+          "frequency": "once_per_10_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 15,
+      "tasks": [
+        {
+          "name": "Подкормка калийная",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "high",
+          "frequency": "once_per_10_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 45,
+      "tasks": [
+        {
+          "name": "Сбор урожая",
+          "offset_days": 5,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_2_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Завершение сезона",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Уборка растений и очистка грядки",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "перец": {
+    "seed": {
+      "label": "Посев на рассаду",
+      "duration_days": 8,
+      "tasks": [
+        {
+          "name": "Посев семян",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "seedling": {
+      "label": "Рассада",
+      "duration_days": 50,
+      "tasks": [
+        {
+          "name": "Полив и подкормка рассады",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "planting": {
+      "label": "Высадка",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Высадка в теплицу/грунт",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Полив тёплой водой",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_4_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 15,
+      "tasks": [
+        {
+          "name": "Подкормка калийная",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "high",
+          "frequency": "once_per_10_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Сбор плодов",
+          "offset_days": 5,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Завершение сезона",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Уборка растений",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "кабачок": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 6,
+      "tasks": [
+        {
+          "name": "Посев в грунт/рассаду",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Полив",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Подкормка",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Сбор молодых плодов",
+          "offset_days": 3,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Завершение сезона",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Уборка растений",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "тыква": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 7,
+      "tasks": [
+        {
+          "name": "Посев в грунт/рассаду",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост плетей",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Формирование 1–3 плетей",
+          "offset_days": 15,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 15,
+      "tasks": [
+        {
+          "name": "Подкормка",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Налив плодов",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Разворот плодов",
+          "offset_days": 10,
+          "category": "care",
+          "priority": "low",
+          "frequency": "once_per_10_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Уборка до заморозков",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Срезка плодов с плодоножкой",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "патиссон": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 6,
+      "tasks": [
+        {
+          "name": "Посев в грунт/рассаду",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Полив",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Подкормка",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Сбор молодью",
+          "offset_days": 3,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Завершение сезона",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Уборка растений",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "морковь": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 8,
+      "tasks": [
+        {
+          "name": "Посев в грунт",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Прореживание",
+          "offset_days": 10,
+          "category": "care",
+          "priority": "high",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Налив корнеплода",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Полив",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Уборка",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Выкопка и закладка на хранение",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "репа": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 6,
+      "tasks": [
+        {
+          "name": "Посев в грунт",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Полив и прореживание",
+          "offset_days": 5,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Налив корнеплода",
+      "duration_days": 25,
+      "tasks": [
+        {
+          "name": "Защита от блошки",
+          "offset_days": 0,
+          "category": "protection",
+          "priority": "medium",
+          "frequency": "once_per_10_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Уборка",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Выкопка",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "баклажан": {
+    "seed": {
+      "label": "Посев на рассаду",
+      "duration_days": 8,
+      "tasks": [
+        {
+          "name": "Посев семян",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "seedling": {
+      "label": "Рассада",
+      "duration_days": 50,
+      "tasks": [
+        {
+          "name": "Полив и подкормка рассады",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "planting": {
+      "label": "Высадка",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Высадка в теплицу/грунт",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Полив тёплой водой",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_4_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 15,
+      "tasks": [
+        {
+          "name": "Подкормка калийная",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "high",
+          "frequency": "once_per_10_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Сбор плодов",
+          "offset_days": 5,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Завершение сезона",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Уборка растений",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "горох": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 7,
+      "tasks": [
+        {
+          "name": "Посев в грунт",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Установка шпалеры",
+          "offset_days": 10,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 15,
+      "tasks": [
+        {
+          "name": "Полив",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Налив стручков",
+      "duration_days": 25,
+      "tasks": [
+        {
+          "name": "Сбор стручков",
+          "offset_days": 5,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Завершение сезона",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Уборка ботвы в компост",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "фасоль": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 8,
+      "tasks": [
+        {
+          "name": "Посев в прогретую почву",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Шпалера для вьющихся",
+          "offset_days": 12,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 15,
+      "tasks": [
+        {
+          "name": "Полив",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Налив бобов",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Сбор бобов",
+          "offset_days": 5,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Завершение сезона",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Уборка растений",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "капуста": {
+    "seed": {
+      "label": "Посев на рассаду",
+      "duration_days": 7,
+      "tasks": [
+        {
+          "name": "Посев семян",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "seedling": {
+      "label": "Рассада",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Закалка рассады",
+          "offset_days": 20,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "planting": {
+      "label": "Высадка в грунт",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Высадка рассады",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост розетки",
+      "duration_days": 45,
+      "tasks": [
+        {
+          "name": "Полив и окучивание",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "high",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Налив кочана",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Подкормка калийная",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Уборка",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Срезка кочанов",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "свёкла": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 7,
+      "tasks": [
+        {
+          "name": "Посев в грунт",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Прореживание",
+          "offset_days": 10,
+          "category": "care",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Налив корнеплода",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Полив и подкормка бором",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_7_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Уборка",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Выкопка до заморозков",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "дыня": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 7,
+      "tasks": [
+        {
+          "name": "Посев на рассаду",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "seedling": {
+      "label": "Рассада",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Полив рассады",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "planting": {
+      "label": "Высадка",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Высадка в теплицу/тёплую грядку",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост плетей",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Прищипка главного стебля",
+          "offset_days": 10,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 12,
+      "tasks": [
+        {
+          "name": "Подкормка калийная",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "high",
+          "frequency": "once_per_10_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Налив плодов",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Прекратить полив за 1–2 недели",
+          "offset_days": 15,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Уборка",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Сбор спелых плодов",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    }
+  },
+  "арбуз": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 7,
+      "tasks": [
+        {
+          "name": "Посев на рассаду (вне юга)",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "seedling": {
+      "label": "Рассада",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Полив рассады",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "planting": {
+      "label": "Высадка",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Высадка после заморозков",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост плетей",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Полив тёплой водой",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 15,
+      "tasks": [
+        {
+          "name": "Подкормка калийная",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "high",
+          "frequency": "once_per_10_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Налив плодов",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Нормировка 1–3 плода вне юга",
+          "offset_days": 10,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Уборка",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Сбор спелых плодов",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    }
+  },
+  "кукуруза сладкая": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 7,
+      "tasks": [
+        {
+          "name": "Посев блоком в прогретую почву",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Полив и подкормка азотом",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_7_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение (метёлка)",
+      "duration_days": 15,
+      "tasks": [
+        {
+          "name": "Подкормка калийная",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "high",
+          "frequency": "once_per_10_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Молочная спелость",
+      "duration_days": 25,
+      "tasks": [
+        {
+          "name": "Сбор початков",
+          "offset_days": 5,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Завершение сезона",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Уборка стеблей",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "батат": {
+    "seedling": {
+      "label": "Укоренение черенков",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Полив черенков",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "planting": {
+      "label": "Высадка в грунт",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Высадка после заморозков",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост плетей",
+      "duration_days": 45,
+      "tasks": [
+        {
+          "name": "Полив и прищипка плетей",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_7_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Налив клубней",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Прекратить полив за 2–3 недели",
+          "offset_days": 15,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Уборка до заморозков",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Выкопка и просушка клубней",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "подсолнух": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 8,
+      "tasks": [
+        {
+          "name": "Посев в прогретую почву",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Полив и прополка",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_7_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 25,
+      "tasks": [
+        {
+          "name": "Подкормка калийная",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Налив семян",
+      "duration_days": 35,
+      "tasks": [
+        {
+          "name": "Срезка корзинок",
+          "offset_days": 20,
+          "category": "harvest",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Завершение сезона",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Уборка растительных остатков",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "топинамбур": {
+    "planting": {
+      "label": "Посадка клубней",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка клубней",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост и окучивание",
+      "duration_days": 60,
+      "tasks": [
+        {
+          "name": "Окучивание",
+          "offset_days": 10,
+          "category": "care",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Полив в засуху",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "low",
+          "frequency": "every_10_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Налив клубней",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Калийная подкормка",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Уборка",
+      "duration_days": 20,
+      "tasks": [
+        {
+          "name": "Выкопка клубней (или оставить до весны)",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "дайкон": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 5,
+      "tasks": [
+        {
+          "name": "Посев в рыхлую почву",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Полив и прореживание",
+          "offset_days": 5,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Налив корнеплода",
+      "duration_days": 25,
+      "tasks": [
+        {
+          "name": "Полив без пересушивания",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Уборка до заморозков",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Выкопка и закладка на хранение",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "лук-порей": {
+    "seedling": {
+      "label": "Рассада",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Полив и подкормка рассады",
+          "offset_days": 10,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "planting": {
+      "label": "Высадка в грунт",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Высадка с подрезкой корней и листьев",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 60,
+      "tasks": [
+        {
+          "name": "Полив",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_7_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Отбеливание ножки",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Окучивание",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": "once_per_10_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Уборка",
+      "duration_days": 15,
+      "tasks": [
+        {
+          "name": "Уборка (часть можно оставить под снег)",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "укроп": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 6,
+      "tasks": [
+        {
+          "name": "Посев в грунт",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост зелени",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Срезка зелени",
+          "offset_days": 10,
+          "category": "harvest",
+          "priority": "medium",
+          "frequency": "every_7_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Завершение сезона",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Уборка зонтиков на специи",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "low",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "петрушка": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 8,
+      "tasks": [
+        {
+          "name": "Посев в грунт",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост зелени",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Срезка листьев",
+          "offset_days": 12,
+          "category": "harvest",
+          "priority": "medium",
+          "frequency": "every_10_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Завершение сезона",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Финальная срезка и уборка грядки",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "салат": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 5,
+      "tasks": [
+        {
+          "name": "Посев в грунт",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост розетки",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Полив",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Уборка",
+      "duration_days": 8,
+      "tasks": [
+        {
+          "name": "Срезка розеток",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "шпинат": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 5,
+      "tasks": [
+        {
+          "name": "Посев в грунт",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 25,
+      "tasks": [
+        {
+          "name": "Полив",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "high",
+          "frequency": "every_3_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Уборка",
+      "duration_days": 8,
+      "tasks": [
+        {
+          "name": "Срезка до стрелкования",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "кинза": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 6,
+      "tasks": [
+        {
+          "name": "Посев в грунт",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост зелени",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Срезка зелени",
+          "offset_days": 10,
+          "category": "harvest",
+          "priority": "medium",
+          "frequency": "every_7_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение на семена",
+      "duration_days": 15,
+      "tasks": [
+        {
+          "name": "Сбор семян (кориандр)",
+          "offset_days": 8,
+          "category": "harvest",
+          "priority": "low",
+          "frequency": null
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Завершение сезона",
+      "duration_days": 8,
+      "tasks": [
+        {
+          "name": "Уборка грядки",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "рукола": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 5,
+      "tasks": [
+        {
+          "name": "Посев в грунт",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 25,
+      "tasks": [
+        {
+          "name": "Срезка листьев",
+          "offset_days": 8,
+          "category": "harvest",
+          "priority": "medium",
+          "frequency": "every_7_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Завершение сезона",
+      "duration_days": 8,
+      "tasks": [
+        {
+          "name": "Финальная срезка и уборка грядки",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "щавель": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 7,
+      "tasks": [
+        {
+          "name": "Посев в грунт",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост розетки",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Подкормка после срезок",
+          "offset_days": 5,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Волны срезки",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Срезка листьев",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "medium",
+          "frequency": "every_10_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 15,
+      "tasks": [
+        {
+          "name": "Последняя срезка и мульчирование",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "базилик": {
+    "seed": {
+      "label": "Посев на рассаду",
+      "duration_days": 8,
+      "tasks": [
+        {
+          "name": "Посев в тёплый рассадник",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "seedling": {
+      "label": "Рассада",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Пикировка и подкормка",
+          "offset_days": 10,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "planting": {
+      "label": "Высадка после заморозков",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Высадка в грунт/теплицу",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост зелени",
+      "duration_days": 40,
+      "tasks": [
+        {
+          "name": "Прищипка верхушек и срезка",
+          "offset_days": 5,
+          "category": "harvest",
+          "priority": "medium",
+          "frequency": "every_7_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 20,
+      "tasks": [
+        {
+          "name": "Удаление цветоносов, срезка на специи",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Завершение сезона",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Уборка растений до холодов",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "ревень": {
+    "planting": {
+      "label": "Посадка делёнкой",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка корневища",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост розетки",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Подкормка органикой",
+          "offset_days": 0,
+          "category": "fertilizing",
+          "priority": "medium",
+          "frequency": "once_per_14_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Сбор черешков",
+      "duration_days": 45,
+      "tasks": [
+        {
+          "name": "Сбор черешков (не более 1/3 куста)",
+          "offset_days": 0,
+          "category": "harvest",
+          "priority": "medium",
+          "frequency": "every_7_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Покой",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Удаление цветоносов",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "клубника": {
+    "planting": {
+      "label": "Посадка рассады",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка розеток",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост и мульчирование",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Мульчирование соломой",
+          "offset_days": 10,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 15,
+      "tasks": [
+        {
+          "name": "Полив в цветение",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 25,
+      "tasks": [
+        {
+          "name": "Сбор ягод",
+          "offset_days": 3,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_2_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Обрезка старых листьев и усов",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "земляника садовая": {
+    "planting": {
+      "label": "Посадка рассады",
+      "duration_days": 14,
+      "tasks": [
+        {
+          "name": "Посадка розеток",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост и мульчирование",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Мульчирование",
+          "offset_days": 10,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 15,
+      "tasks": [
+        {
+          "name": "Полив в цветение",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "fruiting": {
+      "label": "Плодоношение",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Сбор ягод",
+          "offset_days": 3,
+          "category": "harvest",
+          "priority": "high",
+          "frequency": "every_2_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Подготовка к зиме",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Обрезка и укрытие",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "бархатцы": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 6,
+      "tasks": [
+        {
+          "name": "Посев в грунт/рассаду",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Полив в засуху",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "low",
+          "frequency": "every_7_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 60,
+      "tasks": [
+        {
+          "name": "Срезка отцветших соцветий",
+          "offset_days": 10,
+          "category": "care",
+          "priority": "medium",
+          "frequency": "every_7_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Завершение сезона",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Уборка растений в компост",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "настурция": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 8,
+      "tasks": [
+        {
+          "name": "Посев после заморозков",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост плетей",
+      "duration_days": 25,
+      "tasks": [
+        {
+          "name": "Полив умеренный",
+          "offset_days": 0,
+          "category": "watering",
+          "priority": "medium",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 70,
+      "tasks": [
+        {
+          "name": "Сбор съедобных цветков",
+          "offset_days": 10,
+          "category": "harvest",
+          "priority": "low",
+          "frequency": "every_5_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Завершение сезона",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Уборка плетей",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  },
+  "календула": {
+    "seed": {
+      "label": "Посев семян",
+      "duration_days": 6,
+      "tasks": [
+        {
+          "name": "Посев в грунт",
+          "offset_days": 0,
+          "category": "planting",
+          "priority": "high",
+          "frequency": null
+        }
+      ]
+    },
+    "vegetative": {
+      "label": "Рост",
+      "duration_days": 30,
+      "tasks": [
+        {
+          "name": "Прореживание",
+          "offset_days": 10,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    },
+    "flowering": {
+      "label": "Цветение",
+      "duration_days": 70,
+      "tasks": [
+        {
+          "name": "Срезка соцветий",
+          "offset_days": 10,
+          "category": "harvest",
+          "priority": "medium",
+          "frequency": "every_4_days"
+        }
+      ]
+    },
+    "senescence": {
+      "label": "Завершение сезона",
+      "duration_days": 10,
+      "tasks": [
+        {
+          "name": "Уборка растений",
+          "offset_days": 0,
+          "category": "care",
+          "priority": "medium",
+          "frequency": null
+        }
+      ]
+    }
+  }
 }

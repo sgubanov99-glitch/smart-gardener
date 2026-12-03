@@ -1,0 +1,10 @@
+{
+  "base": { "id": "central", "name": "Средняя полоса (Подмосковье)", "city": "Москва", "lat": 55.75, "lon": 37.62, "frostLast": "05-15", "frostFirst": "09-22", "seasonStartMonth": 4, "seasonEndMonth": 10, "growthCoef": 1, "weatherBias": "normal", "tip": "Базовый регион: справочные сроки без поправок." },
+  "regions": [
+    { "id": "central", "name": "Средняя полоса (Подмосковье)", "city": "Москва", "lat": 55.75, "lon": 37.62, "frostLast": "05-15", "frostFirst": "09-22", "seasonStartMonth": 4, "seasonEndMonth": 10, "growthCoef": 1, "weatherBias": "normal", "tip": "Базовый регион: справочные сроки без поправок." },
+    { "id": "nw", "name": "Северо-Запад (Ленинградская обл.)", "city": "Санкт-Петербург", "lat": 59.94, "lon": 30.31, "frostLast": "06-03", "frostFirst": "09-12", "seasonStartMonth": 5, "seasonEndMonth": 10, "growthCoef": 1.05, "weatherBias": "rain", "tip": "Короткое прохладное лето и мало света: теплолюбивые культуры — в теплицу, выбирай раннеспелые сорта." },
+    { "id": "ural", "name": "Урал (Свердловская обл.)", "city": "Екатеринбург", "lat": 56.84, "lon": 60.65, "frostLast": "06-05", "frostFirst": "09-08", "seasonStartMonth": 5, "seasonEndMonth": 10, "growthCoef": 1.05, "weatherBias": "cold", "tip": "Возвратные заморозки возможны до 10 июня: держи наготове укрывной материал и дуги." },
+    { "id": "sib", "name": "Сибирь (Новосибирская обл.)", "city": "Новосибирск", "lat": 55.03, "lon": 82.92, "frostLast": "06-08", "frostFirst": "09-10", "seasonStartMonth": 5, "seasonEndMonth": 9, "growthCoef": 1, "weatherBias": "cold", "tip": "Поздний сход снега и контрастное лето: в открытом грунте работают раннеспелые сорта сибирской селекции." },
+    { "id": "south", "name": "Юг (Краснодарский край)", "city": "Краснодар", "lat": 45.04, "lon": 38.98, "frostLast": "04-12", "frostFirst": "10-25", "seasonStartMonth": 3, "seasonEndMonth": 11, "growthCoef": 0.9, "weatherBias": "drought", "tip": "Жара и суховеи: мульча и вечерний полив решают урожай; часть культур сей в два оборота." }
+  ]
+}

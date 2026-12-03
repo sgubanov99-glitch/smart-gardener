@@ -1,20 +1,30 @@
-// src/ui/isoView.js — псевдо-3D изометрия (ревизия 2.57)
+// src/ui/isoView.js — псевдо-3D изометрия (ревизия 3.83.1 поверх 2.173/3.75.2)
+// 3.83.1: КЛУМБЫ БОЛЬШЕ НЕ ПЕРЕКРЫВАЮТ ТЕПЛИЦУ: сортировка отрисовки по глубине центра объекта
+//      ((x+w/2)+(y+l/2)) вместо суммы углов; теплица полупрозрачна (TYPE_ALPHA.greenhouse = 0.6) —
+//      объекты позади/внутри читаются сквозь грани, контуры и иконки рисуются непрозрачно после restore
+// 3.75.2: розовая палитра засаженной клумбы FLOWERBED_PLANTED (верх/правая/левая)
+// 3.75: песок V3 для пустой клумбы в TYPE_COLORS + cap-шапка si-flowerbed-cap в TYPE_ICON_ID
+// 2.173: эмодзи на объектах заменены на иконки спрайтов:
+//        культуры — из icons.svg (crop-*), пустые объекты и фолбэк — site-иконки
+//        smart-gardener.svg (si-house / si-greenhouse / si-bed / si-tree / si-bush)
 // 2.57: иконки культур на canvas — растрируем <symbol> спрайта в Image (фолбэк эмодзи)
 import { getCropIconId } from './ux.js';
-
 const TYPE_COLORS = {
   building:   ['#F6E8D8','#E7D3BC','#D9C0A4'],
   greenhouse: ['#E3F2E6','#CBE3D0','#B5D2BA'],
-  bed:        ['#EDF6DC','#D8E8C0','#C2D6A6']
+  bed:        ['#EDF6DC','#D8E8C0','#C2D6A6'],
+  flowerbed:  ['#EADFC8','#C9A96E','#A9825F']   // 3.75: песок V3 (порядок кода: верх, правая, левая — свет совпадает с живым рендером)
 };
-const TYPE_EMOJI = { building:'🏠', greenhouse:'🌱', bed:'🥕', tree:'🌳', bush:'🌵' };
+const FLOWERBED_PLANTED = ['#F3DCE5','#D795AC','#B87F95'];   // 3.75.2: роза-токен и её оттенки (верх/правая/левая)
+const TYPE_ALPHA = { greenhouse: 0.6 };   // 3.83.1: теплица-стекло — объекты позади читаются сквозь грани
+// 2.173: site-иконки типов объектов (пустые объекты и фолбэк вместо эмодзи)
+const TYPE_ICON_ID = { building:'si-house', greenhouse:'si-greenhouse', bed:'si-bed', tree:'si-tree', bush:'si-bush', flowerbed:'si-flowerbed-cap' };   // 3.75: cap-шапка на грани пустой клумбы
 const TRUNK_COLOR  = '#C9A98A';
 const CROWN_LIGHT  = '#D3E6B8';
 const CROWN_DARK   = '#A6C489';
 const BUSH_LIGHT   = '#D8E9BE';
 const BUSH_DARK    = '#ACC98F';
 const SHADOW_FILL  = 'rgba(63,62,58,.14)';
-
 const PLANT_EMOJI = {
   'томат':'🍅','огурец':'🥒','перец':'🫑','капуста':'🥬','редис':'🌶',
   'морковь':'🥕','свёкла':'🟣','лук':'🧅','чеснок':'🧄','картофель':'🥔',
@@ -23,7 +33,6 @@ const PLANT_EMOJI = {
   'дыня':'🍈','арбуз':'🍉','баклажан':'🍆','горох':'🫛','фасоль':'🫘',
   'репа':'🍠','рукола':'🌿','щавель':'🍃','кинза':'🌿'
 };
-
 function project(gx, gy, t){ return { x:(gx-gy)*t, y:(gx+gy)*t*0.5 }; }
 function pointInPoly(px, py, pts){
   let inside=false;
@@ -38,8 +47,7 @@ function sunShadeDir(sunDir){
   const map={ N:[0,1], S:[0,-1], E:[-1,0], W:[1,0], NE:[-1,1], SW:[1,-1], NW:[1,1], SE:[-1,-1] };
   return map[sunDir||'S']||map.S;
 }
-
-/* ---------- 2.57: растр иконок спрайта для canvas ---------- */
+/* ---------- 2.57: растр иконок спрайта для canvas (кэш) ---------- */
 const iconCache = new Map();
 let requestIsoRender = ()=>{};
 function iconImage(id){
@@ -69,14 +77,18 @@ function drawCultureIcon(ctx, culture, cx, cy, size){
   if(img){ ctx.drawImage(img, cx-size/2, cy-size/2, size, size); return true; }
   return false;
 }
-
+/* ---------- 2.173: site-иконка типа объекта (вместо эмодзи) ---------- */
+function drawTypeIcon(ctx, type, cx, cy, size){
+  const img = iconImage(TYPE_ICON_ID[type]);
+  if(img){ ctx.drawImage(img, cx-size/2, cy-size/2, size, size); return true; }
+  return false;
+}
 export function createIsoView({ scheme, plants, onSelect }){
   const canvas = document.getElementById('isoCanvas');
   if(!canvas) return { render(){} };
   const ctx = canvas.getContext('2d');
   let order = [];
   let zoom = 1;
-
   function emojiFor(culture){
     const n = String(culture||'').trim().toLowerCase();
     if(PLANT_EMOJI[n]) return PLANT_EMOJI[n];
@@ -141,7 +153,7 @@ export function createIsoView({ scheme, plants, onSelect }){
       };
       mk('+',()=>{ zoom=Math.min(2.5,zoom*1.15); render(); },'Приблизить');
       mk('−',()=>{ zoom=Math.max(0.5,zoom/1.15); render(); },'Отдалить');
-      mk('⟲',()=>{ zoom=1; render(); },'Сбросить масштаб (2/3)');
+      mk('⟲',()=>{ zoom=1; render(); },'Сбросить масштаб');
       wrap.appendChild(bar);
     }
     if(!wrap.querySelector('.iso-hint')){
@@ -151,7 +163,6 @@ export function createIsoView({ scheme, plants, onSelect }){
       wrap.appendChild(hint);
     }
   }
-
   function render(){
     ensureControls();
     const hint = canvas.parentElement && canvas.parentElement.querySelector('.iso-hint');
@@ -159,7 +170,6 @@ export function createIsoView({ scheme, plants, onSelect }){
       const SUN={N:'Север',NW:'Северо-Запад',W:'Запад',SW:'Юго-Запад',S:'Юг',SE:'Юго-Восток',E:'Восток',NE:'Северо-Восток'};
       hint.textContent='☀ Солнце: '+(SUN[scheme.sunDir||'S']||'Юг')+' · тени против солнца · колесо мыши / кнопки — зум';
     }
-
     const wrap = canvas.parentElement;
     const cw = wrap ? wrap.clientWidth : 900;
     const vh = window.innerHeight || 800;
@@ -170,7 +180,6 @@ export function createIsoView({ scheme, plants, onSelect }){
     const tH = (vh*fill)/(span*0.5 + maxH*0.8);
     const baseT = Math.max(10, Math.min(tW,tH));
     const t = baseT*zoom;
-
     const corners=[project(0,0,t),project(scheme.widthM,0,t),project(scheme.widthM,scheme.lengthM,t),project(0,scheme.lengthM,t)];
     let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
     corners.forEach(c=>{minX=Math.min(minX,c.x);maxX=Math.max(maxX,c.x);minY=Math.min(minY,c.y);maxY=Math.max(maxY,c.y);});
@@ -180,10 +189,8 @@ export function createIsoView({ scheme, plants, onSelect }){
     const ox=-minX+20, oy=-minY+20;
     ctx.clearRect(0,0,W,H);
     ctx.save(); ctx.translate(ox,oy);
-
     const g0=project(0,0,t),g1=project(scheme.widthM,0,t),g2=project(scheme.widthM,scheme.lengthM,t),g3=project(0,scheme.lengthM,t);
     poly([g0,g1,g2,g3]); ctx.fillStyle='rgba(245,251,236,.75)'; ctx.fill();
-
     ctx.strokeStyle='rgba(120,160,120,.25)'; ctx.lineWidth=1;
     for(let gx=0;gx<=scheme.widthM+0.001;gx+=scheme.gridStepM){
       const a=project(gx,0,t),c=project(gx,scheme.lengthM,t);
@@ -193,13 +200,10 @@ export function createIsoView({ scheme, plants, onSelect }){
       const a=project(0,gy,t),c=project(scheme.widthM,gy,t);
       ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(c.x,c.y);ctx.stroke();
     }
-
     drawCastShadows(t);
-
-    order = scheme.objects.slice().sort((a,b)=>(a.x+a.y)-(b.x+b.y));
+    order = scheme.objects.slice().sort((a,b)=>((a.x+a.w/2)+(a.y+a.l/2)) - ((b.x+b.w/2)+(b.y+b.l/2)));   // 3.83.1: глубина по центру объекта — низкие клумбы не перекрывают высокую теплицу
     order.forEach(o=>{
       const gc = project(o.x+o.w/2, o.y+o.l/2, t);
-
       if(o.type==='tree'){
         const h=o.height_m||3;
         const totalPx=h*t*0.8;
@@ -213,43 +217,45 @@ export function createIsoView({ scheme, plants, onSelect }){
         ctx.strokeRect(gc.x-trunkW/2, gc.y-trunkH, trunkW, trunkH);
         const crownCy=gc.y-trunkH-crownR*0.75;
         sphere(gc.x,crownCy,crownR,CROWN_LIGHT,CROWN_DARK);
-        // 2.57: иконка культуры на кроне (фолбэк эмодзи)
+        // 2.173: иконка культуры → фолбэк site-иконка типа → фолбэк эмодзи
         if(!drawCultureIcon(ctx, o.culture, gc.x, crownCy, crownR*1.1)){
-          ctx.font=`${Math.max(12,crownR*0.8)}px serif`;
-          ctx.textAlign='center'; ctx.textBaseline='middle';
-          ctx.fillText(emojiFor(o.culture), gc.x, crownCy);
+          if(!drawTypeIcon(ctx, o.type, gc.x, crownCy, crownR*1.1)){
+            ctx.font=`${Math.max(12,crownR*0.8)}px serif`;
+            ctx.textAlign='center'; ctx.textBaseline='middle';
+            ctx.fillText(emojiFor(o.culture), gc.x, crownCy);
+          }
         }
         o._isoCircle={x:gc.x+ox,y:crownCy+oy,r:crownR};
         o._isoTop=null;
-
-      } else if(o.type==='bush'){
+      } else if (o.type==='bush'){
         const r=Math.max(t*0.5, Math.min(o.w,o.l)*t*0.5);
         contactShadow(gc.x,gc.y,r*0.85,r*0.38);
         const cy=gc.y-r*0.85;
         sphere(gc.x,cy,r,BUSH_LIGHT,BUSH_DARK);
-        // 2.57: иконка культуры на шаре (фолбэк эмодзи)
         if(!drawCultureIcon(ctx, o.culture, gc.x, cy, r*1.1)){
-          ctx.font=`${Math.max(12,r*0.8)}px serif`;
-          ctx.textAlign='center'; ctx.textBaseline='middle';
-          ctx.fillText(emojiFor(o.culture), gc.x, cy);
+          if(!drawTypeIcon(ctx, o.type, gc.x, cy, r*1.1)){
+            ctx.font=`${Math.max(12,r*0.8)}px serif`;
+            ctx.textAlign='center'; ctx.textBaseline='middle';
+            ctx.fillText(emojiFor(o.culture), gc.x, cy);
+          }
         }
         o._isoCircle={x:gc.x+ox,y:cy+oy,r:r};
         o._isoTop=null;
-
       } else {
         const h=o.height_m||0.4;
         const hz=h*t*0.8;
         const A=project(o.x,o.y,t),B=project(o.x+o.w,o.y,t),C=project(o.x+o.w,o.y+o.l,t),D=project(o.x,o.y+o.l,t);
         const tA={x:A.x,y:A.y-hz},tB={x:B.x,y:B.y-hz},tC={x:C.x,y:C.y-hz},tD={x:D.x,y:D.y-hz};
-        const cols=TYPE_COLORS[o.type]||TYPE_COLORS.bed;
+        const cols=(o.type==='flowerbed'&&o.culture)?FLOWERBED_PLANTED:(TYPE_COLORS[o.type]||TYPE_COLORS.bed);   // 3.75.2
+        ctx.save();
+        ctx.globalAlpha = TYPE_ALPHA[o.type] != null ? TYPE_ALPHA[o.type] : 1;   // 3.83.1: стекло теплицы — грани полупрозрачны
         poly([tD,tC,C,D]); ctx.fillStyle=cols[2]; ctx.fill();
         poly([tB,tC,C,B]); ctx.fillStyle=cols[1]; ctx.fill();
         poly([tA,tB,tC,tD]); ctx.fillStyle=cols[0]; ctx.fill();
-        ctx.strokeStyle='rgba(63,62,58,.20)'; ctx.lineWidth=1; ctx.stroke();
+        ctx.restore();
+        ctx.strokeStyle='rgba(63,62,58,.20)'; ctx.lineWidth=1; ctx.stroke();   // контур верхней грани — непрозрачно (путь сохраняется через save/restore)
         const cx=(tA.x+tC.x)/2, cy=(tA.y+tC.y)/2;
-
         if(o.type==='greenhouse'){
-          // 2.57: ряд иконок культур теплицы (фолбэк эмодзи)
           const cs=(o.greenhouseBedCultures||[]).filter(Boolean);
           if(cs.length){
             const size=t*0.7, gap=size*0.2;
@@ -264,16 +270,21 @@ export function createIsoView({ scheme, plants, onSelect }){
               }
             });
           } else {
-            ctx.font=`${Math.max(14,t*0.8)}px serif`;
-            ctx.textAlign='center'; ctx.textBaseline='middle';
-            ctx.fillText('🌱',cx,cy);
+            // 2.173: пустая теплица — site-иконка вместо 🌱
+            if(!drawTypeIcon(ctx,'greenhouse',cx,cy,t*0.8)){
+              ctx.font=`${Math.max(14,t*0.8)}px serif`;
+              ctx.textAlign='center'; ctx.textBaseline='middle';
+              ctx.fillText('🌱',cx,cy);
+            }
           }
         } else {
-          // 2.57: иконка культуры на грядке/постройке (фолбэк эмодзи)
+          // 2.173: грядка/постройка/клумба — иконка культуры → site-иконка типа → фолбэк эмодзи
           if(!drawCultureIcon(ctx, o.culture, cx, cy, t*0.9)){
-            ctx.font=`${Math.max(14,t*0.8)}px serif`;
-            ctx.textAlign='center'; ctx.textBaseline='middle';
-            ctx.fillText(emojiFor(o.culture),cx,cy);
+            if(!drawTypeIcon(ctx, o.type, cx, cy, t*0.9)){
+              ctx.font=`${Math.max(14,t*0.8)}px serif`;
+              ctx.textAlign='center'; ctx.textBaseline='middle';
+              ctx.fillText(emojiFor(o.culture),cx,cy);
+            }
           }
         }
         o._isoTop=[tA,tB,tC,tD].map(p=>({x:p.x+ox,y:p.y+oy}));
@@ -282,13 +293,11 @@ export function createIsoView({ scheme, plants, onSelect }){
     });
     ctx.restore();
   }
-
   canvas.addEventListener('wheel',(e)=>{
     e.preventDefault();
     zoom=Math.min(2.5,Math.max(0.5, zoom*(e.deltaY<0?1.1:0.9)));
     render();
   },{passive:false});
-
   canvas.addEventListener('click',(e)=>{
     const r=canvas.getBoundingClientRect();
     const px=e.clientX-r.left, py=e.clientY-r.top;
@@ -302,14 +311,11 @@ export function createIsoView({ scheme, plants, onSelect }){
       }
     }
   });
-
   window.addEventListener('resize',()=>{
     const w=document.getElementById('isoWrap');
     if(w && !w.classList.contains('hidden')) render();
   });
-
   // 2.57: перерисовка после загрузки иконок
   requestIsoRender = ()=>{ render(); };
-
   return { render };
 }

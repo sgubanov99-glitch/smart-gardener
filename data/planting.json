@@ -1,46 +1,427 @@
 {
-  "томат": { "spacing_cm": 45, "row_spacing_cm": 60, "yield_per_plant_kg": 3.5, "note": "Подвязка, формировка в 1–2 стебля" },
-  "огурец": { "spacing_cm": 35, "row_spacing_cm": 50, "yield_per_plant_kg": 4.5, "note": "Шпалера или в расстил" },
-  "перец": { "spacing_cm": 35, "row_spacing_cm": 50, "yield_per_plant_kg": 1.5, "note": "Возможна посадка по 2 растения в лунку" },
-  "капуста": { "spacing_cm": 50, "row_spacing_cm": 60, "yield_per_plant_kg": 3.0, "note": "Ранние сорта можно чаще — до 35 см" },
-  "редис": { "spacing_cm": 5, "row_spacing_cm": 15, "yield_per_plant_kg": 0.02, "note": "Прореживать всходы до 5 см" },
-  "кабачок": { "spacing_cm": 70, "row_spacing_cm": 70, "yield_per_plant_kg": 8.0, "note": "Достаточно 1–2 растений на грядку" },
-  "картофель": { "spacing_cm": 30, "row_spacing_cm": 65, "yield_per_plant_kg": 1.2, "note": "Глубина 8–10 см, окучивание 2 раза" },
-  "лук": { "spacing_cm": 8, "row_spacing_cm": 20, "yield_per_plant_kg": 0.08, "note": "Севок сажать по плечики" },
-  "чеснок": { "spacing_cm": 10, "row_spacing_cm": 20, "yield_per_plant_kg": 0.05, "note": "Глубина 5–8 см, зубок донцем вниз" },
-  "морковь": { "spacing_cm": 4, "row_spacing_cm": 18, "yield_per_plant_kg": 0.08, "note": "Прореживание всходов 2 раза" },
-  "свёкла": { "spacing_cm": 8, "row_spacing_cm": 25, "yield_per_plant_kg": 0.25, "note": "Прореживание всходов" },
-  "репа": { "spacing_cm": 8, "row_spacing_cm": 20, "yield_per_plant_kg": 0.15, "note": "" },
-  "баклажан": { "spacing_cm": 40, "row_spacing_cm": 60, "yield_per_plant_kg": 2.5, "note": "Подвязка обязательна" },
-  "горох": { "spacing_cm": 6, "row_spacing_cm": 20, "yield_per_plant_kg": 0.4, "note": "Шпалера 1.5–2 м" },
-  "фасоль": { "spacing_cm": 10, "row_spacing_cm": 40, "yield_per_plant_kg": 0.3, "note": "Вьющимся сортам — шпалера" },
-  "тыква": { "spacing_cm": 100, "row_spacing_cm": 150, "yield_per_plant_kg": 15.0, "note": "Формировать 1–3 плети" },
-  "патиссон": { "spacing_cm": 60, "row_spacing_cm": 70, "yield_per_plant_kg": 5.0, "note": "" },
-  "дыня": { "spacing_cm": 70, "row_spacing_cm": 100, "yield_per_plant_kg": 4.0, "note": "Формировать 2–3 побега" },
-  "арбуз": { "spacing_cm": 100, "row_spacing_cm": 150, "yield_per_plant_kg": 8.0, "note": "Формировать в 1–2 стебля" },
-  "укроп": { "spacing_cm": 5, "row_spacing_cm": 15, "yield_per_plant_kg": 0.02, "note": "Можно сеять сплошным посевом" },
-  "петрушка": { "spacing_cm": 5, "row_spacing_cm": 15, "yield_per_plant_kg": 0.03, "note": "" },
-  "салат": { "spacing_cm": 20, "row_spacing_cm": 25, "yield_per_plant_kg": 0.25, "note": "Листовые сорта можно чаще" },
-  "шпинат": { "spacing_cm": 8, "row_spacing_cm": 20, "yield_per_plant_kg": 0.05, "note": "" },
-  "кинза": { "spacing_cm": 6, "row_spacing_cm": 15, "yield_per_plant_kg": 0.02, "note": "" },
-  "рукола": { "spacing_cm": 5, "row_spacing_cm": 15, "yield_per_plant_kg": 0.02, "note": "" },
-  "щавель": { "spacing_cm": 10, "row_spacing_cm": 20, "yield_per_plant_kg": 0.1, "note": "Многолетняя куртина, делить раз в 3–4 года" },
-  "клубника": { "spacing_cm": 25, "row_spacing_cm": 40, "yield_per_plant_kg": 0.5, "note": "Двухстрочная посадка" },
-  "земляника садовая": { "spacing_cm": 25, "row_spacing_cm": 40, "yield_per_plant_kg": 0.4, "note": "Двухстрочная посадка" },
-  "яблоня": { "spacing_cm": 400, "row_spacing_cm": 500, "yield_per_plant_kg": 60, "first_fruit_year": 4, "note": "Для карликовых подвоев — 250–300 см" },
-  "груша": { "spacing_cm": 400, "row_spacing_cm": 500, "yield_per_plant_kg": 50, "first_fruit_year": 5, "note": "" },
-  "вишня": { "spacing_cm": 300, "row_spacing_cm": 300, "yield_per_plant_kg": 15, "first_fruit_year": 3, "note": "" },
-  "слива": { "spacing_cm": 300, "row_spacing_cm": 400, "yield_per_plant_kg": 25, "first_fruit_year": 4, "note": "" },
-  "черешня": { "spacing_cm": 400, "row_spacing_cm": 400, "yield_per_plant_kg": 20, "first_fruit_year": 4, "note": "" },
-  "смородина": { "spacing_cm": 120, "row_spacing_cm": 150, "yield_per_plant_kg": 3.0, "first_fruit_year": 2, "note": "" },
-  "крыжовник": { "spacing_cm": 120, "row_spacing_cm": 150, "yield_per_plant_kg": 3.5, "first_fruit_year": 2, "note": "" },
-  "жимолость": { "spacing_cm": 150, "row_spacing_cm": 150, "yield_per_plant_kg": 2.0, "first_fruit_year": 2, "note": "2–3 сорта рядом для опыления" },
-  "малина": { "spacing_cm": 70, "row_spacing_cm": 150, "yield_per_plant_kg": 2.0, "first_fruit_year": 2, "note": "В расчёте на куст (куртину); ремонтантные сорта плодоносят с 1-го года" },
-  "ежевика": { "spacing_cm": 150, "row_spacing_cm": 200, "yield_per_plant_kg": 4.0, "first_fruit_year": 3, "note": "" },
-  "виноград": { "spacing_cm": 150, "row_spacing_cm": 200, "yield_per_plant_kg": 8.0, "first_fruit_year": 3, "note": "" },
-  "ирга": { "spacing_cm": 250, "row_spacing_cm": 300, "yield_per_plant_kg": 5.0, "first_fruit_year": 3, "note": "" },
-  "голубика": { "spacing_cm": 120, "row_spacing_cm": 150, "yield_per_plant_kg": 3.0, "first_fruit_year": 3, "note": "Кислая почва pH 4.0–5.0" },
-  "облепиха": { "spacing_cm": 250, "row_spacing_cm": 300, "yield_per_plant_kg": 8.0, "first_fruit_year": 4, "note": "+1 мужской опылитель на 3–5 женских" },
-  "арония (черноплодная рябина)": { "spacing_cm": 200, "row_spacing_cm": 250, "yield_per_plant_kg": 6.0, "first_fruit_year": 3, "note": "" },
-  "барбарис": { "spacing_cm": 150, "row_spacing_cm": 200, "yield_per_plant_kg": 1.5, "first_fruit_year": 3, "note": "" }
+  "яблоня": {
+    "spacing_cm": 300,
+    "row_spacing_cm": 400,
+    "yield_per_plant_kg": 40,
+    "first_fruit_year": 4,
+    "note": "Зимние сорта хранятся до весны"
+  },
+  "слива": {
+    "spacing_cm": 250,
+    "row_spacing_cm": 350,
+    "yield_per_plant_kg": 25,
+    "first_fruit_year": 3,
+    "note": "Не терпит застоя воды"
+  },
+  "груша": {
+    "spacing_cm": 300,
+    "row_spacing_cm": 400,
+    "yield_per_plant_kg": 35,
+    "first_fruit_year": 5,
+    "note": "Требует соседа-опылителя"
+  },
+  "вишня": {
+    "spacing_cm": 200,
+    "row_spacing_cm": 300,
+    "yield_per_plant_kg": 15,
+    "first_fruit_year": 3,
+    "note": "Самобесплодные сорта требуют опылителя"
+  },
+  "черешня": {
+    "spacing_cm": 300,
+    "row_spacing_cm": 400,
+    "yield_per_plant_kg": 20,
+    "first_fruit_year": 4,
+    "note": "Только зимостойкие сорта для средней полосы"
+  },
+  "абрикос": {
+    "spacing_cm": 300,
+    "row_spacing_cm": 400,
+    "yield_per_plant_kg": 25,
+    "first_fruit_year": 3,
+    "note": "Плодоносит с 3–4 года"
+  },
+  "персик": {
+    "spacing_cm": 300,
+    "row_spacing_cm": 400,
+    "yield_per_plant_kg": 20,
+    "first_fruit_year": 2,
+    "note": "Плодоносит с 2–3 года, недолговечен"
+  },
+  "инжир": {
+    "spacing_cm": 250,
+    "row_spacing_cm": 300,
+    "yield_per_plant_kg": 15,
+    "first_fruit_year": 2,
+    "note": "Укрывная культура; две волны урожая"
+  },
+  "смородина": {
+    "spacing_cm": 100,
+    "row_spacing_cm": 150,
+    "yield_per_plant_kg": 4,
+    "first_fruit_year": 2,
+    "note": "Продуктивна 6–8 лет на одном месте"
+  },
+  "крыжовник": {
+    "spacing_cm": 100,
+    "row_spacing_cm": 150,
+    "yield_per_plant_kg": 4,
+    "first_fruit_year": 2,
+    "note": "Плодоносит с 2–3 года"
+  },
+  "жимолость": {
+    "spacing_cm": 150,
+    "row_spacing_cm": 150,
+    "yield_per_plant_kg": 2,
+    "first_fruit_year": 2,
+    "note": "2–3 сорта рядом для опыления"
+  },
+  "малина": {
+    "spacing_cm": 70,
+    "row_spacing_cm": 150,
+    "yield_per_plant_kg": 2,
+    "first_fruit_year": 2,
+    "note": "В расчёте на куст (куртину); ремонтантные плодоносят с 1-го года"
+  },
+  "ежевика": {
+    "spacing_cm": 150,
+    "row_spacing_cm": 200,
+    "yield_per_plant_kg": 4,
+    "first_fruit_year": 3,
+    "note": "Шпалера и укрытие вне юга"
+  },
+  "виноград": {
+    "spacing_cm": 150,
+    "row_spacing_cm": 200,
+    "yield_per_plant_kg": 8,
+    "first_fruit_year": 3,
+    "note": "Укрывной вне юга; нормирование гроздей"
+  },
+  "ирга": {
+    "spacing_cm": 200,
+    "row_spacing_cm": 300,
+    "yield_per_plant_kg": 6,
+    "first_fruit_year": 3,
+    "note": "Защита урожая от птиц"
+  },
+  "голубика": {
+    "spacing_cm": 100,
+    "row_spacing_cm": 150,
+    "yield_per_plant_kg": 3,
+    "first_fruit_year": 3,
+    "note": "Только кислая почва pH 4.0–5.0"
+  },
+  "облепиха": {
+    "spacing_cm": 200,
+    "row_spacing_cm": 300,
+    "yield_per_plant_kg": 8,
+    "first_fruit_year": 3,
+    "note": "Мужское растение на 5–6 женских"
+  },
+  "арония": {
+    "spacing_cm": 150,
+    "row_spacing_cm": 200,
+    "yield_per_plant_kg": 5,
+    "first_fruit_year": 3,
+    "note": "Неприхотлива, теневынослива"
+  },
+  "барбарис": {
+    "spacing_cm": 150,
+    "row_spacing_cm": 200,
+    "yield_per_plant_kg": 3,
+    "first_fruit_year": 3,
+    "note": "Съедобные виды — барбарис обыкновенный"
+  },
+  "актинидия": {
+    "spacing_cm": 150,
+    "row_spacing_cm": 200,
+    "yield_per_plant_kg": 3,
+    "first_fruit_year": 3,
+    "note": "Шпалера; мужское растение на 5–7 женских"
+  },
+  "картофель": {
+    "spacing_cm": 30,
+    "row_spacing_cm": 70,
+    "yield_per_plant_kg": 0.3,
+    "note": "Окучивание удваивает урожай"
+  },
+  "лук": {
+    "spacing_cm": 10,
+    "row_spacing_cm": 25,
+    "yield_per_plant_kg": 0.05,
+    "note": "Севок даёт луковицу за один сезон"
+  },
+  "чеснок": {
+    "spacing_cm": 10,
+    "row_spacing_cm": 25,
+    "yield_per_plant_kg": 0.04,
+    "note": "Озимый крупнее ярового"
+  },
+  "редис": {
+    "spacing_cm": 5,
+    "row_spacing_cm": 15,
+    "yield_per_plant_kg": 0.02,
+    "note": "Короткий день снижает стрелкование"
+  },
+  "огурец": {
+    "spacing_cm": 30,
+    "row_spacing_cm": 70,
+    "yield_per_plant_kg": 3,
+    "note": "Шпалера повышает сбор в 1.5 раза"
+  },
+  "томат": {
+    "spacing_cm": 40,
+    "row_spacing_cm": 70,
+    "yield_per_plant_kg": 4,
+    "note": "Теплица в средней полосе обязательна для индетов"
+  },
+  "перец": {
+    "spacing_cm": 30,
+    "row_spacing_cm": 50,
+    "yield_per_plant_kg": 1.5,
+    "note": "Теплица до конца августа продлевает сбор"
+  },
+  "кабачок": {
+    "spacing_cm": 70,
+    "row_spacing_cm": 100,
+    "yield_per_plant_kg": 4,
+    "note": "Сбор молодью каждые 2–3 дня"
+  },
+  "тыква": {
+    "spacing_cm": 100,
+    "row_spacing_cm": 150,
+    "yield_per_plant_kg": 5,
+    "note": "1–3 плети на растение"
+  },
+  "патиссон": {
+    "spacing_cm": 60,
+    "row_spacing_cm": 90,
+    "yield_per_plant_kg": 3,
+    "note": "Молодые плоды 5–7 см самые вкусные"
+  },
+  "морковь": {
+    "spacing_cm": 5,
+    "row_spacing_cm": 20,
+    "yield_per_plant_kg": 0.1,
+    "note": "Прореживание дважды обязательно"
+  },
+  "репа": {
+    "spacing_cm": 10,
+    "row_spacing_cm": 25,
+    "yield_per_plant_kg": 0.12,
+    "note": "Летний посев — для осеннего хранения"
+  },
+  "баклажан": {
+    "spacing_cm": 40,
+    "row_spacing_cm": 60,
+    "yield_per_plant_kg": 2.5,
+    "note": "Только теплица в средней полосе"
+  },
+  "горох": {
+    "spacing_cm": 8,
+    "row_spacing_cm": 20,
+    "yield_per_plant_kg": 0.5,
+    "note": "Шпалера 1.5–2 м"
+  },
+  "фасоль": {
+    "spacing_cm": 10,
+    "row_spacing_cm": 40,
+    "yield_per_plant_kg": 0.6,
+    "note": "Вьющиеся — шпалера"
+  },
+  "капуста": {
+    "spacing_cm": 40,
+    "row_spacing_cm": 60,
+    "yield_per_plant_kg": 2.5,
+    "note": "Поздние сорта для квашения"
+  },
+  "свёкла": {
+    "spacing_cm": 8,
+    "row_spacing_cm": 25,
+    "yield_per_plant_kg": 0.15,
+    "note": "Бор улучшает вкус и цвет"
+  },
+  "дыня": {
+    "spacing_cm": 70,
+    "row_spacing_cm": 140,
+    "yield_per_plant_kg": 2,
+    "note": "Теплица или тёплая грядка вне юга"
+  },
+  "арбуз": {
+    "spacing_cm": 70,
+    "row_spacing_cm": 140,
+    "yield_per_plant_kg": 3,
+    "note": "Вне юга нормировать 1–3 плода"
+  },
+  "кукуруза сладкая": {
+    "spacing_cm": 30,
+    "row_spacing_cm": 60,
+    "yield_per_plant_kg": 0.25,
+    "note": "Блок от 4 рядов для опыления"
+  },
+  "батат": {
+    "spacing_cm": 30,
+    "row_spacing_cm": 70,
+    "yield_per_plant_kg": 1.5,
+    "note": "3–5 клубней с куста при тёплой грядке"
+  },
+  "подсолнух": {
+    "spacing_cm": 45,
+    "row_spacing_cm": 70,
+    "yield_per_plant_kg": 0.1,
+    "note": "Корзинка ≈100 г семян; сажать с северной стороны"
+  },
+  "топинамбур": {
+    "spacing_cm": 40,
+    "row_spacing_cm": 70,
+    "yield_per_plant_kg": 2,
+    "note": "Клубни зимуют в почве; ограничивать распространение"
+  },
+  "дайкон": {
+    "spacing_cm": 25,
+    "row_spacing_cm": 40,
+    "yield_per_plant_kg": 0.8,
+    "note": "Корнеплод 0.5–1.5 кг при глубокой рыхлой почве"
+  },
+  "лук-порей": {
+    "spacing_cm": 15,
+    "row_spacing_cm": 30,
+    "yield_per_plant_kg": 0.2,
+    "note": "Отбеленная ножка формируется окучиванием"
+  },
+  "укроп": {
+    "spacing_cm": 5,
+    "row_spacing_cm": 15,
+    "yield_per_plant_kg": 0.05,
+    "note": "Подсевы каждые 2 недели"
+  },
+  "петрушка": {
+    "spacing_cm": 5,
+    "row_spacing_cm": 15,
+    "yield_per_plant_kg": 0.06,
+    "note": "Зимует под снегом и даёт раннюю зелень"
+  },
+  "салат": {
+    "spacing_cm": 10,
+    "row_spacing_cm": 20,
+    "yield_per_plant_kg": 0.08,
+    "note": "Подсевы каждые 2 недели"
+  },
+  "шпинат": {
+    "spacing_cm": 5,
+    "row_spacing_cm": 15,
+    "yield_per_plant_kg": 0.05,
+    "note": "Весенний и осенний обороты"
+  },
+  "кинза": {
+    "spacing_cm": 5,
+    "row_spacing_cm": 15,
+    "yield_per_plant_kg": 0.04,
+    "note": "Полутень задерживает стрелкование"
+  },
+  "рукола": {
+    "spacing_cm": 5,
+    "row_spacing_cm": 15,
+    "yield_per_plant_kg": 0.04,
+    "note": "Срезка отрастает повторно"
+  },
+  "щавель": {
+    "spacing_cm": 10,
+    "row_spacing_cm": 20,
+    "yield_per_plant_kg": 0.1,
+    "note": "Многолетний; деление раз в 3–4 года"
+  },
+  "базилик": {
+    "spacing_cm": 20,
+    "row_spacing_cm": 30,
+    "yield_per_plant_kg": 0.3,
+    "note": "Срезка верхушек продлевает сезон зелени"
+  },
+  "ревень": {
+    "spacing_cm": 70,
+    "row_spacing_cm": 100,
+    "yield_per_plant_kg": 1.2,
+    "first_fruit_year": 2,
+    "note": "Продуктивен 3–5 лет на одном месте"
+  },
+  "клубника": {
+    "spacing_cm": 25,
+    "row_spacing_cm": 60,
+    "yield_per_plant_kg": 0.3,
+    "first_fruit_year": 1,
+    "note": "Плантацию меняют раз в 3–4 года"
+  },
+  "земляника садовая": {
+    "spacing_cm": 25,
+    "row_spacing_cm": 60,
+    "yield_per_plant_kg": 0.25,
+    "first_fruit_year": 1,
+    "note": "Приподнятые грядки снижают гнили"
+  },
+  "бархатцы": {
+    "spacing_cm": 20,
+    "row_spacing_cm": 25,
+    "yield_per_plant_kg": 0.02,
+    "note": "Бордюр по краю грядки, 4–6 растений на 1 м²"
+  },
+  "настурция": {
+    "spacing_cm": 25,
+    "row_spacing_cm": 30,
+    "yield_per_plant_kg": 0.03,
+    "note": "Вьющиеся сорта — у шпалеры или краем грядки"
+  },
+  "календула": {
+    "spacing_cm": 20,
+    "row_spacing_cm": 25,
+    "yield_per_plant_kg": 0.02,
+    "note": "Самосев возобновляет посадку на следующий год"
+  },
+  "горчица белая": {
+    "spacing_cm": 15,
+    "norm_g_m2": 4,
+    "mow_days": 45,
+    "winter_hardy": false,
+    "yield_per_plant_kg": 0,
+    "first_fruit_year": 0
+  },
+  "фацелия": {
+    "spacing_cm": 12,
+    "norm_g_m2": 3,
+    "mow_days": 50,
+    "winter_hardy": false,
+    "yield_per_plant_kg": 0,
+    "first_fruit_year": 0
+  },
+  "редька масличная": {
+    "spacing_cm": 15,
+    "norm_g_m2": 4,
+    "mow_days": 45,
+    "winter_hardy": false,
+    "yield_per_plant_kg": 0,
+    "first_fruit_year": 0
+  },
+  "овёс": {
+    "spacing_cm": 10,
+    "norm_g_m2": 9,
+    "mow_days": 0,
+    "winter_hardy": true,
+    "yield_per_plant_kg": 0,
+    "first_fruit_year": 0
+  },
+  "рожь озимая": {
+    "spacing_cm": 10,
+    "norm_g_m2": 10,
+    "mow_days": 0,
+    "winter_hardy": true,
+    "yield_per_plant_kg": 0,
+    "first_fruit_year": 0
+  },
+  "вика озимая": {
+    "spacing_cm": 12,
+    "norm_g_m2": 6,
+    "mow_days": 0,
+    "winter_hardy": true,
+    "yield_per_plant_kg": 0,
+    "first_fruit_year": 0
+  }
 }
