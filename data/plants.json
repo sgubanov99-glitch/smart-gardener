@@ -221,7 +221,7 @@
       "region": "Подмосковье",
       "regions": [
         "south",
-        "central",
+        "base",
         "ural",
         "sib"
       ],
@@ -868,7 +868,7 @@
       "region": "Подмосковье",
       "regions": [
         "south",
-        "central",
+        "base",
         "ural"
       ],
       "sowing_timing": "на рассаду: апрель; в теплицу/тёплое место: май–июнь",
@@ -894,7 +894,7 @@
       "region": "Подмосковье",
       "regions": [
         "south",
-        "central",
+        "base",
         "ural",
         "sib"
       ],
@@ -965,7 +965,7 @@
       "region": "Юг",
       "regions": [
         "south",
-        "central"
+        "base"
       ],
       "sowing_timing": "посадка: апрель или сентябрь",
       "harvest_timing": "июль–август",
@@ -1013,7 +1013,7 @@
       "type": "овощ",
       "region": "Подмосковье",
       "regions": [
-        "central",
+        "base",
         "south",
         "nw",
         "ural"
@@ -1041,7 +1041,7 @@
       "region": "Юг",
       "regions": [
         "south",
-        "central"
+        "base"
       ],
       "sowing_timing": "рассада-черенки с марта; высадка в грунт — конец мая–июнь",
       "harvest_timing": "сентябрь–октябрь (строго до заморозков)",
@@ -1066,7 +1066,7 @@
       "region": "Подмосковье",
       "regions": [
         "south",
-        "central",
+        "base",
         "nw"
       ],
       "sowing_timing": "рассада: апрель; в грунт/теплицу: конец мая–июнь",
@@ -1091,7 +1091,7 @@
       "type": "овощ",
       "region": "Подмосковье",
       "regions": [
-        "central",
+        "base",
         "south",
         "ural",
         "sib"
@@ -1119,7 +1119,7 @@
       "region": "Сибирь",
       "regions": [
         "nw",
-        "central",
+        "base",
         "ural",
         "sib"
       ],
@@ -1146,7 +1146,7 @@
       "type": "овощ (многолетний)",
       "region": "Подмосковье",
       "regions": [
-        "central",
+        "base",
         "nw",
         "ural",
         "sib",
@@ -1177,7 +1177,7 @@
       "regions": [
         "sib",
         "ural",
-        "central",
+        "base",
         "nw"
       ],
       "sowing_timing": "апрель–май (клубни)",
@@ -1202,7 +1202,7 @@
       "type": "овощ",
       "region": "Подмосковье",
       "regions": [
-        "central",
+        "base",
         "sib",
         "ural",
         "south"
@@ -1231,7 +1231,7 @@
       "region": "Северо-Запад",
       "regions": [
         "nw",
-        "central",
+        "base",
         "ural"
       ],
       "sowing_timing": "рассада: март; в грунт: май",
@@ -1396,361 +1396,361 @@
       ]
     },
     {
-     "name": "Петуния",
-     "type": "цветок",
-     "regions": ["base","nw","ural","sib","south"],
-     "light_requirements": ["full_sun","partial_shade"],
-     "sowing_timing": "март (на рассаду)",
-     "harvest_timing": "июнь–сентябрь (цветение)",
-     "flower": true,
-     "flower_tasks": { "seedling_sow_month": 3, "transplant_after_frost": 7, "bloom": [6,9], "deadhead": true },
-     "care": {
-     "watering": "регулярно, без пересыхания",
-     "fertilizer": "раз в 2 недели калийной подкормкой",
-     "pruning": "удаление отцветших цветков для волны цветения",
-     "other": "рассада в тёплое место после заморозков; хорошо держит контейнеры"
-    },
-     "diseases": ["чёрная ножка", "мучнистая роса", "серая гниль"]
-    },
-    {
-     "name": "Тюльпан",
-     "type": "цветок",
-     "regions": ["base","nw","ural","sib","south"],
-     "light_requirements": ["full_sun","partial_shade"],
-     "sowing_timing": "сентябрь (луковицы)",
-     "harvest_timing": "апрель–май (цветение)",
-     "flower": true,
-     "flower_tasks": { "bulb_plant_month": 9, "bloom": [4,5], "bulb_dig_month": 7, "perennial": true },
-     "care": {
-     "watering": "умеренно в период цветения",
-     "fertilizer": "весной комплексное, в бутонизацию калий",
-     "pruning": "удаление отцветших головок, листья до пожелтения не срезать",
-     "other": "выкопка луковиц после пожелтения листвы, хранение сухими"
-    },
-     "diseases": ["фузариоз", "серая гниль", "пёстролепестность (вирус)"]
+      "name": "Петуния",
+      "type": "цветок",
+      "regions": [ "base", "nw", "ural", "sib", "south" ],
+      "light_requirements": [ "full_sun", "partial_shade" ],
+      "sowing_timing": "март (на рассаду)",
+      "harvest_timing": "июнь–сентябрь (цветение)",
+      "flower": true,
+      "flower_tasks": { "seedling_sow_month": 3, "transplant_after_frost": 7, "bloom": [6,9], "deadhead": true },
+      "care": {
+        "watering": "регулярно, без пересыхания",
+        "fertilizer": "раз в 2 недели калийной подкормкой",
+        "pruning": "удаление отцветших цветков для волны цветения",
+        "other": "рассада в тёплое место после заморозков; хорошо держит контейнеры"
+      },
+      "diseases": [ "чёрная ножка", "мучнистая роса", "серая гниль" ]
     },
     {
-     "name": "Георгин",
-     "type": "цветок",
-     "regions": ["base","nw","ural","sib","south"],
-     "light_requirements": ["full_sun"],
-     "sowing_timing": "май (после заморозков)",
-     "harvest_timing": "июль–сентябрь (цветение)",
-     "flower": true,
-     "flower_tasks": { "bulb_plant_month": 5, "bloom": [7,9], "bulb_dig_month": 9, "perennial": true, "deadhead": true },
-     "care": {
-     "watering": "обильно в засуху",
-     "fertilizer": "калийно-фосфорные с июля, азот ограниченно",
-     "pruning": "пасынкование нижних побегов для крупных соцветий",
-     "other": "выкопка корнеклубней после первых заморозков, хранение 5–7 °C"
-    },
-     "diseases": ["серая гниль", "мучнистая роса", "вирусная мозаика"]
-    },
-    {
-     "name": "Флокс метельчатый",
-     "type": "цветок",
-     "regions": ["base","nw","ural","sib","south"],
-     "light_requirements": ["full_sun","partial_shade"],
-     "sowing_timing": "май (делением)",
-     "harvest_timing": "июль–август (цветение)",
-     "flower": true,
-     "flower_tasks": { "bloom": [7,8], "prune_month": 10, "cover_month": 10, "perennial": true },
-     "care": {
-     "watering": "регулярно, мульчировать",
-     "fertilizer": "весна — азот, бутонизация — калий",
-     "pruning": "осенняя срезка стеблей",
-     "other": "деление куста раз в 3–4 года, профилактика мучнистой росы"
-    },
-     "diseases": ["мучнистая роса", "пятнистости", "флоксовая нематода"]
+      "name": "Тюльпан",
+      "type": "цветок",
+      "regions": [ "base", "nw", "ural", "sib", "south" ],
+      "light_requirements": [ "full_sun", "partial_shade" ],
+      "sowing_timing": "сентябрь (луковицы)",
+      "harvest_timing": "апрель–май (цветение)",
+      "flower": true,
+      "flower_tasks": { "bulb_plant_month": 9, "bloom": [4,5], "bulb_dig_month": 7, "perennial": true },
+      "care": {
+        "watering": "умеренно в период цветения",
+        "fertilizer": "весной комплексное, в бутонизацию калий",
+        "pruning": "удаление отцветших головок, листья до пожелтения не срезать",
+        "other": "выкопка луковиц после пожелтения листвы, хранение сухими"
+      },
+      "diseases": [ "фузариоз", "серая гниль", "пёстролепестность (вирус)" ]
     },
     {
-     "name": "Хоста",
-     "type": "цветок",
-     "regions": ["base","nw","ural","sib","south"],
-     "light_requirements": ["partial_shade","full_shade"],
-     "sowing_timing": "май (делением)",
-     "harvest_timing": "июнь–июль (цветение)",
-     "flower": true,
-     "flower_tasks": { "bloom": [6,7], "prune_month": 10, "cover_month": 10, "perennial": true },
-     "care": {
-     "watering": "регулярно, тень/полутень",
-     "fertilizer": "весной органика, летом комплексное",
-     "pruning": "осенняя срезка листвы",
-     "other": "защита от слизней; голубые сорта — только в тень"
-    },
-     "diseases": ["серая гниль", "вирус HVX", "слизни"]
-    },
-    {
-     "name": "Астильба",
-     "type": "цветок",
-     "regions": ["base","nw","ural","sib","south"],
-     "light_requirements": ["partial_shade"],
-     "sowing_timing": "май (делением)",
-     "harvest_timing": "июнь–август (цветение)",
-     "flower": true,
-     "flower_tasks": { "bloom": [6,8], "prune_month": 10, "cover_month": 10, "perennial": true },
-     "care": {
-     "watering": "влажная почва, без пересыхания",
-     "fertilizer": "весна — азот, цветение — калий",
-     "pruning": "осенняя срезка соцветий",
-     "other": "мульча обязательна; корневище со временем выпирает — окучивать"
-    },
-     "diseases": ["пятнистости", "корневые гнили", "слюнявая пенница"]
+      "name": "Георгин",
+      "type": "цветок",
+      "regions": [ "base", "nw", "ural", "sib", "south" ],
+      "light_requirements": [ "full_sun" ],
+      "sowing_timing": "май (после заморозков)",
+      "harvest_timing": "июль–сентябрь (цветение)",
+      "flower": true,
+      "flower_tasks": { "bulb_plant_month": 5, "bloom": [7,9], "bulb_dig_month": 9, "perennial": true, "deadhead": true },
+      "care": {
+        "watering": "обильно в засуху",
+        "fertilizer": "калийно-фосфорные с июля, азот ограниченно",
+        "pruning": "пасынкование нижних побегов для крупных соцветий",
+        "other": "выкопка корнеклубней после первых заморозков, хранение 5–7 °C"
+      },
+      "diseases": [ "серая гниль", "мучнистая роса", "вирусная мозаика" ]
     },
     {
-     "name": "Ирис бородатый",
-     "type": "цветок",
-     "regions": ["base","nw","ural","sib","south"],
-     "light_requirements": ["full_sun"],
-     "sowing_timing": "август (делением)",
-     "harvest_timing": "май–июнь (цветение)",
-     "flower": true,
-     "flower_tasks": { "bloom": [5,6], "prune_month": 7, "cover_month": 10, "perennial": true },
-     "care": {
-     "watering": "умеренно, без застоя воды",
-     "fertilizer": "весна — комплексное, без свежего навоза",
-     "pruning": "срезка цветоносов после цветения, листвы — осенью",
-     "other": "не заглублять корневище; в сырых местах гниёт"
-    },
-     "diseases": ["бактериальная гниль корневища", "гетероспориоз", "трипс"]
-    },
-    {
-     "name": "Цинния",
-     "type": "цветок",
-     "regions": ["base","south","nw"],
-     "light_requirements": ["full_sun"],
-     "sowing_timing": "май (в грунт)",
-     "harvest_timing": "июль–сентябрь (цветение)",
-     "flower": true,
-     "flower_tasks": { "sow_month": 5, "bloom": [7,9], "deadhead": true },
-     "care": {
-     "watering": "под корень, редко но обильно",
-     "fertilizer": "минимально, на бедной почве цветёт дольше",
-     "pruning": null,
-     "other": "теплолюбива, гибнет при 0 °C; хороша в срезке"
-    },
-     "diseases": ["мучнистая роса", "серая гниль", "альтернариоз"]
+      "name": "Флокс метельчатый",
+      "type": "цветок",
+      "regions": [ "base", "nw", "ural", "sib", "south" ],
+      "light_requirements": [ "full_sun", "partial_shade" ],
+      "sowing_timing": "май (делением)",
+      "harvest_timing": "июль–август (цветение)",
+      "flower": true,
+      "flower_tasks": { "bloom": [7,8], "prune_month": 10, "cover_month": 10, "perennial": true },
+      "care": {
+        "watering": "регулярно, мульчировать",
+        "fertilizer": "весна — азот, бутонизация — калий",
+        "pruning": "осенняя срезка стеблей",
+        "other": "деление куста раз в 3–4 года, профилактика мучнистой росы"
+      },
+      "diseases": [ "мучнистая роса", "пятнистости", "флоксовая нематода" ]
     },
     {
-     "name": "Космея",
-     "type": "цветок",
-     "regions": ["base","nw","ural","sib","south"],
-     "light_requirements": ["full_sun"],
-     "sowing_timing": "май (в грунт)",
-     "harvest_timing": "июль–сентябрь (цветение)",
-     "flower": true,
-     "flower_tasks": { "sow_month": 5, "bloom": [7,9], "deadhead": true },
-     "care": {
-     "watering": "минимально, засухоустойчива",
-     "fertilizer": "не требуется",
-     "pruning": null,
-     "other": "самосев; на богатых почвах жирует в ущерб цветению"
-    },
-     "diseases": ["серая гниль", "ржавчина"]
-    },
-    {
-     "name": "Лаванда",
-     "type": "цветок",
-     "regions": ["base","south"],
-     "light_requirements": ["full_sun"],
-     "sowing_timing": "май (черенками/рассадой)",
-     "harvest_timing": "июнь–июль (цветение)",
-     "flower": true,
-     "flower_tasks": { "bloom": [6,7], "prune_month": 8, "cover_month": 10, "perennial": true },
-     "care": {
-     "watering": "редко, дренаж обязателен",
-     "fertilizer": "минимум, калий весной",
-     "pruning": "лёгкая обрезка после цветения на 2–3 см",
-     "other": "в средней полосе зимует только узколистная и с укрытием"
-    },
-     "diseases": ["серая гниль", "фитофтороз"]
+      "name": "Хоста",
+      "type": "цветок",
+      "regions": [ "base", "nw", "ural", "sib", "south" ],
+      "light_requirements": [ "partial_shade", "full_shade" ],
+      "sowing_timing": "май (делением)",
+      "harvest_timing": "июнь–июль (цветение)",
+      "flower": true,
+      "flower_tasks": { "bloom": [6,7], "prune_month": 10, "cover_month": 10, "perennial": true },
+      "care": {
+        "watering": "регулярно, тень/полутень",
+        "fertilizer": "весной органика, летом комплексное",
+        "pruning": "осенняя срезка листвы",
+        "other": "защита от слизней; голубые сорта — только в тень"
+      },
+      "diseases": [ "серая гниль", "вирус HVX", "слизни" ]
     },
     {
-     "name": "Гортензия метельчатая",
-     "type": "декор",
-     "regions": ["base","nw","ural","sib","south"],
-     "light_requirements": ["partial_shade"],
-     "sowing_timing": "май (саженцем)",
-     "harvest_timing": "июль–сентябрь (цветение)",
-     "decor": true,
-     "flower_tasks": { "prune_month": 3, "bloom": [7,9], "perennial": true },
-     "care": {
-     "watering": "обильно, кислая почва",
-     "fertilizer": "весна — азот, лето — калий",
-     "pruning": "ранневесенняя обрезка на сильное соцветие",
-     "other": "мульча кислая (хвойный опад); не известковать"
-    },
-     "diseases": ["хлороз", "серая гниль", "кольцевая пятнистость"]
-    },
-    {
-     "name": "Спирея",
-     "type": "декор",
-     "regions": ["base","nw","ural","sib","south"],
-     "light_requirements": ["full_sun","partial_shade"],
-     "sowing_timing": "сентябрь (саженцем)",
-     "harvest_timing": "май–июнь (цветение)",
-     "decor": true,
-     "flower_tasks": { "prune_month": 6, "perennial": true },
-     "care": {
-     "watering": "умеренно",
-     "fertilizer": "весной комплексное",
-     "pruning": "после цветения укорачивание отцветших побегов",
-     "other": "неприхотлива, хороша в живых бордюрах"
-    },
-     "diseases": ["мучнистая роса", "тля", "паутинный клещ"]
+      "name": "Астильба",
+      "type": "цветок",
+      "regions": [ "base", "nw", "ural", "sib", "south" ],
+      "light_requirements": [ "partial_shade" ],
+      "sowing_timing": "май (делением)",
+      "harvest_timing": "июнь–август (цветение)",
+      "flower": true,
+      "flower_tasks": { "bloom": [6,8], "prune_month": 10, "cover_month": 10, "perennial": true },
+      "care": {
+        "watering": "влажная почва, без пересыхания",
+        "fertilizer": "весна — азот, цветение — калий",
+        "pruning": "осенняя срезка соцветий",
+        "other": "мульча обязательна; корневище со временем выпирает — окучивать"
+      },
+      "diseases": [ "пятнистости", "корневые гнили", "слюнявая пенница" ]
     },
     {
-     "name": "Чубушник (жасмин садовый)",
-     "type": "декор",
-     "regions": ["base","nw","ural","sib","south"],
-     "light_requirements": ["full_sun","partial_shade"],
-     "sowing_timing": "сентябрь (саженцем)",
-     "harvest_timing": "июнь–июль (цветение)",
-     "decor": true,
-     "flower_tasks": { "prune_month": 7, "perennial": true },
-     "care": {
-     "watering": "умеренно, санитарная обрезка",
-     "fertilizer": "весна — органика, после цветения — калий",
-     "pruning": "срезка отцветших соцветий и старых побегов (>5 лет)",
-     "other": "аромат максимален на солнце; не выносит застоя воды"
-    },
-     "diseases": ["серая гниль", "пятнистости", "тля"]
-    },
-    {
-     "name": "Вейгела",
-     "type": "декор",
-     "regions": ["base","south","nw"],
-     "light_requirements": ["full_sun","partial_shade"],
-     "sowing_timing": "май (саженцем)",
-     "harvest_timing": "июнь–июль (цветение)",
-     "decor": true,
-     "flower_tasks": { "prune_month": 6, "cover_month": 10, "perennial": true },
-     "care": {
-     "watering": "умеренно, укрытие в суровые зимы",
-     "fertilizer": "весна — комплексное",
-     "pruning": "после цветения формирующая",
-     "other": "в средней полосе зимой подмерзает — сажать у южных стен"
-    },
-     "diseases": ["серая гниль", "пятнистости", "тля"]
+      "name": "Ирис бородатый",
+      "type": "цветок",
+      "regions": [ "base", "nw", "ural", "sib", "south" ],
+      "light_requirements": [ "full_sun" ],
+      "sowing_timing": "август (делением)",
+      "harvest_timing": "май–июнь (цветение)",
+      "flower": true,
+      "flower_tasks": { "bloom": [5,6], "prune_month": 7, "cover_month": 10, "perennial": true },
+      "care": {
+        "watering": "умеренно, без застоя воды",
+        "fertilizer": "весна — комплексное, без свежего навоза",
+        "pruning": "срезка цветоносов после цветения, листвы — осенью",
+        "other": "не заглублять корневище; в сырых местах гниёт"
+      },
+      "diseases": [ "бактериальная гниль корневища", "гетероспориоз", "трипс" ]
     },
     {
-     "name": "Пион",
-     "type": "цветок",
-     "regions": ["base","nw","ural","sib","south"],
-     "light_requirements": ["full_sun","partial_shade"],
-     "sowing_timing": "август–сентябрь (делением), май (контейнер)",
-     "harvest_timing": "май–июнь (цветение)",
-     "flower": true,
-     "flower_tasks": { "bloom": [5,6], "prune_month": 10, "perennial": true, "deadhead": true },
-     "care": {
-     "watering": "умеренно, обильно в засуху (1–2 ведра под куст)",
-     "fertilizer": "весна — азот, бутонизация — калий и фосфор",
-     "pruning": "срезка отцветших головок; осенью стебли на 10–15 см",
-     "other": "почки деления не заглублять (3–5 см), не любит частых пересадок"
-    },
-     "diseases": ["серая гниль", "ржавчина", "кольцевая мозаика"]
-    },
-    {
-     "name": "Роза",
-     "type": "цветок",
-     "regions": ["base","nw","ural","sib","south"],
-     "light_requirements": ["full_sun"],
-     "sowing_timing": "апрель–май или сентябрь (саженцы)",
-     "harvest_timing": "июнь–сентябрь (цветение)",
-     "flower": true,
-     "flower_tasks": { "bloom": [6,9], "prune_month": 4, "cover_month": 10, "perennial": true, "deadhead": true },
-     "care": {
-     "watering": "обильно в бутонизацию, под корень",
-     "fertilizer": "весна — азот, лето — калийно-фосфорные для роз",
-     "pruning": "весенняя санитарная и формирующая; удалять дички",
-     "other": "зимнее укрытие (суховоздушное), профилактика чёрной пятнистости"
-    },
-     "diseases": ["чёрная пятнистость", "мучнистая роса", "ржавчина роз"]
+      "name": "Цинния",
+      "type": "цветок",
+      "regions": [ "base", "south", "nw" ],
+      "light_requirements": [ "full_sun" ],
+      "sowing_timing": "май (в грунт)",
+      "harvest_timing": "июль–сентябрь (цветение)",
+      "flower": true,
+      "flower_tasks": { "sow_month": 5, "bloom": [7,9], "deadhead": true },
+      "care": {
+        "watering": "под корень, редко но обильно",
+        "fertilizer": "минимально, на бедной почве цветёт дольше",
+        "pruning": null,
+        "other": "теплолюбива, гибнет при 0 °C; хороша в срезке"
+      },
+      "diseases": [ "мучнистая роса", "серая гниль", "альтернариоз" ]
     },
     {
-     "name": "Астра",
-     "type": "цветок",
-     "regions": ["base","nw","ural","sib","south"],
-     "light_requirements": ["full_sun","partial_shade"],
-     "sowing_timing": "апрель–май в грунт или март на рассаду",
-     "harvest_timing": "август–октябрь (цветение)",
-     "flower": true,
-     "flower_tasks": { "sow_month": 5, "bloom": [8,10], "deadhead": true },
-     "care": {
-     "watering": "умеренно, без застоя",
-     "fertilizer": "фосфорно-калийные в бутонизацию",
-     "pruning": null,
-     "other": "не сажать после тюльпанов, картофеля и гладиолусов (фузариоз)"
-    },
-     "diseases": ["фузариоз", "септориоз", "желтуха (вирус)"]
-    },
-    {
-     "name": "Нарцисс",
-     "type": "цветок",
-     "regions": ["base","nw","ural","sib","south"],
-     "light_requirements": ["full_sun","partial_shade"],
-     "sowing_timing": "август–сентябрь (луковицы)",
-     "harvest_timing": "апрель–май (цветение)",
-     "flower": true,
-     "flower_tasks": { "bulb_plant_month": 9, "bloom": [4,5], "perennial": true },
-     "care": {
-     "watering": "умеренно в период цветения",
-     "fertilizer": "весной комплексное, после цветения — калий",
-     "pruning": "удаление отцветших головок, листья не срезать до пожелтения",
-     "other": "пересадка и деление гнезда раз в 4–5 лет"
-    },
-     "diseases": ["фузариоз луковиц", "серая гниль", "нарциссовая муха"]
+      "name": "Космея",
+      "type": "цветок",
+      "regions": [ "base", "nw", "ural", "sib", "south" ],
+      "light_requirements": [ "full_sun" ],
+      "sowing_timing": "май (в грунт)",
+      "harvest_timing": "июль–сентябрь (цветение)",
+      "flower": true,
+      "flower_tasks": { "sow_month": 5, "bloom": [7,9], "deadhead": true },
+      "care": {
+        "watering": "минимально, засухоустойчива",
+        "fertilizer": "не требуется",
+        "pruning": null,
+        "other": "самосев; на богатых почвах жирует в ущерб цветению"
+      },
+      "diseases": [ "серая гниль", "ржавчина" ]
     },
     {
-     "name": "Гладиолус",
-     "type": "цветок",
-     "regions": ["base","nw","ural","sib","south"],
-     "light_requirements": ["full_sun"],
-     "sowing_timing": "май (клубнелуковицы после заморозков)",
-     "harvest_timing": "июль–сентябрь (цветение)",
-     "flower": true,
-     "flower_tasks": { "bulb_plant_month": 5, "bloom": [7,9], "bulb_dig_month": 9, "perennial": true },
-     "care": {
-     "watering": "обильно при выходе стрелок",
-     "fertilizer": "три подкормки: всходы, бутонизация, после цветения",
-     "pruning": "срезка соцветий с 4 листьями или выкопка целиком",
-     "other": "выкопка клубнелуковиц в сентябре, хранение 5–8 °C; менять место посадки"
-    },
-     "diseases": ["фузариоз", "склеротиния", "трипс"]
-    },
-    {
-     "name": "Хризантема",
-     "type": "цветок",
-     "regions": ["base","nw","ural","sib","south"],
-     "light_requirements": ["full_sun"],
-     "sowing_timing": "май–июнь (черенки, деление)",
-     "harvest_timing": "август–октябрь (цветение)",
-     "flower": true,
-     "flower_tasks": { "bloom": [8,10], "prune_month": 10, "cover_month": 10, "perennial": true, "deadhead": true },
-     "care": {
-     "watering": "под корень, без пересыхания",
-     "fertilizer": "фосфорно-калийные с июля, без избытка азота",
-     "pruning": "прищипка верхушек для кустистости; осенью обрезка стеблей",
-     "other": "зимнее укрытие (лапник, сухой лист); корейские сорта зимуют лучше"
-    },
-     "diseases": ["вертициллёз", "серая гниль", "мучнистая роса"]
+      "name": "Лаванда",
+      "type": "цветок",
+      "regions": [ "base", "south" ],
+      "light_requirements": [ "full_sun" ],
+      "sowing_timing": "май (черенками/рассадой)",
+      "harvest_timing": "июнь–июль (цветение)",
+      "flower": true,
+      "flower_tasks": { "bloom": [6,7], "prune_month": 8, "cover_month": 10, "perennial": true },
+      "care": {
+        "watering": "редко, дренаж обязателен",
+        "fertilizer": "минимум, калий весной",
+        "pruning": "лёгкая обрезка после цветения на 2–3 см",
+        "other": "в средней полосе зимует только узколистная и с укрытием"
+      },
+      "diseases": [ "серая гниль", "фитофтороз" ]
     },
     {
-     "name": "Сирень",
-     "type": "декор",
-     "regions": ["base","nw","ural","sib","south"],
-     "light_requirements": ["full_sun","partial_shade"],
-     "sowing_timing": "август–сентябрь или апрель (саженцы)",
-     "harvest_timing": "май–июнь (цветение)",
-     "decor": true,
-     "flower_tasks": { "bloom": [5,6], "prune_month": 6, "perennial": true },
-     "care": {
-     "watering": "в засуху обильно, иначе слабое цветение",
-     "fertilizer": "весна — азот, после цветения — фосфор и калий",
-     "pruning": "срезка отцветших метёлок без укорачивания побегов; санитарная",
-     "other": "не сажать в низинах с застоем воды; контролировать поросль"
+      "name": "Гортензия метельчатая",
+      "type": "декор",
+      "regions": [ "base", "nw", "ural", "sib", "south" ],
+      "light_requirements": [ "partial_shade" ],
+      "sowing_timing": "май (саженцем)",
+      "harvest_timing": "июль–сентябрь (цветение)",
+      "decor": true,
+      "flower_tasks": { "prune_month": 3, "bloom": [7,9], "perennial": true },
+      "care": {
+        "watering": "обильно, кислая почва",
+        "fertilizer": "весна — азот, лето — калий",
+        "pruning": "ранневесенняя обрезка на сильное соцветие",
+        "other": "мульча кислая (хвойный опад); не известковать"
+      },
+      "diseases": [ "хлороз", "серая гниль", "кольцевая пятнистость" ]
     },
-     "diseases": ["бактериальный ожог", "мучнистая роса", "фитофтороз"]
+    {
+      "name": "Спирея",
+      "type": "декор",
+      "regions": [ "base", "nw", "ural", "sib", "south" ],
+      "light_requirements": [ "full_sun", "partial_shade" ],
+      "sowing_timing": "сентябрь (саженцем)",
+      "harvest_timing": "май–июнь (цветение)",
+      "decor": true,
+      "flower_tasks": { "prune_month": 6, "perennial": true },
+      "care": {
+        "watering": "умеренно",
+        "fertilizer": "весной комплексное",
+        "pruning": "после цветения укорачивание отцветших побегов",
+        "other": "неприхотлива, хороша в живых бордюрах"
+      },
+      "diseases": [ "мучнистая роса", "тля", "паутинный клещ" ]
+    },
+    {
+      "name": "Чубушник (жасмин садовый)",
+      "type": "декор",
+      "regions": [ "base", "nw", "ural", "sib", "south" ],
+      "light_requirements": [ "full_sun", "partial_shade" ],
+      "sowing_timing": "сентябрь (саженцем)",
+      "harvest_timing": "июнь–июль (цветение)",
+      "decor": true,
+      "flower_tasks": { "prune_month": 7, "perennial": true },
+      "care": {
+        "watering": "умеренно, санитарная обрезка",
+        "fertilizer": "весна — органика, после цветения — калий",
+        "pruning": "срезка отцветших соцветий и старых побегов (>5 лет)",
+        "other": "аромат максимален на солнце; не выносит застоя воды"
+      },
+      "diseases": [ "серая гниль", "пятнистости", "тля" ]
+    },
+    {
+      "name": "Вейгела",
+      "type": "декор",
+      "regions": [ "base", "south", "nw" ],
+      "light_requirements": [ "full_sun", "partial_shade" ],
+      "sowing_timing": "май (саженцем)",
+      "harvest_timing": "июнь–июль (цветение)",
+      "decor": true,
+      "flower_tasks": { "prune_month": 6, "cover_month": 10, "perennial": true },
+      "care": {
+        "watering": "умеренно, укрытие в суровые зимы",
+        "fertilizer": "весна — комплексное",
+        "pruning": "после цветения формирующая",
+        "other": "в средней полосе зимой подмерзает — сажать у южных стен"
+      },
+      "diseases": [ "серая гниль", "пятнистости", "тля" ]
+    },
+    {
+      "name": "Пион",
+      "type": "цветок",
+      "regions": [ "base", "nw", "ural", "sib", "south" ],
+      "light_requirements": [ "full_sun", "partial_shade" ],
+      "sowing_timing": "август–сентябрь (делением), май (контейнер)",
+      "harvest_timing": "май–июнь (цветение)",
+      "flower": true,
+      "flower_tasks": { "bloom": [5,6], "prune_month": 10, "perennial": true, "deadhead": true },
+      "care": {
+        "watering": "умеренно, обильно в засуху (1–2 ведра под куст)",
+        "fertilizer": "весна — азот, бутонизация — калий и фосфор",
+        "pruning": "срезка отцветших головок; осенью стебли на 10–15 см",
+        "other": "почки деления не заглублять (3–5 см), не любит частых пересадок"
+      },
+      "diseases": [ "серая гниль", "ржавчина", "кольцевая мозаика" ]
+    },
+    {
+      "name": "Роза",
+      "type": "цветок",
+      "regions": [ "base", "nw", "ural", "sib", "south" ],
+      "light_requirements": [ "full_sun" ],
+      "sowing_timing": "апрель–май или сентябрь (саженцы)",
+      "harvest_timing": "июнь–сентябрь (цветение)",
+      "flower": true,
+      "flower_tasks": { "bloom": [6,9], "prune_month": 4, "cover_month": 10, "perennial": true, "deadhead": true },
+      "care": {
+        "watering": "обильно в бутонизацию, под корень",
+        "fertilizer": "весна — азот, лето — калийно-фосфорные для роз",
+        "pruning": "весенняя санитарная и формирующая; удалять дички",
+        "other": "зимнее укрытие (суховоздушное), профилактика чёрной пятнистости"
+      },
+      "diseases": [ "чёрная пятнистость", "мучнистая роса", "ржавчина роз" ]
+    },
+    {
+      "name": "Астра",
+      "type": "цветок",
+      "regions": [ "base", "nw", "ural", "sib", "south" ],
+      "light_requirements": [ "full_sun", "partial_shade" ],
+      "sowing_timing": "апрель–май в грунт или март на рассаду",
+      "harvest_timing": "август–октябрь (цветение)",
+      "flower": true,
+      "flower_tasks": { "sow_month": 5, "bloom": [8,10], "deadhead": true },
+      "care": {
+        "watering": "умеренно, без застоя",
+        "fertilizer": "фосфорно-калийные в бутонизацию",
+        "pruning": null,
+        "other": "не сажать после тюльпанов, картофеля и гладиолусов (фузариоз)"
+      },
+      "diseases": [ "фузариоз", "септориоз", "желтуха (вирус)" ]
+    },
+    {
+      "name": "Нарцисс",
+      "type": "цветок",
+      "regions": [ "base", "nw", "ural", "sib", "south" ],
+      "light_requirements": [ "full_sun", "partial_shade" ],
+      "sowing_timing": "август–сентябрь (луковицы)",
+      "harvest_timing": "апрель–май (цветение)",
+      "flower": true,
+      "flower_tasks": { "bulb_plant_month": 9, "bloom": [4,5], "perennial": true },
+      "care": {
+        "watering": "умеренно в период цветения",
+        "fertilizer": "весной комплексное, после цветения — калий",
+        "pruning": "удаление отцветших головок, листья не срезать до пожелтения",
+        "other": "пересадка и деление гнезда раз в 4–5 лет"
+      },
+      "diseases": [ "фузариоз луковиц", "серая гниль", "нарциссовая муха" ]
+    },
+    {
+      "name": "Гладиолус",
+      "type": "цветок",
+      "regions": [ "base", "nw", "ural", "sib", "south" ],
+      "light_requirements": [ "full_sun" ],
+      "sowing_timing": "май (клубнелуковицы после заморозков)",
+      "harvest_timing": "июль–сентябрь (цветение)",
+      "flower": true,
+      "flower_tasks": { "bulb_plant_month": 5, "bloom": [7,9], "bulb_dig_month": 9, "perennial": true },
+      "care": {
+        "watering": "обильно при выходе стрелок",
+        "fertilizer": "три подкормки: всходы, бутонизация, после цветения",
+        "pruning": "срезка соцветий с 4 листьями или выкопка целиком",
+        "other": "выкопка клубнелуковиц в сентябре, хранение 5–8 °C; менять место посадки"
+      },
+      "diseases": [ "фузариоз", "склеротиния", "трипс" ]
+    },
+    {
+      "name": "Хризантема",
+      "type": "цветок",
+      "regions": [ "base", "nw", "ural", "sib", "south" ],
+      "light_requirements": [ "full_sun" ],
+      "sowing_timing": "май–июнь (черенки, деление)",
+      "harvest_timing": "август–октябрь (цветение)",
+      "flower": true,
+      "flower_tasks": { "bloom": [8,10], "prune_month": 10, "cover_month": 10, "perennial": true, "deadhead": true },
+      "care": {
+        "watering": "под корень, без пересыхания",
+        "fertilizer": "фосфорно-калийные с июля, без избытка азота",
+        "pruning": "прищипка верхушек для кустистости; осенью обрезка стеблей",
+        "other": "зимнее укрытие (лапник, сухой лист); корейские сорта зимуют лучше"
+      },
+      "diseases": [ "вертициллёз", "серая гниль", "мучнистая роса" ]
+    },
+    {
+      "name": "Сирень",
+      "type": "декор",
+      "regions": [ "base", "nw", "ural", "sib", "south" ],
+      "light_requirements": [ "full_sun", "partial_shade" ],
+      "sowing_timing": "август–сентябрь или апрель (саженцы)",
+      "harvest_timing": "май–июнь (цветение)",
+      "decor": true,
+      "flower_tasks": { "bloom": [5,6], "prune_month": 6, "perennial": true },
+      "care": {
+        "watering": "в засуху обильно, иначе слабое цветение",
+        "fertilizer": "весна — азот, после цветения — фосфор и калий",
+        "pruning": "срезка отцветших метёлок без укорачивания побегов; санитарная",
+        "other": "не сажать в низинах с застоем воды; контролировать поросль"
+      },
+      "diseases": [ "бактериальный ожог", "мучнистая роса", "фитофтороз" ]
     }
   ]
 }
