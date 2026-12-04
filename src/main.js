@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.1-4: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
+// 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
 //      titleEl до 3 уровней с защитой «в скоупе нет кнопок строк» (titleEl — текстовый лист, svg лежит в обёртке)
 // 3.79.3: KPI-плитка цветов клонируется целиком (предок лейбла с числовым листом), дубль лейбла устранён
@@ -624,7 +624,41 @@ function updateStatsHead(){
   const pn = (scheme.plotName||'').trim();
   hpn.innerHTML = pn ? '<svg class="ic-site" style="width:24px;height:24px"><use href="#si-house"/></svg> Участок «'+esc(pn)+'»' : '';
   hpn.style.display = pn ? '' : 'none';
+  alignStatsRegionChip();   // 3.84.5: имя участка перерисовывается — пилюлю выравниваем следом
 }
+
+function alignStatsRegionChip(){   // 3.84.7: пилюля региона ВСЕГДА в строке имени участка: найти (селектор/текст),
+  const name = document.getElementById('homePlotName');   // при отсутствии создать (база больше не скрыта), перенести в row, центрировать флексом
+  if (!name) return;
+  const row = name.parentElement;
+  if (!row) return;
+  const r = regionNow();
+  if (!r) return;
+  const nameText = (name.textContent || '').trim();
+  let chip = row.querySelector('[class*="region" i], [id*="region" i], [class*="chip" i], [id*="chip" i]');
+  if (!chip){
+    chip = Array.from(row.querySelectorAll('span,div,b,i,strong')).find(el => {
+      const t = (el.textContent || '').trim();
+      return !!t && t !== nameText && (t === r.name || t.indexOf(r.name) === 0 || (r.city && t.indexOf(r.city) === 0));
+    }) || null;
+  }
+  if (!chip){   // regionUi скрыл/не создал чип (база) — создаём сами в стиле прежней пилюли
+    chip = document.createElement('span');
+    chip.className = 'stats-region-chip';
+    chip.style.cssText = 'background:rgba(138,155,110,.16);border-radius:999px;padding:5px 12px;font:600 12.5px Manrope,sans-serif;color:#6B6A64;white-space:nowrap';
+    row.appendChild(chip);
+  }
+  if (chip.parentElement !== row) row.appendChild(chip);   // пилюля строго в строке имени, где бы её ни создал regionUi
+  chip.hidden = false; chip.classList.remove('hidden');
+  chip.style.display = 'inline-flex'; chip.style.alignItems = 'center';
+  chip.style.position = 'static'; chip.style.top = 'auto'; chip.style.transform = 'none';   // гасим абсолютное позиционирование/смещения
+  chip.style.margin = '0'; chip.style.alignSelf = 'center'; chip.style.verticalAlign = 'middle';
+  const label = r.name || '';
+  if ((chip.textContent || '').trim() !== label) chip.textContent = label;   // текст всегда актуального региона
+  row.style.display = 'flex'; row.style.alignItems = 'center'; row.style.gap = '10px'; row.style.flexWrap = 'wrap';   // одна базовая линия имени и пилюли
+  name.style.margin = '0';
+}
+
 function stripAnalyticsDupName(){
   const body = document.getElementById('screen-analytics-body');
   if (!body) return;
@@ -657,7 +691,7 @@ function setStatsTab(tab){
   if (stC) stC.classList.toggle('hidden', statsTab !== 'analytics');
   renderStatsCurrent();
 }
-function renderStatsCurrent(){ if (statsTab === 'analytics') renderAnalytics(); else renderHomeBody(); }
+function renderStatsCurrent(){ if (statsTab === 'analytics') renderAnalytics(); else renderHomeBody(); alignStatsRegionChip(); }   // 3.84.7: и на Аналитике
 document.addEventListener('click', (e)=>{ const t=e.target.closest('.stats-tab'); if (t) setStatsTab(t.dataset.stats); });
 on('chatFab', function(){ showScreen('screen-chat'); });
 /* --- undo/redo --- */
@@ -1399,7 +1433,7 @@ regionUiApi.init();
     sel.value = ms.value;
   });
   const _rsync = regionUiApi.syncRegionUI.bind(regionUiApi);   // 3.84.1: программные синки (загрузка плана, демо, старт) обновляют оба селекта
-  regionUiApi.syncRegionUI = function(force){ const r = _rsync(force); options(); sync(); return r; };
+  regionUiApi.syncRegionUI = function(force){ const r = _rsync(force); options(); sync(); alignStatsRegionChip(); return r; };   // 3.84.5
 })();
 
 function syncRegionUI(forceCity){ regionUiApi.syncRegionUI(forceCity); }
