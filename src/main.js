@@ -1,4 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
+// 3.84.1-4: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
 //      titleEl до 3 уровней с защитой «в скоупе нет кнопок строк» (titleEl — текстовый лист, svg лежит в обёртке)
 // 3.79.3: KPI-плитка цветов клонируется целиком (предок лейбла с числовым листом), дубль лейбла устранён
@@ -243,9 +244,12 @@ window.__sgPlantsAll = PLANTS_ALL;   // 3.74: flowerTasks читает флаг�
 const PHASES_BASE = JSON.parse(JSON.stringify(phases));
 function regionNow(){ return regionOf(regionsData, scheme); }
 window.__sgRegion = regionNow();
+const REGION_ALIASES = { central:'base', middle:'base' };   // 3.84: легаси-id в plants.json и старых файлах планов
+function normRegionId(id){ return REGION_ALIASES[String(id)] || String(id); }
 function applyRegionToPlants(){
   const r = regionNow();
-  const visible = PLANTS_ALL.filter(p => !Array.isArray(p.regions) || p.regions.includes(r.id));
+  const rid = normRegionId((r && r.id) || 'base');
+  const visible = PLANTS_ALL.filter(p => !Array.isArray(p.regions) || p.regions.some(x => normRegionId(x) === rid));   // 3.84: алиас с обеих сторон
   plants.length = 0;
   visible.forEach(p => plants.push(p));
   console.info('[region] apply:', r.id, '→', plants.length + '/' + PLANTS_ALL.length + ' культур');
@@ -1327,6 +1331,77 @@ const regionUiApi = createRegionUi({
   weatherRefresh: ()=>{ if (calendarView && typeof calendarView.refreshWeather === 'function' && navigator.onLine) calendarView.refreshWeather(); }
 });
 regionUiApi.init();
+
+//* --- 3.84.4: CSS региона — ТОЛЬКО раскладка; визуал наследуется классом кнопки тулбара --- */
+(function regionQuickCss(){
+  if (document.getElementById('sg-region-quick-css')) return;
+  const st = document.createElement('style'); st.id = 'sg-region-quick-css';
+  st.textContent =
+    '.region-quick{display:inline-flex;align-items:center;gap:8px}' +
+    '.region-quick select{max-width:230px;cursor:pointer;text-align:left}' +
+    '.region-quick select:focus-visible{outline:2px solid #8A9B6E;outline-offset:2px}' +
+    '@media (max-width:900px){.region-quick select{max-width:150px}}';
+  document.head.appendChild(st);
+})();
+/* --- 3.84.1: регион — единый источник истины и двусторонняя синхронизация двух селектов --- */
+(function regionQuickSelect(){
+  const iso = document.getElementById('isoBtn');
+  const bar = iso ? iso.parentElement : document.getElementById('plotWrap');
+  if (!bar) return;
+  const wrap = document.createElement('label');
+  wrap.className = 'region-quick';
+  wrap.title = 'Регион: сезон, заморозки и набор культур';
+  wrap.innerHTML = '<span class="rq-label">Регион</span><select id="regionQuickSelect" aria-label="Регион"></select>';   // 3.84.2: надпись перед списком — как в модалке настроек
+  bar.insertBefore(wrap, iso);
+  const sel = wrap.querySelector('#regionQuickSelect');
+  function modalSel(){ return document.getElementById('regionSelect') || document.querySelector('#schemeSettingsOverlay select'); }   // 3.84.1: селект модалки настроек
+  function options(){
+    const list = regionList(regionsData) || [];
+    const arr = list.length >= 5 ? list : regionListFull();
+    sel.innerHTML = arr.map(r => '<option value="' + r.id + '">' + esc(r.name) + '</option>').join('');
+  }
+  function sync(){   // 3.84.1: оба селекта выставляются из ОДНОГО источника (scheme.regionId через regionNow)
+    const r = regionNow();
+    if (!r) return;
+    sel.value = r.id;
+    const ms = modalSel(); if (ms) ms.value = r.id;
+  }
+  // 3.84.4: визуал пилюли — от соседней кнопки тулбара: ей же класс (фон/шрифт/тени/hover-«нажатие»),
+  // надписи «Регион» — её font и color; собственных hover-подсветок больше нет
+  const ref = document.getElementById('isoBtn') || bar.querySelector('button');
+  if (ref){
+    if (ref.className) sel.className = ref.className + ' region-quick-select';
+    const cs = getComputedStyle(ref);
+    const lb = wrap.querySelector('.rq-label');
+    if (lb){ lb.style.font = cs.font; lb.style.color = cs.color; }
+  }
+  options(); sync();
+  sel.addEventListener('change', ()=>{
+    scheme.regionId = sel.value;
+    trackGoal('region_set', { region: sel.value, via: 'toolbar' });
+    syncRegionUI();                                       // пайплайн regionUi + её селект
+    const ms = modalSel(); if (ms) ms.value = sel.value;  // 3.84.1: жёсткая синхронизация модалки сразу
+    window.__sgRegion = regionNow();
+    applyRegionToPlants(); applyRegionPhases();
+    schemeView.render(); calendarView.render();
+    if (statsTab === 'analytics') renderAnalytics(); else renderHomeBody();
+    if (plantsView && plantsView.render) plantsView.render();
+    if (window.__tsypa) window.__tsypa.refresh();
+    history.commit();
+    maybeUnlockAchievements();
+    questApi.questCheck();
+    if (calendarView && typeof calendarView.refreshWeather === 'function' && navigator.onLine) calendarView.refreshWeather();
+    showToast('Регион: ' + (regionNow().name || sel.value));
+  });
+  document.addEventListener('change', (e)=>{   // 3.84.1: смена региона в модалке (обработчик regionUi отработал раньше) → тулбар-селект следом
+    const ms = modalSel();
+    if (!ms || e.target !== ms) return;
+    sel.value = ms.value;
+  });
+  const _rsync = regionUiApi.syncRegionUI.bind(regionUiApi);   // 3.84.1: программные синки (загрузка плана, демо, старт) обновляют оба селекта
+  regionUiApi.syncRegionUI = function(force){ const r = _rsync(force); options(); sync(); return r; };
+})();
+
 function syncRegionUI(forceCity){ regionUiApi.syncRegionUI(forceCity); }
 function applyWxToCalendar(force){ regionUiApi.applyWxToCalendar(force); }
 /* --- 3.56: инстанс Советчика (core/advisor.js); пузырь и делегаты — в модуле --- */
