@@ -30,10 +30,8 @@
     { "id": 7, "type": "tree", "name": "Слива", "culture": "Слива", "plantingDate": "2024-05-10", "w": 2, "l": 2, "x": 3, "y": 5, "height_m": 3 },
     { "id": 8, "type": "bush", "name": "Смородина", "culture": "Смородина", "plantingDate": "2024-09-20", "w": 1, "l": 1, "x": 6, "y": 5, "height_m": 1.5 },
     { "id": 10, "type": "flowerbed", "name": "Клумба 1", "culture": "Тюльпан", "plantingDate": "2025-09-20", "w": 1, "l": 1, "x": 7, "y": 3 },
-    { "id": 11, "type": "flowerbed", "name": "Клумба 2", "culture": "Пион", "plantingDate": "2024-09-05", "w": 1, "l": 1, "x": 8, "y": 3 },
-    { "id": 12, "type": "flowerbed", "name": "Клумба 3", "culture": "Роза", "plantingDate": "2025-05-10", "w": 1, "l": 1, "x": 7, "y": 4,
+    { "id": 12, "type": "flowerbed", "name": "Клумба 2", "culture": "Роза", "plantingDate": "2025-05-10", "w": 1, "l": 1, "x": 7, "y": 4,
       "notes": [ { "id": 1, "date": "2026-10-12", "type": "pruning", "text": "Обрезали отцветшие побеги, обработали от ржавчины", "auto": false } ] },
-    { "id": 13, "type": "flowerbed", "name": "Клумба 4", "culture": "Хризантема", "plantingDate": "2026-05-20", "w": 1, "l": 1, "x": 8, "y": 4 },
-    { "id": 14, "type": "flowerbed", "name": "Клумба 5", "culture": "Гортензия метельчатая", "plantingDate": "2024-05-15", "w": 1, "l": 1, "x": 9.5, "y": 6.5 }
+    { "id": 14, "type": "flowerbed", "name": "Клумба 3", "culture": "Гортензия метельчатая", "plantingDate": "2024-05-15", "w": 1, "l": 1, "x": 9.5, "y": 6.5 }
   ]
 }
