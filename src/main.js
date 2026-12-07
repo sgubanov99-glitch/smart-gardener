@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.8-12: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
+// 3.84.8-13: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
 //      titleEl до 3 уровней с защитой «в скоупе нет кнопок строк» (titleEl — текстовый лист, svg лежит в обёртке)
@@ -1108,15 +1108,24 @@ function mobFixOverflow(){
   const pw = document.getElementById('plotWrap');
   if (pw) mobStyle(pw, { maxWidth: '100%', overflowX: 'auto', boxSizing: 'border-box' });
 }
-function mobFixHeader(){   // «Меню» всегда на экране: шапка флексом с переносом, кнопка не сжимается
+function mobFixHeader(){   // 3.84.13: на мобильном прячем пилюлю версии (версия есть в Меню) — «Меню» помещается
   const menuBtn = document.getElementById('menuBtn') ||
     Array.from(document.querySelectorAll('button')).find(b => /меню/i.test((b.textContent || '') + ' ' + (b.getAttribute('aria-label') || '')));
   if (!menuBtn) return;
+  const av = document.getElementById('appVersion');
+  if (av){
+    const pill = av.parentElement;
+    if (pill && pill !== av && (pill.textContent || '').trim() === (av.textContent || '').trim()) mobStyle(pill, { display: 'none' });
+    else mobStyle(av, { display: 'none' });
+  }
   const hdr = menuBtn.closest('header') || menuBtn.parentElement;
   if (!hdr) return;
   mobStyle(hdr, { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: '8px', rowGap: '8px', width: '100%', maxWidth: '100vw', boxSizing: 'border-box' });
-  Array.from(hdr.children).forEach(ch => mobStyle(ch, { minWidth: '0', boxSizing: 'border-box' }));
-  mobStyle(menuBtn, { flex: '0 0 auto', maxWidth: '46vw', marginLeft: 'auto', boxSizing: 'border-box' });
+  Array.from(hdr.children).forEach(ch => {
+    if (ch === menuBtn) return;
+    mobStyle(ch, { minWidth: '0', flexShrink: '1', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', boxSizing: 'border-box' });   // заголовок сжимается, а не выталкивает «Меню»
+  });
+  mobStyle(menuBtn, { flex: '0 0 auto', maxWidth: '46vw', boxSizing: 'border-box' });
 }
 function mobFixTabBar(){   // 4 равные вкладки в ширине экрана; центрирующий трансформ погашен (он утаскивал пилюлю влево)
   const tabs = Array.from(document.querySelectorAll('button')).filter(b =>
@@ -1133,12 +1142,20 @@ function mobFixTabBar(){   // 4 равные вкладки в ширине эк
     whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
   }));
 }
-function mobFixAddSheet(){   // «Клумба» = пилюля как соседи: без фильтра контейнера, выбросы по ширине среди видимых data-add
-  const vis = Array.from(document.querySelectorAll('button[data-add]')).filter(b => b.offsetParent !== null && b.offsetWidth > 0);
-  if (vis.length < 2) return;
-  const ref = vis.reduce((a, b) => (b.offsetWidth > a.offsetWidth ? b : a), vis[0]);
-  vis.forEach(b => {
-    if (b === ref || b.offsetWidth >= ref.offsetWidth * 0.8) return;
+function mobFixAddSheet(){   // 3.84.13: «Клумба» физически переносится в общий список кнопок шторки + пилюля инлайном
+  const adds = Array.from(document.querySelectorAll('button[data-add]'));
+  if (adds.length < 2) return;
+  const vis = adds.filter(b => b.offsetParent !== null && b.offsetWidth > 0);
+  const pool = vis.length >= 2 ? vis : adds;   // шторка закрыта — правим по структуре, стили применятся при открытии
+  const ref = pool.reduce((a, b) => (b.offsetWidth || 0) > (a.offsetWidth || 0) ? b : a, pool[0]);
+  const counts = new Map();
+  pool.forEach(b => counts.set(b.parentElement, (counts.get(b.parentElement) || 0) + 1));
+  const list = Array.from(counts.entries()).sort((a, b) => b[1] - a[1])[0][0];   // контейнер большинства = список пилюль
+  pool.forEach(b => {
+    if (b === ref) return;
+    const outlier = (b.offsetWidth && ref.offsetWidth) ? b.offsetWidth < ref.offsetWidth * 0.8 : b.parentElement !== list;
+    if (!outlier) return;
+    if (b.parentElement !== list) list.appendChild(b);   // перенос в список — CSS шторки начинает работать сам
     mobStyle(b, {
       display: 'flex', alignItems: 'center', gap: '12px', width: '100%', boxSizing: 'border-box',
       padding: '14px 16px', margin: '0 0 10px', border: 'none', borderRadius: '14px',
@@ -1157,12 +1174,17 @@ function mobIsBadge(el){
   if (!u) return false;
   return MOB_BADGE_USE.has((u.getAttribute('href') || u.getAttribute('xlink:href') || '').replace('#', ''));
 }
-function mobFixBadges(){   // бейджи читаемы: 12px, ряд вдоль нижней кромки объекта, без перекрытия иконок культур
+function mobFixBadges(){   // 3.84.13: бейджи ищутся по всему plotBox (не только дети .obj), ряд строится внутри своего offsetParent
   const box = document.getElementById('plotBox'); if (!box) return;
-  box.querySelectorAll('.obj').forEach(o => {
-    let i = 0;
-    Array.from(o.querySelectorAll('*')).forEach(el => {   // бейджи могут быть вложенными, не только прямыми детьми
-      if (!mobIsBadge(el)) return;
+  const groups = new Map();
+  box.querySelectorAll('*').forEach(el => {
+    if (!mobIsBadge(el)) return;
+    const host = el.offsetParent || el.parentElement;
+    if (!groups.has(host)) groups.set(host, []);
+    groups.get(host).push(el);
+  });
+  groups.forEach(arr => {
+    arr.forEach((el, i) => {
       mobStyle(el, {
         position: 'absolute', width: '12px', height: '12px',
         left: (1 + i * 10) + 'px', bottom: '1px', top: 'auto', right: 'auto',
@@ -1172,7 +1194,6 @@ function mobFixBadges(){   // бейджи читаемы: 12px, ряд вдол
       });
       const svg = el.querySelector('svg') || (String(el.tagName).toLowerCase() === 'svg' ? el : null);
       if (svg) mobStyle(svg, { width: '9px', height: '9px' });
-      i++;
     });
   });
 }
@@ -1186,7 +1207,7 @@ function mobApplyAll(){
 }
 mobApplyAll();
 window.addEventListener('resize', () => { clearTimeout(window.__mobT); window.__mobT = setTimeout(mobApplyAll, 200); });
-document.addEventListener('click', (e) => { if (e.target.closest('#addFab')) setTimeout(mobFixAddSheet, 80); });   // шторка «+» открылась
+document.addEventListener('click', () => { if (mobIsNarrow()) setTimeout(mobFixAddSheet, 250); }, true);   // 3.84.13: после любого тапа на мобильном довыравниваем шторку (анимация открытия ~200мс)
 
 function mCloseSheets(){ shellApi.closeSheets(); }   // hoisted: вызывается из installBtn-обработчика
 /* --- 3D и обёртка рендера --- */
