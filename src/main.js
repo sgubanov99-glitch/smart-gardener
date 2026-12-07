@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.8-14: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
+// 3.84.8-15: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
 //      titleEl до 3 уровней с защитой «в скоупе нет кнопок строк» (titleEl — текстовый лист, svg лежит в обёртке)
@@ -1089,133 +1089,98 @@ if (plantsBody && window.MutationObserver) new MutationObserver(()=>fixRelativeI
 const shellApi = createMobileShell({ getHistory: ()=>history });
 shellApi.init();
 
-/* --- 3.84.14: мобильные правки (десктоп не трогает): шапка/«Меню», имя участка, шторка «+», бейджи; самозапуск --- */
-function mobIsNarrow(){ return !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches); }
-const __mobSaved = new Map();
-function mobStyle(el, props, important){
-  if (!el) return;
-  let m = __mobSaved.get(el);
-  if (!m){ m = new Map(); __mobSaved.set(el, m); }
-  Object.keys(props).forEach(k => {
-    if (!m.has(k)) m.set(k, el.style.getPropertyValue(k) || '');
-    if (important) el.style.setProperty(k, props[k], 'important');
-    else el.style[k] = props[k];
-  });
-}
-function mobResetAll(){
-  __mobSaved.forEach((m, el) => { m.forEach((old, k) => { if (old) el.style.setProperty(k, old); else el.style.removeProperty(k); }); });
-  __mobSaved.clear();
-}
-function mobFixHeader(){   // строка «лого+заголовок+Меню» ищем по содержимому; Меню всегда на экране
+/* --- 3.84.15: МОБИЛЬНЫЕ УПРОЩЕНИЯ (≤900px): шапка без версии и надписи «Меню», объекты без бейджей
+      фаз/сидератов/компаньонов, «Клумба» в шторке «+» общей пилюлей. Десктоп не тронут по построению:
+      всё скрытие — класс .mob-hide под media-query, оформление — .mob-pill под media-query --- */
+(function mobileOnly38415(){
+  const st = document.createElement('style'); st.id = 'sg-mob-38415';
+  st.textContent =
+    '@media (max-width:900px){' +
+    '.mob-hide{display:none!important}' +
+    '.mob-pill{display:flex!important;align-items:center!important;gap:12px!important;width:100%!important;box-sizing:border-box!important;' +
+    'padding:14px 16px!important;margin:0 0 10px!important;border:none!important;border-radius:14px!important;background:#F7F9FC!important;' +
+    'box-shadow:none!important;font:700 16px Manrope,sans-serif!important;color:#3F3E3A!important;text-align:left!important}' +
+    '.mob-pill svg{width:22px!important;height:22px!important;flex:none!important}' +
+    '}';
+  document.head.appendChild(st);
+  function narrow(){ return !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches); }
+
+  /* 1) Шапка: пилюля версии и текстовая подпись «Меню» — под .mob-hide (иконка-бургер остаётся) */
+  const av = document.getElementById('appVersion');
+  if (av){
+    const pill = av.parentElement;
+    const target = (pill && pill !== av && (pill.textContent || '').trim() === (av.textContent || '').trim()) ? pill : av;
+    target.classList.add('mob-hide');
+  }
   const menuBtn = document.getElementById('menuBtn') ||
     Array.from(document.querySelectorAll('button')).find(b => /меню/i.test((b.textContent || '') + ' ' + (b.getAttribute('aria-label') || '')));
-  if (!menuBtn) return;
-  let row = menuBtn.parentElement;
-  for (let i = 0; i < 4 && row; i++){
-    if (/умный садовод/i.test(row.textContent || '') && row.querySelector('svg, img')) break;
-    row = row.parentElement;
-  }
-  if (!row) row = menuBtn.parentElement;
-  mobStyle(row, { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: '8px', rowGap: '8px', width: '100%', maxWidth: '100vw', boxSizing: 'border-box' });
-  Array.from(row.children).forEach(ch => {
-    if (ch === menuBtn || ch.contains(menuBtn)){ mobStyle(ch, { minWidth: '0', boxSizing: 'border-box' }); return; }
-    mobStyle(ch, { minWidth: '0', flexShrink: '1', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', boxSizing: 'border-box' });   // заголовок сжимается с многоточием
-  });
-  mobStyle(menuBtn, { flex: '0 0 auto', maxWidth: '46vw', boxSizing: 'border-box' });
-  const name = document.getElementById('homePlotName');   // пилюля имени участка не растягивает экран
-  if (name){
-    mobStyle(name, { minWidth: '0', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', boxSizing: 'border-box' });
-    if (name.parentElement) mobStyle(name.parentElement, { maxWidth: '100vw', boxSizing: 'border-box', flexWrap: 'wrap' });
-  }
-}
-function mobFixTabBar(){   // 4 равные вкладки в ширине экрана (трансформ гасим)
-  const tabs = Array.from(document.querySelectorAll('button')).filter(b =>
-    ['Схема','Растения','Календарь','Статистика'].includes((b.textContent || '').replace(/\s+/g, '').trim()));
-  if (tabs.length < 4) return;
-  let bar = tabs[0].parentElement;
-  while (bar && !tabs.every(t => bar.contains(t))) bar = bar.parentElement;
-  if (!bar) return;
-  if (Array.from(bar.children).every(ch => ch.tagName === 'BUTTON')) mobStyle(bar, { display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'stretch' });
-  mobStyle(bar, { position: 'fixed', left: '8px', right: '8px', transform: 'none', marginLeft: '0', marginRight: '0', width: 'auto', maxWidth: 'calc(100vw - 16px)', boxSizing: 'border-box' });
-  tabs.forEach(b => mobStyle(b, { flex: '1 1 0', minWidth: '0', boxSizing: 'border-box', padding: '6px 2px', fontSize: '10px', lineHeight: '1.05', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }));
-}
-function mobFixAddSheet(){   // «Клумба» = пилюля как соседи: перенос в общий список + !important поверх CSS шторки
-  const adds = Array.from(document.querySelectorAll('button[data-add]'));
-  if (adds.length < 2) return;
-  const vis = adds.filter(b => b.offsetParent !== null && b.offsetWidth > 0);
-  const pool = vis.length >= 2 ? vis : adds;
-  const counts = new Map();
-  pool.forEach(b => counts.set(b.parentElement, (counts.get(b.parentElement) || 0) + 1));
-  const list = Array.from(counts.entries()).sort((a, b) => b[1] - a[1])[0][0];
-  const ref = pool.reduce((a, b) => (b.offsetWidth || 0) > (a.offsetWidth || 0) ? b : a, pool[0]);
-  pool.forEach(b => {
-    const outlier = (b.offsetWidth && ref.offsetWidth) ? b.offsetWidth < ref.offsetWidth * 0.8 : b.parentElement !== list;
-    if (!outlier) return;
-    if (b.parentElement !== list) list.appendChild(b);
-    mobStyle(b, {
-      display: 'flex', alignItems: 'center', gap: '12px', width: '100%', boxSizing: 'border-box',
-      padding: '14px 16px', margin: '0 0 10px', border: 'none', borderRadius: '14px',
-      background: '#F7F9FC', boxShadow: 'none', font: '700 16px Manrope, sans-serif',
-      color: '#3F3E3A', textAlign: 'left'
-    }, true);
-    const ic = b.querySelector('svg');
-    if (ic) mobStyle(ic, { width: '22px', height: '22px', flex: 'none' }, true);
-  });
-}
-const MOB_BADGE_USE = new Set(['si-seed','si-shoots','si-planting','si-growth','si-flowering','si-fruiting','si-wilting','si-companion','si-leaf','si-bloom','si-bloom-badge','si-cover','crop-marigold','crop-nasturtium','crop-calendula','crop-mustard','crop-phacelia','crop-oilradish','crop-oats','crop-rye','crop-vetch']);
-function mobIsBadge(el){
-  const cls = String((el.getAttribute && el.getAttribute('class')) || '');
-  if (cls && /badge|mark|comp|sid|bloom|cover|phase/i.test(cls)) return true;
-  const u = el.querySelector ? el.querySelector('use') : null;
-  if (u && MOB_BADGE_USE.has((u.getAttribute('href') || u.getAttribute('xlink:href') || '').replace('#', ''))) return true;
-  const w = el.offsetWidth;   // 3.84.14: оливковый кружок находим по вычисленному стилю (классы/иды не нужны)
-  if (!w || w > 30) return false;
-  const cs = getComputedStyle(el);
-  if (cs.position !== 'absolute') return false;
-  const round = cs.borderRadius.indexOf('%') !== -1 || parseFloat(cs.borderRadius) >= 6;
-  return round && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && !!el.querySelector('svg');
-}
-function mobFixBadges(){   // бейджи 12px в ряд вдоль нижней кромки объекта, не поверх иконки культуры
-  const box = document.getElementById('plotBox'); if (!box) return;
-  box.querySelectorAll('.obj').forEach(o => {
-    let i = 0;
-    Array.from(o.querySelectorAll('*')).forEach(el => {
-      if (!mobIsBadge(el)) return;
-      mobStyle(el, {
-        position: 'absolute', width: '12px', height: '12px',
-        left: (1 + i * 10) + 'px', bottom: '1px', top: 'auto', right: 'auto',
-        background: 'rgba(255,253,246,.92)', borderRadius: '50%',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        margin: '0', padding: '0', boxSizing: 'border-box', zIndex: '3'
-      }, true);
-      const svg = el.querySelector('svg') || (String(el.tagName).toLowerCase() === 'svg' ? el : null);
-      if (svg) mobStyle(svg, { width: '9px', height: '9px' }, true);
-      i++;
+  if (menuBtn){
+    Array.from(menuBtn.childNodes).forEach(n => {
+      if (n.nodeType === 3){   // текстовая нода «Меню» → оборачиваем в span.mob-hide
+        if (/меню/i.test(n.textContent || '')){ const s = document.createElement('span'); s.className = 'mob-hide'; menuBtn.insertBefore(s, n); s.appendChild(n); }
+      } else if (n.nodeType === 1){   // элемент-лейбл без иконки → класс .mob-hide
+        const tag = String(n.tagName).toLowerCase();
+        if (tag !== 'svg' && tag !== 'img' && !n.querySelector('svg,img') && /меню/i.test(n.textContent || '')) n.classList.add('mob-hide');
+      }
     });
-  });
-}
-function mobApplyAll(){
-  if (!mobIsNarrow()){ mobResetAll(); return; }   // десктоп: снимаем все наши инлайны = состояние базы
-  mobFixHeader();
-  mobFixTabBar();
-  mobFixAddSheet();
-  mobFixBadges();
-}
-mobApplyAll();
-window.addEventListener('resize', () => { clearTimeout(window.__mobT); window.__mobT = setTimeout(mobApplyAll, 200); });
-document.addEventListener('click', () => {   // шторка может дорисовываться после анимации — догоняем тремя_passами
-  if (!mobIsNarrow()) return;
-  [200, 500, 1000].forEach(t => setTimeout(mobFixAddSheet, t));
-  setTimeout(mobFixBadges, 200);
-}, true);
-if (window.MutationObserver){   // самозапуск: перерисовка схемы и открытие шторки без внешних хуков
-  const box = document.getElementById('plotBox');
-  if (box) new MutationObserver(() => { if (mobIsNarrow()) requestAnimationFrame(mobFixBadges); }).observe(box, { childList: true, subtree: true });
-  const sheet = document.querySelector('#mAddSheet, [id*="AddSheet"], [class*="add-sheet"], [class*="m-sheet"]');
-  if (sheet) new MutationObserver(() => { if (mobIsNarrow()) setTimeout(mobFixAddSheet, 120); }).observe(sheet, { attributes: true, attributeFilter: ['class', 'hidden', 'open', 'style'] });
-}
-const _mobSr = schemeView.render.bind(schemeView);   // бейджи правятся после КАЖДОГО рендера схемы (старт, демо, зум, drag)
-schemeView.render = function(){ const r = _mobSr.apply(this, arguments); if (mobIsNarrow()) mobFixBadges(); return r; };
+    if (!menuBtn.getAttribute('aria-label')) menuBtn.setAttribute('aria-label', 'Меню');   // a11y: имя кнопки после скрытия подписи
+  }
+
+  /* 2) Объекты схемы: бейджи фаз/сидератов/компаньонов/цветения помечаем .mob-hide (на десктопе класс немен) */
+  const MOB_BADGE_USE = new Set(['si-seed','si-shoots','si-planting','si-growth','si-flowering','si-fruiting','si-wilting','si-companion','si-leaf','si-bloom','si-bloom-badge','si-cover','crop-marigold','crop-nasturtium','crop-calendula','crop-mustard','crop-phacelia','crop-oilradish','crop-oats','crop-rye','crop-vetch']);
+  function isBadge(el){
+    const cls = String((el.getAttribute && el.getAttribute('class')) || '');
+    if (cls && /(badge|bloom|cover|phase|companion|siderate|sid-|comp-|mark)/i.test(cls)) return true;
+    const u = el.querySelector ? el.querySelector('use') : null;
+    if (!u) return false;
+    return MOB_BADGE_USE.has((u.getAttribute('href') || u.getAttribute('xlink:href') || '').replace('#', ''));
+  }
+  function markBadges(){
+    const box = document.getElementById('plotBox'); if (!box) return;
+    box.querySelectorAll('.obj').forEach(o => {
+      Array.from(o.querySelectorAll('*')).forEach(el => { if (isBadge(el)) el.classList.add('mob-hide'); });
+    });
+  }
+
+  /* 3) Шторка «+»: кнопка «Клумба» получает .mob-pill (пилюля как соседи только на мобильном) */
+  function pillFlowerbed(){
+    Array.from(document.querySelectorAll('button[data-add]')).forEach(b => {
+      if (/клумб/i.test(b.textContent || '')) b.classList.add('mob-pill');
+    });
+  }
+
+  /* Таб-бар: прежняя рабочая правка (инлайн, мобильная, со сбросом на десктопе) */
+  const __tabSaved = new Map();
+  function tabStyle(el, props){
+    if (!el) return;
+    let m = __tabSaved.get(el);
+    if (!m){ m = new Map(); __tabSaved.set(el, m); }
+    Object.keys(props).forEach(k => { if (!m.has(k)) m.set(k, el.style[k] || ''); el.style[k] = props[k]; });
+  }
+  function resetTab(){
+    __tabSaved.forEach((m, el) => { m.forEach((old, k) => { if (old) el.style[k] = old; else el.style.removeProperty(k); }); });
+    __tabSaved.clear();
+  }
+  function fixTabBar(){
+    if (!narrow()){ resetTab(); return; }
+    const tabs = Array.from(document.querySelectorAll('button')).filter(b =>
+      ['Схема','Растения','Календарь','Статистика'].includes((b.textContent || '').replace(/\s+/g, '').trim()));
+    if (tabs.length < 4) return;
+    let bar = tabs[0].parentElement;
+    while (bar && !tabs.every(t => bar.contains(t))) bar = bar.parentElement;
+    if (!bar) return;
+    if (Array.from(bar.children).every(ch => ch.tagName === 'BUTTON')) tabStyle(bar, { display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'stretch' });
+    tabStyle(bar, { position: 'fixed', left: '8px', right: '8px', transform: 'none', marginLeft: '0', marginRight: '0', width: 'auto', maxWidth: 'calc(100vw - 16px)', boxSizing: 'border-box' });
+    tabs.forEach(b => tabStyle(b, { flex: '1 1 0', minWidth: '0', boxSizing: 'border-box', padding: '6px 2px', fontSize: '10px', lineHeight: '1.05', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }));
+  }
+
+  function applyAll(){ markBadges(); pillFlowerbed(); fixTabBar(); }
+  applyAll();
+  const _sr15 = schemeView.render.bind(schemeView);   // бейджи помечаются после каждого рендера схемы
+  schemeView.render = function(){ const r = _sr15.apply(this, arguments); markBadges(); return r; };
+  window.addEventListener('resize', () => { clearTimeout(window.__mob15T); window.__mob15T = setTimeout(applyAll, 200); });
+  document.addEventListener('click', (e) => { if (e.target.closest('#addFab')) setTimeout(pillFlowerbed, 100); }, true);   // шторка «+» открылась
+})();
 
 function mCloseSheets(){ shellApi.closeSheets(); }   // hoisted: вызывается из installBtn-обработчика
 /* --- 3D и обёртка рендера --- */
@@ -1240,7 +1205,6 @@ if (isoBtn) isoBtn.addEventListener('click', function(){ isoOn=!isoOn; if (plotW
 function fixBadges(){
   const box = document.getElementById('plotBox'); if (!box) return;
   box.querySelectorAll('.obj').forEach(o=>{ const w=o.offsetWidth, h=o.offsetHeight; const ultra=(w<20||h<20); const tiny=!ultra&&(w<34||h<34); o.classList.toggle('obj-tiny', tiny); o.classList.toggle('obj-ultra', ultra); });
-  if (mobIsNarrow()) mobFixBadges();   // 3.84.12: десктоп — только оригинальные классы
 }
 let schemeHooksRaf = 0;
 function scheduleSchemeHooks(){ if (schemeHooksRaf) return; schemeHooksRaf = requestAnimationFrame(()=>{ schemeHooksRaf=0; try { fixBadges(); } catch(e){} }); }
