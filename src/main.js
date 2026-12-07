@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.8-18: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
+// 3.84.8-19: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
 //      titleEl до 3 уровней с защитой «в скоупе нет кнопок строк» (titleEl — текстовый лист, svg лежит в обёртке)
@@ -1138,9 +1138,9 @@ shellApi.init();
     const href = (u.getAttribute('href') || u.getAttribute('xlink:href') || '').replace('#', '');
     return href === 'si-warning' || href === 'si-noEntry' || href === 'si-compatibility' || href === 'si-compatGood';
   }
-  function isBadge(el){   // 3.84.18: бейдж = малый скруглённый элемент с фоном (круг фазы/компаньона/сидерата/цветения);
-    if (!el || el.classList.contains('obj')) return false;          // иконки культур/типов без фона не матчатся
-    if (mobIsWarning(el)) return false;                             // несовместимость (si-warning/si-noEntry, классы warn/bad/…) остаётся
+  function isBadge(el){   // 3.84.19: круг с фоном ИЛИ кольцо с рамкой = бейдж; культуры/типы/предупреждения не матчатся
+    if (!el || el.classList.contains('obj')) return false;
+    if (mobIsWarning(el)) return false;
     const cls = String((el.getAttribute && el.getAttribute('class')) || '');
     if (cls && /(badge|bloom|cover|phase|companion|siderate|sid-|comp-|mark)/i.test(cls)) return true;
     const u = el.querySelector ? el.querySelector('use') : null;
@@ -1150,8 +1150,10 @@ shellApi.init();
     if (!r.width || r.width > 34 || !r.height || r.height > 34) return false;
     const cs = getComputedStyle(el);
     const round = cs.borderRadius.indexOf('%') !== -1 || parseFloat(cs.borderRadius) >= 6;
+    if (!round) return false;
     const hasBg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
-    return round && hasBg;   // круг с подложкой = бейдж, независимо от позиции, классов и svg внутри
+    const hasBorder = parseFloat(cs.borderTopWidth) > 0;   // 3.84.19: кольца (bloom/cover) рисуются рамкой, не фоном
+    return hasBg || hasBorder;
   }
   function markBadges(){   // 3.84.18: сначала снимаем старые метки в слое схемы, затем вешаем .mob-hide на бейджи
     const box = document.getElementById('plotBox') || document.getElementById('plot');
@@ -1160,6 +1162,7 @@ shellApi.init();
     box.querySelectorAll('.obj').forEach(o => {
       Array.from(o.querySelectorAll('*')).forEach(el => { if (isBadge(el)) el.classList.add('mob-hide'); });
     });
+  window.__mobMarkBadges = markBadges;   // 3.84.19: внешняя render-обёртка вызовет ПОСЛЕ decorateBadges
   }
   function pillFlowerbed(){   // 3.84.17: «Клумба» ищется ТОЧНЫМ текстом среди любых кнопок (data-add не обязателен)
     Array.from(document.querySelectorAll('button, [role="button"]')).forEach(b => {
@@ -1210,7 +1213,7 @@ function mCloseSheets(){ shellApi.closeSheets(); }   // hoisted: вызывае�
 let isoOn = false;
 const isoView = createIsoView({ scheme, plants, onSelect: id=>schemeView.selectAndShow(id) });
 const _schemeRender = schemeView.render.bind(schemeView);
-schemeView.render = function(){ _schemeRender(); if (isoOn) isoView.render(); fixBadges(); sideratesApi.decorateBadges(); companionsApi.decorateBadges(); demoHintSync(); };   // 3.50/3.51: значки из модулей
+schemeView.render = function(){ _schemeRender(); if (isoOn) isoView.render(); fixBadges(); sideratesApi.decorateBadges(); companionsApi.decorateBadges(); demoHintSync(); if (window.__mobMarkBadges) window.__mobMarkBadges(); };   // 3.84.19: моб-разметка бейджей — ПОСЛЕ decorateBadges, иначе значки переживают скрытие
 const isoBtn = document.getElementById('isoBtn');
 const plotWrap = document.getElementById('plotWrap');
 const isoWrap = document.getElementById('isoWrap');
