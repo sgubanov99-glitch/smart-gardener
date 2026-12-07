@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.8-16: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
+// 3.84.8-17: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
 //      titleEl до 3 уровней с защитой «в скоупе нет кнопок строк» (titleEl — текстовый лист, svg лежит в обёртке)
@@ -1138,38 +1138,35 @@ shellApi.init();
     const href = (u.getAttribute('href') || u.getAttribute('xlink:href') || '').replace('#', '');
     return href === 'si-warning' || href === 'si-noEntry' || href === 'si-compatibility' || href === 'si-compatGood';
   }
-  function isBadge(el){
-    if (mobIsWarning(el)) return false;   // 3.84.16: предупреждения не скрываем ни на одной ширине
-    const cls = String((el.getAttribute && el.getAttribute('class')) || '');   // getAttribute работает и для svg (className у svg — объект)
+  function isBadge(el){   // 3.84.17: сами объекты (.obj) и солнце НЕ трогаем; поток/absolute — не важно
+    if (!el || el.classList.contains('obj')) return false;              // клумбы/грядки/деревья — никогда не бейджи
+    if (el.id === 'sunMarker' || (el.closest && el.closest('#sunMarker'))) return false;
+    if (mobIsWarning(el)) return false;                                 // несовместимость остаётся видимой
+    const cls = String((el.getAttribute && el.getAttribute('class')) || '');
     if (cls && /(badge|bloom|cover|phase|companion|siderate|sid-|comp-|mark)/i.test(cls)) return true;
     const u = el.querySelector ? el.querySelector('use') : null;
-    if (u && MOB_BADGE_USE.has((u.getAttribute('href') || u.getAttribute('xlink:href') || '').replace('#', ''))) return true;
-    const w = el.offsetWidth;   // 3.84.16: «оливковый кружок» находим по вычисленному стилю (классы/иды не нужны)
-    if (!w || w > 30) return false;
+    const href = u ? (u.getAttribute('href') || u.getAttribute('xlink:href') || '').replace('#', '') : '';
+    if (href && MOB_BADGE_USE.has(href)) return true;
+    const w = el.offsetWidth, h = el.offsetHeight;                      // оливковый/белый кружок: мал, скруглён, с фоном, с svg
+    if (!w || w > 30 || !h || h > 30) return false;                     // (иконка культуры не матчится: у неё прозрачный фон)
     const cs = getComputedStyle(el);
-    if (cs.position !== 'absolute') return false;
     const round = cs.borderRadius.indexOf('%') !== -1 || parseFloat(cs.borderRadius) >= 6;
+    const hasBg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)';
     const hasSvg = !!el.querySelector('svg') || String(el.tagName).toLowerCase() === 'svg';
-    return round && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && hasSvg;
+    return round && hasBg && hasSvg;                                    // 3.84.17: без требования position:absolute
   }
-  function markBadges(){   // 3.84.16: ищем по ВСЕМУ слою схемы (бейджи могут быть оверлеями вне .obj)
+  function markBadges(){   // 3.84.17: сначала снимаем старые .mob-hide в слое схемы (клумбы вернутся), потом вешаем на бейджи
     const box = document.getElementById('plotBox') || document.getElementById('plot');
     if (!box) return;
-    Array.from(box.querySelectorAll('*')).forEach(el => { if (isBadge(el)) el.classList.add('mob-hide'); });
-  }
-
-  /* 3) Шторка «+»: кнопка «Клумба» получает .mob-pill — ищется по тексту среди кликабельных элементов
-        шторки и её обёртки (кнопка может лежать вне панели со списком пилюль) */
-  function pillFlowerbed(){
-    const head = Array.from(document.querySelectorAll('div,h2,h3,span,b,strong'))
-      .find(el => el.children.length === 0 && /добавить на участок/i.test(el.textContent || ''));
-    const sheet = head ? (head.closest('[class*="sheet" i], [id*="Sheet" i], [role="dialog"], .modal, .m-overlay') || head.parentElement) : null;
-    const scope = (sheet && sheet.parentElement) || document;   // обёртка шторки: панель + элементы рядом с ней
-    Array.from(scope.querySelectorAll('button, [role="button"], [data-add], .pal-btn')).forEach(b => {
-      if (/клумб/i.test(b.textContent || '')) b.classList.add('mob-pill');
+    box.querySelectorAll('.mob-hide').forEach(el => el.classList.remove('mob-hide'));
+    box.querySelectorAll('.obj').forEach(o => {
+      Array.from(o.querySelectorAll('*')).forEach(el => { if (isBadge(el)) el.classList.add('mob-hide'); });
     });
-    Array.from(document.querySelectorAll('button[data-add]')).forEach(b => {   // страховка по всему документу
-      if (/клумб/i.test(b.textContent || '')) b.classList.add('mob-pill');
+  }
+  function pillFlowerbed(){   // 3.84.17: «Клумба» ищется ТОЧНЫМ текстом среди любых кнопок (data-add не обязателен)
+    Array.from(document.querySelectorAll('button, [role="button"]')).forEach(b => {
+      const t = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      if (/^клумба$/i.test(t)) b.classList.add('mob-pill');
     });
   }
 
@@ -1203,8 +1200,8 @@ shellApi.init();
   const _sr16 = schemeView.render.bind(schemeView);   // бейджи перепомечаются после каждого рендера схемы (старт, демо, зум, drag)
   schemeView.render = function(){ const r = _sr16.apply(this, arguments); markBadges(); return r; };
   window.addEventListener('resize', () => { clearTimeout(window.__mob16T); window.__mob16T = setTimeout(applyAll, 200); });
-  document.addEventListener('click', () => {   // 3.84.16: шторка может открываться любым триггером и дорисовываться после анимации
-    if (!narrow()) return;
+  document.addEventListener('click', () => {   // 3.84.17: шторка может пересоздавать кнопки при открытии — догоняем тремя проходами
+    if (!mobIsNarrow()) return;
     [150, 400, 900].forEach(t => setTimeout(pillFlowerbed, t));
     setTimeout(markBadges, 150);
   }, true);
