@@ -11,7 +11,7 @@
 // 3.21: gbMetrics.js в CRITICAL; 3.19: ach-perfect-days.png в NON_CRITICAL; 3.18.1: guard не-http(s)
 // 3.17: 12 ach-стикеров в NON_CRITICAL; 3.16: gamification.js в CRITICAL; 3.6: demo-scheme.json в CRITICAL
 // 2.175: управляемые обновления (SKIP_WAITING по подтверждению); 2.167: precache критичный/фоновый
-const CACHE = 'sg-cache-v38412';
+const CACHE = 'sg-cache-v38413';
 const CRITICAL = [
 './',
 './index.html',
