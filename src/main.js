@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.8-15: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
+// 3.84.8-16: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
 //      titleEl до 3 уровней с защитой «в скоупе нет кнопок строк» (titleEl — текстовый лист, svg лежит в обёртке)
@@ -1089,11 +1089,12 @@ if (plantsBody && window.MutationObserver) new MutationObserver(()=>fixRelativeI
 const shellApi = createMobileShell({ getHistory: ()=>history });
 shellApi.init();
 
-/* --- 3.84.15: МОБИЛЬНЫЕ УПРОЩЕНИЯ (≤900px): шапка без версии и надписи «Меню», объекты без бейджей
-      фаз/сидератов/компаньонов, «Клумба» в шторке «+» общей пилюлей. Десктоп не тронут по построению:
-      всё скрытие — класс .mob-hide под media-query, оформление — .mob-pill под media-query --- */
-(function mobileOnly38415(){
-  const st = document.createElement('style'); st.id = 'sg-mob-38415';
+/* --- 3.84.16: МОБИЛЬНЫЕ УПРОЩЕНИЯ (≤900px): шапка без версии и надписи «Меню»,
+      объекты без бейджей фаз/сидератов/компаньонов (предупреждения несовместимости сохранены),
+      «Клумба» в шторке «+» общей пилюлей, таб-бар с 4 равными вкладками.
+      Десктоп не тронут по построению: скрытие — .mob-hide под media-query, оформление — .mob-pill под media-query --- */
+(function mobileOnly38416(){
+  const st = document.createElement('style'); st.id = 'sg-mob-38416';
   st.textContent =
     '@media (max-width:900px){' +
     '.mob-hide{display:none!important}' +
@@ -1105,7 +1106,7 @@ shellApi.init();
   document.head.appendChild(st);
   function narrow(){ return !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches); }
 
-  /* 1) Шапка: пилюля версии и текстовая подпись «Меню» — под .mob-hide (иконка-бургер остаётся) */
+  /* 1) Шапка: пилюля версии и текстовая подпись «Меню» — под .mob-hide (бургер остаётся, версия дублируется в Меню) */
   const av = document.getElementById('appVersion');
   if (av){
     const pill = av.parentElement;
@@ -1123,28 +1124,51 @@ shellApi.init();
         if (tag !== 'svg' && tag !== 'img' && !n.querySelector('svg,img') && /меню/i.test(n.textContent || '')) n.classList.add('mob-hide');
       }
     });
-    if (!menuBtn.getAttribute('aria-label')) menuBtn.setAttribute('aria-label', 'Меню');   // a11y: имя кнопки после скрытия подписи
+    if (!menuBtn.getAttribute('aria-label')) menuBtn.setAttribute('aria-label', 'Меню');   // a11y после скрытия подписи
   }
 
-  /* 2) Объекты схемы: бейджи фаз/сидератов/компаньонов/цветения помечаем .mob-hide (на десктопе класс немен) */
+  /* 2) Объекты схемы: бейджи фаз/компаньонов/сидератов/цветения скрываем на мобильном;
+        предупреждения о несовместимости (si-warning/si-noEntry и классы warn/bad/…) НЕ трогаем */
   const MOB_BADGE_USE = new Set(['si-seed','si-shoots','si-planting','si-growth','si-flowering','si-fruiting','si-wilting','si-companion','si-leaf','si-bloom','si-bloom-badge','si-cover','crop-marigold','crop-nasturtium','crop-calendula','crop-mustard','crop-phacelia','crop-oilradish','crop-oats','crop-rye','crop-vetch']);
-  function isBadge(el){
+  function mobIsWarning(el){
     const cls = String((el.getAttribute && el.getAttribute('class')) || '');
-    if (cls && /(badge|bloom|cover|phase|companion|siderate|sid-|comp-|mark)/i.test(cls)) return true;
+    if (/warn|bad|alert|incompat|noentry|conflict|danger/i.test(cls)) return true;
     const u = el.querySelector ? el.querySelector('use') : null;
     if (!u) return false;
-    return MOB_BADGE_USE.has((u.getAttribute('href') || u.getAttribute('xlink:href') || '').replace('#', ''));
+    const href = (u.getAttribute('href') || u.getAttribute('xlink:href') || '').replace('#', '');
+    return href === 'si-warning' || href === 'si-noEntry' || href === 'si-compatibility' || href === 'si-compatGood';
   }
-  function markBadges(){
-    const box = document.getElementById('plotBox'); if (!box) return;
-    box.querySelectorAll('.obj').forEach(o => {
-      Array.from(o.querySelectorAll('*')).forEach(el => { if (isBadge(el)) el.classList.add('mob-hide'); });
-    });
+  function isBadge(el){
+    if (mobIsWarning(el)) return false;   // 3.84.16: предупреждения не скрываем ни на одной ширине
+    const cls = String((el.getAttribute && el.getAttribute('class')) || '');   // getAttribute работает и для svg (className у svg — объект)
+    if (cls && /(badge|bloom|cover|phase|companion|siderate|sid-|comp-|mark)/i.test(cls)) return true;
+    const u = el.querySelector ? el.querySelector('use') : null;
+    if (u && MOB_BADGE_USE.has((u.getAttribute('href') || u.getAttribute('xlink:href') || '').replace('#', ''))) return true;
+    const w = el.offsetWidth;   // 3.84.16: «оливковый кружок» находим по вычисленному стилю (классы/иды не нужны)
+    if (!w || w > 30) return false;
+    const cs = getComputedStyle(el);
+    if (cs.position !== 'absolute') return false;
+    const round = cs.borderRadius.indexOf('%') !== -1 || parseFloat(cs.borderRadius) >= 6;
+    const hasSvg = !!el.querySelector('svg') || String(el.tagName).toLowerCase() === 'svg';
+    return round && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && hasSvg;
+  }
+  function markBadges(){   // 3.84.16: ищем по ВСЕМУ слою схемы (бейджи могут быть оверлеями вне .obj)
+    const box = document.getElementById('plotBox') || document.getElementById('plot');
+    if (!box) return;
+    Array.from(box.querySelectorAll('*')).forEach(el => { if (isBadge(el)) el.classList.add('mob-hide'); });
   }
 
-  /* 3) Шторка «+»: кнопка «Клумба» получает .mob-pill (пилюля как соседи только на мобильном) */
+  /* 3) Шторка «+»: кнопка «Клумба» получает .mob-pill — ищется по тексту среди кликабельных элементов
+        шторки и её обёртки (кнопка может лежать вне панели со списком пилюль) */
   function pillFlowerbed(){
-    Array.from(document.querySelectorAll('button[data-add]')).forEach(b => {
+    const head = Array.from(document.querySelectorAll('div,h2,h3,span,b,strong'))
+      .find(el => el.children.length === 0 && /добавить на участок/i.test(el.textContent || ''));
+    const sheet = head ? (head.closest('[class*="sheet" i], [id*="Sheet" i], [role="dialog"], .modal, .m-overlay') || head.parentElement) : null;
+    const scope = (sheet && sheet.parentElement) || document;   // обёртка шторки: панель + элементы рядом с ней
+    Array.from(scope.querySelectorAll('button, [role="button"], [data-add], .pal-btn')).forEach(b => {
+      if (/клумб/i.test(b.textContent || '')) b.classList.add('mob-pill');
+    });
+    Array.from(document.querySelectorAll('button[data-add]')).forEach(b => {   // страховка по всему документу
       if (/клумб/i.test(b.textContent || '')) b.classList.add('mob-pill');
     });
   }
@@ -1176,10 +1200,14 @@ shellApi.init();
 
   function applyAll(){ markBadges(); pillFlowerbed(); fixTabBar(); }
   applyAll();
-  const _sr15 = schemeView.render.bind(schemeView);   // бейджи помечаются после каждого рендера схемы
-  schemeView.render = function(){ const r = _sr15.apply(this, arguments); markBadges(); return r; };
-  window.addEventListener('resize', () => { clearTimeout(window.__mob15T); window.__mob15T = setTimeout(applyAll, 200); });
-  document.addEventListener('click', (e) => { if (e.target.closest('#addFab')) setTimeout(pillFlowerbed, 100); }, true);   // шторка «+» открылась
+  const _sr16 = schemeView.render.bind(schemeView);   // бейджи перепомечаются после каждого рендера схемы (старт, демо, зум, drag)
+  schemeView.render = function(){ const r = _sr16.apply(this, arguments); markBadges(); return r; };
+  window.addEventListener('resize', () => { clearTimeout(window.__mob16T); window.__mob16T = setTimeout(applyAll, 200); });
+  document.addEventListener('click', () => {   // 3.84.16: шторка может открываться любым триггером и дорисовываться после анимации
+    if (!narrow()) return;
+    [150, 400, 900].forEach(t => setTimeout(pillFlowerbed, t));
+    setTimeout(markBadges, 150);
+  }, true);
 })();
 
 function mCloseSheets(){ shellApi.closeSheets(); }   // hoisted: вызывается из installBtn-обработчика
