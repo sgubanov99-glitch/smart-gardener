@@ -1,4 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
+// 3.84.8: мобильная раскладка — пилюли листа добавления, таб-бар по ширине экрана, без горизонтального скролла
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
 //      titleEl до 3 уровней с защитой «в скоупе нет кнопок строк» (titleEl — текстовый лист, svg лежит в обёртке)
@@ -1109,7 +1110,29 @@ if (isoBtn) isoBtn.addEventListener('click', function(){ isoOn=!isoOn; if (plotW
 })();
 function fixBadges(){
   const box = document.getElementById('plotBox'); if (!box) return;
-  box.querySelectorAll('.obj').forEach(o=>{ const w=o.offsetWidth, h=o.offsetHeight; const ultra=(w<20||h<20); const tiny=!ultra&&(w<34||h<34); o.classList.toggle('obj-tiny', tiny); o.classList.toggle('obj-ultra', ultra); });
+  const mob = window.matchMedia && window.matchMedia('(max-width:900px)').matches;
+  box.querySelectorAll('.obj').forEach(o=>{
+    const w=o.offsetWidth, h=o.offsetHeight;
+    const ultra=(w<20||h<20); const tiny=!ultra&&(w<34||h<34);
+    o.classList.toggle('obj-tiny', tiny); o.classList.toggle('obj-ultra', ultra);
+    // 3.84.8: мобильные бейджи (фаза/сидерат/компаньон/цветение/укрытие) — компактные,
+    // в ряд вдоль нижней кромки объекта: не накладываются друг на друга и не закрывают иконку культуры;
+    // оливковый круг поверх иконки клумбы уходит (бейдж получает белую подложку и своё место в ряду)
+    const badges = o.querySelectorAll('[class*="badge"]');
+    badges.forEach((b,i)=>{
+      if (!mob){ b.style.cssText = ''; return; }
+      b.style.position='absolute';
+      b.style.width='12px'; b.style.height='12px';
+      b.style.left=(1+i*10)+'px'; b.style.bottom='1px';
+      b.style.top='auto'; b.style.right='auto';
+      b.style.background='rgba(255,253,246,.92)';
+      b.style.borderRadius='50%';
+      b.style.display='flex'; b.style.alignItems='center'; b.style.justifyContent='center';
+      b.style.padding='0'; b.style.margin='0';
+      const svg=b.querySelector('svg');
+      if (svg){ svg.style.width='9px'; svg.style.height='9px'; }
+    });
+  });
 }
 let schemeHooksRaf = 0;
 function scheduleSchemeHooks(){ if (schemeHooksRaf) return; schemeHooksRaf = requestAnimationFrame(()=>{ schemeHooksRaf=0; try { fixBadges(); } catch(e){} }); }
@@ -1377,6 +1400,36 @@ regionUiApi.init();
     '@media (max-width:900px){.region-quick select{max-width:150px}}';
   document.head.appendChild(st);
 })();
+
+/* --- 3.84.8: мобильная раскладка — пилюли листа добавления, таб-бар по ширине экрана, без горизонтального скролла --- */
+(function mobileLayoutCss(){
+  if (document.getElementById('sg-mobile-layout-css')) return;
+  const st = document.createElement('style'); st.id = 'sg-mobile-layout-css';
+  st.textContent =
+    // (2) страница не шире экрана: скролл схемы — внутри её обёртки, а не телом страницы
+    'html,body{max-width:100%;overflow-x:hidden}' +
+    '#plotWrap{max-width:100%;overflow-x:auto}' +
+    // (1) лист «Добавить на участок»: ЛЮБАЯ кнопка data-add — общая пилюля, включая «Клумба»
+    '#mAddSheet button[data-add], .m-add-sheet button[data-add], #mAddSheet .pal-btn{' +
+    'display:flex;align-items:center;gap:12px;width:100%;margin:0 0 10px;padding:14px 16px;' +
+    'border:none;border-radius:14px;background:#F7F9FC;box-shadow:none;cursor:pointer;' +
+    'font:700 16px Manrope,sans-serif;color:#3F3E3A;text-align:left}' +
+    '#mAddSheet button[data-add] .ic-site,#mAddSheet .pal-btn .ic-site{width:22px;height:22px;flex:none}' +
+    // (3) таб-бар: пилюля по ширине экрана, 4 РАВНЫЕ кнопки, активная не увеличивает размер
+    '#mTabBar,.m-tabbar,.m-tabs,nav.m-nav{left:12px;right:12px;width:auto;max-width:calc(100vw - 24px);' +
+    'margin:0 auto;padding:6px;display:flex;align-items:stretch;gap:4px;box-sizing:border-box}' +
+    '#mTabBar button,.m-tabbar button,.m-tabs button,nav.m-nav button{' +
+    'flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;' +
+    'padding:8px 2px;border:none;background:transparent;border-radius:12px;' +
+    'font:600 10.5px Manrope,sans-serif;color:#6B6A64}' +
+    '#mTabBar button.active,.m-tabbar button.active,.m-tabs button.active,nav.m-nav button.active{' +
+    'background:#64754E;color:#FFF;font-weight:700}' +
+    '#mTabBar button .ic-site,.m-tabbar button .ic-site,.m-tabs button .ic-site,nav.m-nav button .ic-site{width:20px;height:20px}' +
+    '#mTabBar button span,.m-tabbar button span,.m-tabs button span,nav.m-nav button span{' +
+    'max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';
+  document.head.appendChild(st);
+})();
+
 /* --- 3.84.1: регион — единый источник истины и двусторонняя синхронизация двух селектов --- */
 (function regionQuickSelect(){
   const iso = document.getElementById('isoBtn');
