@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.8-13: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
+// 3.84.8-14: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
 //      titleEl до 3 уровней с защитой «в скоупе нет кнопок строк» (titleEl — текстовый лист, svg лежит в обёртке)
@@ -1089,45 +1089,46 @@ if (plantsBody && window.MutationObserver) new MutationObserver(()=>fixRelativeI
 const shellApi = createMobileShell({ getHistory: ()=>history });
 shellApi.init();
 
-/* --- 3.84.12: мобильные правки (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов --- */
+/* --- 3.84.14: мобильные правки (десктоп не трогает): шапка/«Меню», имя участка, шторка «+», бейджи; самозапуск --- */
 function mobIsNarrow(){ return !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches); }
 const __mobSaved = new Map();
-function mobStyle(el, props){
+function mobStyle(el, props, important){
   if (!el) return;
   let m = __mobSaved.get(el);
   if (!m){ m = new Map(); __mobSaved.set(el, m); }
-  Object.keys(props).forEach(k => { if (!m.has(k)) m.set(k, el.style[k] || ''); el.style[k] = props[k]; });
+  Object.keys(props).forEach(k => {
+    if (!m.has(k)) m.set(k, el.style.getPropertyValue(k) || '');
+    if (important) el.style.setProperty(k, props[k], 'important');
+    else el.style[k] = props[k];
+  });
 }
 function mobResetAll(){
-  __mobSaved.forEach((m, el) => { m.forEach((old, k) => { if (old) el.style[k] = old; else el.style.removeProperty(k); }); });
+  __mobSaved.forEach((m, el) => { m.forEach((old, k) => { if (old) el.style.setProperty(k, old); else el.style.removeProperty(k); }); });
   __mobSaved.clear();
 }
-function mobFixOverflow(){
-  mobStyle(document.documentElement, { overflowX: 'hidden', maxWidth: '100%' });
-  mobStyle(document.body, { overflowX: 'hidden', maxWidth: '100%' });
-  const pw = document.getElementById('plotWrap');
-  if (pw) mobStyle(pw, { maxWidth: '100%', overflowX: 'auto', boxSizing: 'border-box' });
-}
-function mobFixHeader(){   // 3.84.13: на мобильном прячем пилюлю версии (версия есть в Меню) — «Меню» помещается
+function mobFixHeader(){   // строка «лого+заголовок+Меню» ищем по содержимому; Меню всегда на экране
   const menuBtn = document.getElementById('menuBtn') ||
     Array.from(document.querySelectorAll('button')).find(b => /меню/i.test((b.textContent || '') + ' ' + (b.getAttribute('aria-label') || '')));
   if (!menuBtn) return;
-  const av = document.getElementById('appVersion');
-  if (av){
-    const pill = av.parentElement;
-    if (pill && pill !== av && (pill.textContent || '').trim() === (av.textContent || '').trim()) mobStyle(pill, { display: 'none' });
-    else mobStyle(av, { display: 'none' });
+  let row = menuBtn.parentElement;
+  for (let i = 0; i < 4 && row; i++){
+    if (/умный садовод/i.test(row.textContent || '') && row.querySelector('svg, img')) break;
+    row = row.parentElement;
   }
-  const hdr = menuBtn.closest('header') || menuBtn.parentElement;
-  if (!hdr) return;
-  mobStyle(hdr, { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: '8px', rowGap: '8px', width: '100%', maxWidth: '100vw', boxSizing: 'border-box' });
-  Array.from(hdr.children).forEach(ch => {
-    if (ch === menuBtn) return;
-    mobStyle(ch, { minWidth: '0', flexShrink: '1', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', boxSizing: 'border-box' });   // заголовок сжимается, а не выталкивает «Меню»
+  if (!row) row = menuBtn.parentElement;
+  mobStyle(row, { display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: '8px', rowGap: '8px', width: '100%', maxWidth: '100vw', boxSizing: 'border-box' });
+  Array.from(row.children).forEach(ch => {
+    if (ch === menuBtn || ch.contains(menuBtn)){ mobStyle(ch, { minWidth: '0', boxSizing: 'border-box' }); return; }
+    mobStyle(ch, { minWidth: '0', flexShrink: '1', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', boxSizing: 'border-box' });   // заголовок сжимается с многоточием
   });
   mobStyle(menuBtn, { flex: '0 0 auto', maxWidth: '46vw', boxSizing: 'border-box' });
+  const name = document.getElementById('homePlotName');   // пилюля имени участка не растягивает экран
+  if (name){
+    mobStyle(name, { minWidth: '0', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', boxSizing: 'border-box' });
+    if (name.parentElement) mobStyle(name.parentElement, { maxWidth: '100vw', boxSizing: 'border-box', flexWrap: 'wrap' });
+  }
 }
-function mobFixTabBar(){   // 4 равные вкладки в ширине экрана; центрирующий трансформ погашен (он утаскивал пилюлю влево)
+function mobFixTabBar(){   // 4 равные вкладки в ширине экрана (трансформ гасим)
   const tabs = Array.from(document.querySelectorAll('button')).filter(b =>
     ['Схема','Растения','Календарь','Статистика'].includes((b.textContent || '').replace(/\s+/g, '').trim()));
   if (tabs.length < 4) return;
@@ -1136,70 +1137,65 @@ function mobFixTabBar(){   // 4 равные вкладки в ширине эк
   if (!bar) return;
   if (Array.from(bar.children).every(ch => ch.tagName === 'BUTTON')) mobStyle(bar, { display: 'flex', flexWrap: 'nowrap', gap: '4px', alignItems: 'stretch' });
   mobStyle(bar, { position: 'fixed', left: '8px', right: '8px', transform: 'none', marginLeft: '0', marginRight: '0', width: 'auto', maxWidth: 'calc(100vw - 16px)', boxSizing: 'border-box' });
-  tabs.forEach(b => mobStyle(b, {
-    flex: '1 1 0', minWidth: '0', boxSizing: 'border-box',
-    padding: '6px 2px', fontSize: '10px', lineHeight: '1.05',
-    whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
-  }));
+  tabs.forEach(b => mobStyle(b, { flex: '1 1 0', minWidth: '0', boxSizing: 'border-box', padding: '6px 2px', fontSize: '10px', lineHeight: '1.05', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }));
 }
-function mobFixAddSheet(){   // 3.84.13: «Клумба» физически переносится в общий список кнопок шторки + пилюля инлайном
+function mobFixAddSheet(){   // «Клумба» = пилюля как соседи: перенос в общий список + !important поверх CSS шторки
   const adds = Array.from(document.querySelectorAll('button[data-add]'));
   if (adds.length < 2) return;
   const vis = adds.filter(b => b.offsetParent !== null && b.offsetWidth > 0);
-  const pool = vis.length >= 2 ? vis : adds;   // шторка закрыта — правим по структуре, стили применятся при открытии
-  const ref = pool.reduce((a, b) => (b.offsetWidth || 0) > (a.offsetWidth || 0) ? b : a, pool[0]);
+  const pool = vis.length >= 2 ? vis : adds;
   const counts = new Map();
   pool.forEach(b => counts.set(b.parentElement, (counts.get(b.parentElement) || 0) + 1));
-  const list = Array.from(counts.entries()).sort((a, b) => b[1] - a[1])[0][0];   // контейнер большинства = список пилюль
+  const list = Array.from(counts.entries()).sort((a, b) => b[1] - a[1])[0][0];
+  const ref = pool.reduce((a, b) => (b.offsetWidth || 0) > (a.offsetWidth || 0) ? b : a, pool[0]);
   pool.forEach(b => {
-    if (b === ref) return;
     const outlier = (b.offsetWidth && ref.offsetWidth) ? b.offsetWidth < ref.offsetWidth * 0.8 : b.parentElement !== list;
     if (!outlier) return;
-    if (b.parentElement !== list) list.appendChild(b);   // перенос в список — CSS шторки начинает работать сам
+    if (b.parentElement !== list) list.appendChild(b);
     mobStyle(b, {
       display: 'flex', alignItems: 'center', gap: '12px', width: '100%', boxSizing: 'border-box',
       padding: '14px 16px', margin: '0 0 10px', border: 'none', borderRadius: '14px',
       background: '#F7F9FC', boxShadow: 'none', font: '700 16px Manrope, sans-serif',
       color: '#3F3E3A', textAlign: 'left'
-    });
+    }, true);
     const ic = b.querySelector('svg');
-    if (ic) mobStyle(ic, { width: '22px', height: '22px', flex: 'none' });
+    if (ic) mobStyle(ic, { width: '22px', height: '22px', flex: 'none' }, true);
   });
 }
 const MOB_BADGE_USE = new Set(['si-seed','si-shoots','si-planting','si-growth','si-flowering','si-fruiting','si-wilting','si-companion','si-leaf','si-bloom','si-bloom-badge','si-cover','crop-marigold','crop-nasturtium','crop-calendula','crop-mustard','crop-phacelia','crop-oilradish','crop-oats','crop-rye','crop-vetch']);
 function mobIsBadge(el){
-  const cls = String((el.getAttribute && el.getAttribute('class')) || '');   // getAttribute работает и для svg (className у svg — объект)
+  const cls = String((el.getAttribute && el.getAttribute('class')) || '');
   if (cls && /badge|mark|comp|sid|bloom|cover|phase/i.test(cls)) return true;
   const u = el.querySelector ? el.querySelector('use') : null;
-  if (!u) return false;
-  return MOB_BADGE_USE.has((u.getAttribute('href') || u.getAttribute('xlink:href') || '').replace('#', ''));
+  if (u && MOB_BADGE_USE.has((u.getAttribute('href') || u.getAttribute('xlink:href') || '').replace('#', ''))) return true;
+  const w = el.offsetWidth;   // 3.84.14: оливковый кружок находим по вычисленному стилю (классы/иды не нужны)
+  if (!w || w > 30) return false;
+  const cs = getComputedStyle(el);
+  if (cs.position !== 'absolute') return false;
+  const round = cs.borderRadius.indexOf('%') !== -1 || parseFloat(cs.borderRadius) >= 6;
+  return round && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && !!el.querySelector('svg');
 }
-function mobFixBadges(){   // 3.84.13: бейджи ищутся по всему plotBox (не только дети .obj), ряд строится внутри своего offsetParent
+function mobFixBadges(){   // бейджи 12px в ряд вдоль нижней кромки объекта, не поверх иконки культуры
   const box = document.getElementById('plotBox'); if (!box) return;
-  const groups = new Map();
-  box.querySelectorAll('*').forEach(el => {
-    if (!mobIsBadge(el)) return;
-    const host = el.offsetParent || el.parentElement;
-    if (!groups.has(host)) groups.set(host, []);
-    groups.get(host).push(el);
-  });
-  groups.forEach(arr => {
-    arr.forEach((el, i) => {
+  box.querySelectorAll('.obj').forEach(o => {
+    let i = 0;
+    Array.from(o.querySelectorAll('*')).forEach(el => {
+      if (!mobIsBadge(el)) return;
       mobStyle(el, {
         position: 'absolute', width: '12px', height: '12px',
         left: (1 + i * 10) + 'px', bottom: '1px', top: 'auto', right: 'auto',
         background: 'rgba(255,253,246,.92)', borderRadius: '50%',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         margin: '0', padding: '0', boxSizing: 'border-box', zIndex: '3'
-      });
+      }, true);
       const svg = el.querySelector('svg') || (String(el.tagName).toLowerCase() === 'svg' ? el : null);
-      if (svg) mobStyle(svg, { width: '9px', height: '9px' });
+      if (svg) mobStyle(svg, { width: '9px', height: '9px' }, true);
+      i++;
     });
   });
 }
 function mobApplyAll(){
-  if (!mobIsNarrow()){ mobResetAll(); return; }   // десктоп: снимаем все наши инлайны = состояние 3.84.7
-  mobFixOverflow();
+  if (!mobIsNarrow()){ mobResetAll(); return; }   // десктоп: снимаем все наши инлайны = состояние базы
   mobFixHeader();
   mobFixTabBar();
   mobFixAddSheet();
@@ -1207,7 +1203,19 @@ function mobApplyAll(){
 }
 mobApplyAll();
 window.addEventListener('resize', () => { clearTimeout(window.__mobT); window.__mobT = setTimeout(mobApplyAll, 200); });
-document.addEventListener('click', () => { if (mobIsNarrow()) setTimeout(mobFixAddSheet, 250); }, true);   // 3.84.13: после любого тапа на мобильном довыравниваем шторку (анимация открытия ~200мс)
+document.addEventListener('click', () => {   // шторка может дорисовываться после анимации — догоняем тремя_passами
+  if (!mobIsNarrow()) return;
+  [200, 500, 1000].forEach(t => setTimeout(mobFixAddSheet, t));
+  setTimeout(mobFixBadges, 200);
+}, true);
+if (window.MutationObserver){   // самозапуск: перерисовка схемы и открытие шторки без внешних хуков
+  const box = document.getElementById('plotBox');
+  if (box) new MutationObserver(() => { if (mobIsNarrow()) requestAnimationFrame(mobFixBadges); }).observe(box, { childList: true, subtree: true });
+  const sheet = document.querySelector('#mAddSheet, [id*="AddSheet"], [class*="add-sheet"], [class*="m-sheet"]');
+  if (sheet) new MutationObserver(() => { if (mobIsNarrow()) setTimeout(mobFixAddSheet, 120); }).observe(sheet, { attributes: true, attributeFilter: ['class', 'hidden', 'open', 'style'] });
+}
+const _mobSr = schemeView.render.bind(schemeView);   // бейджи правятся после КАЖДОГО рендера схемы (старт, демо, зум, drag)
+schemeView.render = function(){ const r = _mobSr.apply(this, arguments); if (mobIsNarrow()) mobFixBadges(); return r; };
 
 function mCloseSheets(){ shellApi.closeSheets(); }   // hoisted: вызывается из installBtn-обработчика
 /* --- 3D и обёртка рендера --- */
