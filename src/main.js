@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.8-17: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
+// 3.84.8-18: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
 //      titleEl до 3 уровней с защитой «в скоупе нет кнопок строк» (titleEl — текстовый лист, svg лежит в обёртке)
@@ -1138,24 +1138,22 @@ shellApi.init();
     const href = (u.getAttribute('href') || u.getAttribute('xlink:href') || '').replace('#', '');
     return href === 'si-warning' || href === 'si-noEntry' || href === 'si-compatibility' || href === 'si-compatGood';
   }
-  function isBadge(el){   // 3.84.17: сами объекты (.obj) и солнце НЕ трогаем; поток/absolute — не важно
-    if (!el || el.classList.contains('obj')) return false;              // клумбы/грядки/деревья — никогда не бейджи
-    if (el.id === 'sunMarker' || (el.closest && el.closest('#sunMarker'))) return false;
-    if (mobIsWarning(el)) return false;                                 // несовместимость остаётся видимой
+  function isBadge(el){   // 3.84.18: бейдж = малый скруглённый элемент с фоном (круг фазы/компаньона/сидерата/цветения);
+    if (!el || el.classList.contains('obj')) return false;          // иконки культур/типов без фона не матчатся
+    if (mobIsWarning(el)) return false;                             // несовместимость (si-warning/si-noEntry, классы warn/bad/…) остаётся
     const cls = String((el.getAttribute && el.getAttribute('class')) || '');
     if (cls && /(badge|bloom|cover|phase|companion|siderate|sid-|comp-|mark)/i.test(cls)) return true;
     const u = el.querySelector ? el.querySelector('use') : null;
     const href = u ? (u.getAttribute('href') || u.getAttribute('xlink:href') || '').replace('#', '') : '';
     if (href && MOB_BADGE_USE.has(href)) return true;
-    const w = el.offsetWidth, h = el.offsetHeight;                      // оливковый/белый кружок: мал, скруглён, с фоном, с svg
-    if (!w || w > 30 || !h || h > 30) return false;                     // (иконка культуры не матчится: у неё прозрачный фон)
+    const r = el.getBoundingClientRect();
+    if (!r.width || r.width > 34 || !r.height || r.height > 34) return false;
     const cs = getComputedStyle(el);
     const round = cs.borderRadius.indexOf('%') !== -1 || parseFloat(cs.borderRadius) >= 6;
-    const hasBg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)';
-    const hasSvg = !!el.querySelector('svg') || String(el.tagName).toLowerCase() === 'svg';
-    return round && hasBg && hasSvg;                                    // 3.84.17: без требования position:absolute
+    const hasBg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent';
+    return round && hasBg;   // круг с подложкой = бейдж, независимо от позиции, классов и svg внутри
   }
-  function markBadges(){   // 3.84.17: сначала снимаем старые .mob-hide в слое схемы (клумбы вернутся), потом вешаем на бейджи
+  function markBadges(){   // 3.84.18: сначала снимаем старые метки в слое схемы, затем вешаем .mob-hide на бейджи
     const box = document.getElementById('plotBox') || document.getElementById('plot');
     if (!box) return;
     box.querySelectorAll('.mob-hide').forEach(el => el.classList.remove('mob-hide'));
