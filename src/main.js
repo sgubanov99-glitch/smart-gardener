@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.8-23: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
+// 3.84.8-25: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
 //      titleEl до 3 уровней с защитой «в скоупе нет кнопок строк» (titleEl — текстовый лист, svg лежит в обёртке)
@@ -1235,6 +1235,33 @@ shellApi.init();
   schemeView.render = function(){ const r = _sr21.apply(this, arguments); scheduleMark(); return r; };
   window.addEventListener('resize', () => { clearTimeout(window.__mob21T); window.__mob21T = setTimeout(applyAll, 200); });
   document.addEventListener('click', () => { if (!narrow()) return; [150, 400, 900].forEach(t => setTimeout(pillFlowerbed, t)); setTimeout(scheduleMark, 150); }, true);
+})();
+
+/* --- 3.84.25: нормализация размера иконок кнопок тулбара «Схемы» (только ≤900px; десктоп не тронут) --- */
+(function toolbarIconNormalize(){
+  const iso = document.getElementById('isoBtn');
+  const bar = iso && iso.parentElement;   // контейнер тулбара: 3D / Совместимость / Настройки / Советчик / регион-пилюля
+  if (!bar) return;
+  bar.classList.add('sg-scheme-toolbar');   // маркер без правки index.html и без опоры на id кнопок (зонд: #settingsBtn отсутствует)
+  // эмодзи-иконки (зонд: si-advisor нет в спрайте → «Советчик» рисует эмодзи) оборачиваем в span.btn-emoji:
+  // на десктопе span инертен, размер задаётся только под media-query
+  bar.querySelectorAll('button').forEach(b => {
+    Array.from(b.childNodes).forEach(n => {
+      if (n.nodeType === 3 && /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/u.test(n.textContent || '')){
+        if (n.parentElement && n.parentElement.classList.contains('btn-emoji')) return;
+        const s = document.createElement('span'); s.className = 'btn-emoji';
+        b.insertBefore(s, n); s.appendChild(n);
+      }
+    });
+  });
+  if (document.getElementById('sg-toolbar-icon-css')) return;
+  const st = document.createElement('style'); st.id = 'sg-toolbar-icon-css';
+  st.textContent =
+    '@media (max-width:900px){' +
+    '.sg-scheme-toolbar button svg{width:20px;height:20px;flex:none}' +          // фикс-бокс вместо em/атрибутов: одинаково на телефоне и в эмуляции
+    '.sg-scheme-toolbar .btn-emoji{font-size:20px;line-height:1;display:inline-block;vertical-align:-4px}' +   // эмодзи-иконки в тот же визуальный кегль
+    '}';
+  document.head.appendChild(st);
 })();
 
 function mCloseSheets(){ shellApi.closeSheets(); }   // hoisted: вызывается из installBtn-обработчика
