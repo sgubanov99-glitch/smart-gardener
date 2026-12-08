@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.8-22: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
+// 3.84.8-23: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
 //      titleEl до 3 уровней с защитой «в скоупе нет кнопок строк» (titleEl — текстовый лист, svg лежит в обёртке)
@@ -1103,6 +1103,7 @@ shellApi.init();
     'padding:14px 16px!important;margin:0 0 10px!important;border:none!important;border-radius:14px!important;background:#F7F9FC!important;' +
     'box-shadow:none!important;font:700 16px Manrope,sans-serif!important;color:#3F3E3A!important;text-align:left!important}' +
     '.mob-pill svg{width:22px!important;height:22px!important;flex:none!important}' +
+    '.obj::before,.obj::after,.obj *::before,.obj *::after{display:none!important;content:""!important}' +   // 3.84.23: кольца/точки-псевдоэлементы на объектах гасятся только на мобильном
     '}';
   document.head.appendChild(st);
   function narrow(){ return !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches); }
@@ -1164,21 +1165,19 @@ shellApi.init();
           while (cur && cur !== oEl){ prot.add(cur); cur = cur.parentElement; }
         }
       });
-      Array.from(oEl.querySelectorAll('*')).forEach(el => {
-        if (prot.has(el)) return;   // иконка культуры/типа, предупреждение и их обёртки — не трогаем
-        const tag = String(el.tagName).toLowerCase();
-        let target = (tag === 'svg') || (el.querySelector && !!el.querySelector('svg'));   // любой незащищённый svg = бейдж (фаза/компаньон/сидерат/оливковый круг)
-        if (!target){   // фолбэк: крашеный круг/кольцо без svg (чисто CSS-бейдж)
+        Array.from(oEl.querySelectorAll('*')).forEach(el => {   // 3.84.23: фолбэк ловит инлайн-svg без use и любые крашеные круги/кольца
+          if (prot.has(el)) return;
           const r = el.getBoundingClientRect();
-          if (r.width && r.width <= 34 && r.height && r.height <= 34){
-            const cs = getComputedStyle(el);
-            const round = cs.borderRadius.indexOf('%') !== -1 || parseFloat(cs.borderRadius) >= 6;
-            const painted = (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || parseFloat(cs.borderTopWidth) > 0;
-            target = round && painted;
-          }
-        }
-        if (target) el.classList.add('mob-hide');
-      });
+          if (!r.width || r.width > 34 || !r.height || r.height > 34) return;
+          const tag = String(el.tagName).toLowerCase();
+          const hasUse = !!(el.querySelector && el.querySelector('use'));
+          const cs = getComputedStyle(el);
+          const round = cs.borderRadius.indexOf('%') !== -1 || parseFloat(cs.borderRadius) >= 6;
+          const painted = (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') ||
+                          parseFloat(cs.borderTopWidth) > 0 || cs.backgroundImage !== 'none';
+          const hide = (tag === 'svg' && !hasUse) || (round && painted);   // инлайн-значок ИЛИ круг/кольцо с фоном, рамкой или градиентом
+          if (hide) el.classList.add('mob-hide');
+        });
     });
   }
   window.__mobBadgeDebug = function(){   // диагностика: что найдено/скрыто в каждом объекте
