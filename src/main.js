@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.8-21: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
+// 3.84.8-22: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
 //      titleEl до 3 уровней с защитой «в скоупе нет кнопок строк» (titleEl — текстовый лист, svg лежит в обёртке)
@@ -1146,32 +1146,38 @@ shellApi.init();
     if (!u) return false;
     return WARN_HREF.has((u.getAttribute('href') || u.getAttribute('xlink:href') || '').replace('#', ''));
   }
-  function markBadges(){
+  function markBadges(){   // 3.84.22: скрытие по исключению — защищаем только цепочки иконок культур/типов и предупреждений
     const box = document.getElementById('plotBox') || document.getElementById('plot');
     if (!box) return;
-    box.querySelectorAll('.mob-hide').forEach(el => el.classList.remove('mob-hide'));   // снятие старых меток (клумбы/чистка)
+    box.querySelectorAll('.mob-hide').forEach(el => el.classList.remove('mob-hide'));   // снятие старых меток (клумбы/десктоп/чистка)
     if (!narrow()) return;
     box.querySelectorAll('.obj').forEach(oEl => {
       const o = scheme.objects.find(x => x.id === Number(oEl.dataset.id));
-      const keep = o ? expectedHrefs(o) : new Set();
-      Array.from(oEl.querySelectorAll('use')).forEach(u => {   // значки с use: прячем всё, что не культура/тип/предупреждение
+      if (!o) return;
+      const keep = expectedHrefs(o);
+      const prot = new Set();   // множество защищённых узлов: от каждого разрешённого use вверх до .obj
+      oEl.querySelectorAll('use').forEach(u => {
         const href = (u.getAttribute('href') || u.getAttribute('xlink:href') || '').replace('#', '');
-        if (WARN_HREF.has(href)) return;
-        if (keep.has(href)) return;
-        const svg = u.closest('svg') || u;
-        const p = svg.parentElement;
-        const wrapper = (p && p !== oEl && p.querySelectorAll('svg').length === 1 && !(p.textContent || '').trim()) ? p : svg;
-        wrapper.classList.add('mob-hide');
+        const cls = String(((u.closest('[class]') || {}).className) || '');
+        if (keep.has(href) || WARN_HREF.has(href) || /warn|bad|alert|incompat|danger/i.test(cls)){
+          let cur = u;
+          while (cur && cur !== oEl){ prot.add(cur); cur = cur.parentElement; }
+        }
       });
-      Array.from(oEl.querySelectorAll('*')).forEach(el => {   // фолбэк: круги/кольца без use (фон или рамка, ≤34px)
-        if (el.classList.contains('mob-hide') || el.classList.contains('obj')) return;
-        if (el.querySelector && el.querySelector('use')) return;
-        const r = el.getBoundingClientRect();
-        if (!r.width || r.width > 34 || !r.height || r.height > 34) return;
-        const cs = getComputedStyle(el);
-        const round = cs.borderRadius.indexOf('%') !== -1 || parseFloat(cs.borderRadius) >= 6;
-        const painted = (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || parseFloat(cs.borderTopWidth) > 0;
-        if (round && painted && !isWarnEl(el)) el.classList.add('mob-hide');
+      Array.from(oEl.querySelectorAll('*')).forEach(el => {
+        if (prot.has(el)) return;   // иконка культуры/типа, предупреждение и их обёртки — не трогаем
+        const tag = String(el.tagName).toLowerCase();
+        let target = (tag === 'svg') || (el.querySelector && !!el.querySelector('svg'));   // любой незащищённый svg = бейдж (фаза/компаньон/сидерат/оливковый круг)
+        if (!target){   // фолбэк: крашеный круг/кольцо без svg (чисто CSS-бейдж)
+          const r = el.getBoundingClientRect();
+          if (r.width && r.width <= 34 && r.height && r.height <= 34){
+            const cs = getComputedStyle(el);
+            const round = cs.borderRadius.indexOf('%') !== -1 || parseFloat(cs.borderRadius) >= 6;
+            const painted = (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent') || parseFloat(cs.borderTopWidth) > 0;
+            target = round && painted;
+          }
+        }
+        if (target) el.classList.add('mob-hide');
       });
     });
   }
