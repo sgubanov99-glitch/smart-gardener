@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.8-26: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
+// 3.84.8-27: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
 //      titleEl до 3 уровней с защитой «в скоупе нет кнопок строк» (titleEl — текстовый лист, svg лежит в обёртке)
@@ -1264,31 +1264,27 @@ shellApi.init();
   document.head.appendChild(st);
 })();
 
-/* --- 3.84.26: компенсация мелкого глифа si-compatibility в кнопке «Совместимость» (только ≤900px) --- */
-(function mobCompatGlyphScale(){
-  function apply(){
-    const btn = document.getElementById('compatBtn');
-    const svg = btn && btn.querySelector('svg');
-    const sym = document.getElementById('si-compatibility');
-    if (!svg || !sym || typeof sym.getBBox !== 'function') return;
+/* --- 3.84.27: привод viewBox символов тулбара к фактическому bbox глифа (только ≤900px;
+      на десктопе исходный viewBox восстанавливается) — лечит и обрезанный глиф (f>1), и мелкий (f<0.72) --- */
+(function mobCompatGlyphFit(){
+  const ORIG = new Map();
+  function fit(id){
+    const sym = document.getElementById(id);
+    if (!sym) return;
+    if (!ORIG.has(id)) ORIG.set(id, sym.getAttribute('viewBox'));
     const narrowNow = !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches);
-    if (!narrowNow){ svg.style.transform = ''; return; }   // десктоп: не трогаем вовсе
+    if (!narrowNow){ const o = ORIG.get(id); if (o) sym.setAttribute('viewBox', o); return; }   // десктоп: исходный кадр
     let b; try { b = sym.getBBox(); } catch(e){ return; }
-    const vb = (sym.getAttribute('viewBox') || '0 0 24 24').trim().split(/[\s,]+/).map(Number);
+    const vb = (ORIG.get(id) || '0 0 24 24').trim().split(/[\s,]+/).map(Number);
     if (!b || b.width <= 0 || !vb[2] || !vb[3]) return;
-    const f = Math.max(b.width / vb[2], b.height / vb[3]);   // доля кадра, занятая глифом
-    if (f >= 0.72){ svg.style.transform = ''; return; }      // глиф заполняет кадр — компенсация не нужна (в т.ч. после правки спрайта)
-    const r = svg.getBoundingClientRect();
-    const w = r.width || 20, h = r.height || 20;
-    const k = Math.min(3, 1 / f);
-    const bcx = ((b.x + b.width / 2) - vb[0]) * (w / vb[2]);   // центр глифа в px бокса
-    const bcy = ((b.y + b.height / 2) - vb[1]) * (h / vb[3]);
-    const tx = w / 2 - k * bcx, ty = h / 2 - k * bcy;          // центрируем после масштаба
-    svg.style.transformOrigin = '0 0';
-    svg.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + k.toFixed(2) + ')';
+    const f = Math.max(b.width / vb[2], b.height / vb[3]);
+    if (f >= 0.72 && f <= 1.08) return;   // глиф заполняет кадр — правка не нужна
+    const pad = Math.max(b.width, b.height) * 0.06;
+    sym.setAttribute('viewBox', (b.x - pad) + ' ' + (b.y - pad) + ' ' + (b.width + pad * 2) + ' ' + (b.height + pad * 2));   // весь глиф в кадр, с полями
   }
-  apply();
-  window.addEventListener('resize', () => { clearTimeout(window.__mcsT); window.__mcsT = setTimeout(apply, 200); });
+  function applyAll(){ ['si-compatibility', 'si-settings'].forEach(fit); }
+  applyAll();
+  window.addEventListener('resize', () => { clearTimeout(window.__mcfT); window.__mcfT = setTimeout(applyAll, 200); });
 })();
 
 function mCloseSheets(){ shellApi.closeSheets(); }   // hoisted: вызывается из installBtn-обработчика
@@ -1296,7 +1292,7 @@ function mCloseSheets(){ shellApi.closeSheets(); }   // hoisted: вызывае�
 let isoOn = false;
 const isoView = createIsoView({ scheme, plants, onSelect: id=>schemeView.selectAndShow(id) });
 const _schemeRender = schemeView.render.bind(schemeView);
-schemeView.render = function(){ _schemeRender(); if (isoOn) isoView.render(); fixBadges(); sideratesApi.decorateBadges(); companionsApi.decorateBadges(); demoHintSync(); if (window.__mobMarkBadges) window.__mobMarkBadges(); };   // 3.84.19: моб-разметка бейджей — ПОСЛЕ decorateBadges, иначе значки переживают скрытие
+schemeView.render = function(){ _schemeRender(); if (isoOn) isoView.render(); fixBadges(); sideratesApi.decorateBadges(); companionsApi.decorateBadges(); demoHintSync(); };   // 3.84.19: моб-разметка бейджей — ПОСЛЕ decorateBadges, иначе значки переживают скрытие
 const isoBtn = document.getElementById('isoBtn');
 const plotWrap = document.getElementById('plotWrap');
 const isoWrap = document.getElementById('isoWrap');
