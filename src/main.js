@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.8-28: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
+// 3.84.8-29: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
 //      titleEl до 3 уровней с защитой «в скоупе нет кнопок строк» (titleEl — текстовый лист, svg лежит в обёртке)
@@ -1264,11 +1264,14 @@ shellApi.init();
   document.head.appendChild(st);
 })();
 
-/* --- 3.84.28: иконка «Совместимость» в общий кегль тулбара (только ≤900px):
-      контент символа измеряется оффскрин-клоном (getBBox по рендеренному дереву),
-      компенсация — transform scale+translate на svg кнопки; символ и десктоп не меняются --- */
-(function mobCompatGlyphFit(){
-  function contentBBox(sym, vb){
+/* --- 3.84.29: компенсация недо-заполненного глифа si-compatibility ВО ВСЕХ потребителях
+      (кнопка тулбара, заголовок модалки «Совместимость и севооборот», строки «Соседи» карточек):
+      bbox контента измеряется оффскрин-клоном символа, трансформ ставится каждому svg с use
+      на проблемный символ; центрирование t = O − k·c; только ≤900px, на десктопе трансформы снимаются --- */
+(function mobCompatGlyphFitAll(){
+  const IDS = ['si-compatibility'];
+  const MEAS = new Map();
+  function measure(sym, vb){
     const ns = 'http://www.w3.org/2000/svg';
     const host = document.createElementNS(ns, 'svg');
     host.setAttribute('width', vb[2]); host.setAttribute('height', vb[3]);
@@ -1276,7 +1279,7 @@ shellApi.init();
     host.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden';   // рендерится, но не виден: getBBox надёжен
     const g = document.createElementNS(ns, 'g');
     const clone = sym.cloneNode(true);
-    while (clone.firstChild) g.appendChild(clone.firstChild);   // дети символа → в группу оффскрин-svg
+    while (clone.firstChild) g.appendChild(clone.firstChild);
     host.appendChild(g);
     document.body.appendChild(host);
     let bb = null;
@@ -1284,34 +1287,64 @@ shellApi.init();
     host.remove();
     return (bb && bb.width > 0 && bb.height > 0) ? bb : null;
   }
+  function ensureMeasure(id){
+    if (MEAS.has(id)) return MEAS.get(id);
+    const sym = document.getElementById(id);
+    if (!sym){ MEAS.set(id, null); return null; }
+    const vb = (sym.getAttribute('viewBox') || '0 0 24 24').trim().split(/[\s,]+/).map(Number);
+    if (vb.length !== 4 || !vb[2] || !vb[3]){ MEAS.set(id, null); return null; }
+    const bb = measure(sym, vb);
+    if (!bb){ MEAS.set(id, null); return null; }
+    const side = Math.max(bb.width, bb.height);
+    const k = Math.min(3, Math.max(1, Math.min(vb[2], vb[3]) / side));
+    const m = { k: k, vb: vb, cx: bb.x + bb.width / 2, cy: bb.y + bb.height / 2 };
+    MEAS.set(id, m);
+    return m;
+  }
+  function fitSvg(svg){
+    if (svg.dataset.mobFit) return;
+    const u = svg.querySelector('use');
+    if (!u) return;
+    const href = (u.getAttribute('href') || u.getAttribute('xlink:href') || '').replace('#', '');
+    if (IDS.indexOf(href) === -1) return;
+    const m = ensureMeasure(href);
+    if (!m || m.k <= 1.15){ svg.dataset.mobFit = 'skip'; return; }   // глиф заполняет кадр — компенсация не нужна
+    const r = svg.getBoundingClientRect();
+    const w = r.width || 20, h = r.height || 20;
+    const cxPx = (m.cx - m.vb[0]) * (w / m.vb[2]);
+    const cyPx = (m.cy - m.vb[1]) * (h / m.vb[3]);
+    const tx = w / 2 - m.k * cxPx, ty = h / 2 - m.k * cyPx;   // t = O − k·c: центр контента → центр бокса
+    svg.style.transformOrigin = '0 0';
+    svg.style.overflow = 'visible';
+    svg.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + m.k.toFixed(2) + ')';
+    svg.dataset.mobFit = '1';
+  }
   function apply(){
     const narrowNow = !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches);
-    const btn = document.getElementById('compatBtn');
-    const svg = btn && btn.querySelector('svg');
-    const sym = document.getElementById('si-compatibility');
-    if (!svg || !sym) return;
-    if (!narrowNow){ svg.style.transform = ''; svg.style.overflow = ''; return; }   // десктоп: никаких компенсаций
-    const vb = (sym.getAttribute('viewBox') || '0 0 24 24').trim().split(/[\s,]+/).map(Number);
-    if (vb.length !== 4 || !vb[2] || !vb[3]) return;
-    const r = svg.getBoundingClientRect();
-    const boxW = r.width || 20, boxH = r.height || 20;
-    const ppuX = boxW / vb[2], ppuY = boxH / vb[3];
-    const bb = contentBBox(sym, vb);
-    let k = 2.2, cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2;   // фолбэк: центр кадра, фактор 2.2
-    if (bb){
-      k = Math.min(3, Math.max(1, Math.min(vb[2], vb[3]) / Math.max(bb.width, bb.height)));
-      cx = bb.x + bb.width / 2; cy = bb.y + bb.height / 2;
-    }
-    if (k <= 1.15){ svg.style.transform = ''; svg.style.overflow = ''; return; }   // глиф уже заполняет кадр
-    const Ox = boxW / 2, Oy = boxH / 2;
-    const cxPx = (cx - vb[0]) * ppuX, cyPx = (cy - vb[1]) * ppuY;
-    const tx = k * (Ox - cxPx), ty = k * (Oy - cyPx);   // центрируем контент после масштаба
-    svg.style.transformOrigin = '50% 50%';
-    svg.style.overflow = 'visible';                      // масштабированный глиф не режется боксом
-    svg.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + k.toFixed(2) + ')';
+    document.querySelectorAll('svg').forEach(svg => {
+      if (!narrowNow){
+        if (svg.dataset.mobFit === '1'){ svg.style.transform = ''; svg.style.overflow = ''; svg.dataset.mobFit = ''; }
+        return;
+      }
+      fitSvg(svg);
+    });
   }
   apply();
-  window.addEventListener('resize', () => { clearTimeout(window.__mcfT); window.__mcfT = setTimeout(apply, 200); });
+  window.addEventListener('resize', () => { clearTimeout(window.__mfaT); window.__mfaT = setTimeout(apply, 200); });
+  document.addEventListener('click', () => {   // любая модалка может дорисовать svg с проблемным символом
+    if (window.matchMedia && window.matchMedia('(max-width:900px)').matches) setTimeout(apply, 80);
+  }, true);
+  const modal = document.getElementById('compatModal');
+  if (modal && window.MutationObserver) new MutationObserver(() => setTimeout(apply, 30)).observe(modal, { childList: true, subtree: true });
+  window.__mobGlyphViewBox = function(id){   // помощник перманентной правки спрайта: корректный viewBox символа
+    const sym = document.getElementById(id || 'si-compatibility');
+    if (!sym) return 'symbol not found';
+    const vb = (sym.getAttribute('viewBox') || '0 0 24 24').trim().split(/[\s,]+/).map(Number);
+    const bb = measure(sym, vb);
+    if (!bb) return 'bbox unavailable';
+    const pad = Math.max(bb.width, bb.height) * 0.06;
+    return (bb.x - pad).toFixed(2) + ' ' + (bb.y - pad).toFixed(2) + ' ' + (bb.width + pad * 2).toFixed(2) + ' ' + (bb.height + pad * 2).toFixed(2);
+  };
 })();
 
 function mCloseSheets(){ shellApi.closeSheets(); }   // hoisted: вызывается из installBtn-обработчика
