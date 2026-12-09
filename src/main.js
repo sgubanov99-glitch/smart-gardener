@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.30: мобильная шапка: титул в одну строку + подстрочник «версия · сезон» с сезонной точкой и лёгким сезонным тоном фона
+// 3.84.30-31: мобильная шапка: титул в одну строку + подстрочник «версия · сезон» с сезонной точкой и лёгким сезонным тоном фона
 // 3.84.8-29: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
@@ -1348,9 +1348,10 @@ shellApi.init();
   };
 })();
 
-/* --- 3.84.30: мобильная шапка: титул в одну строку + подстрочник «версия · сезон» с сезонной точкой
-      и лёгким сезонным тоном фона; тап по подстрочнику = история ревизий. Десктоп не тронут:
-      все правила под media-query, подстрочник базово скрыт --- */
+/* --- 3.84.31: мобильная шапка (фикс 3.84.30): титул ищется по самому глубокому текстовому совпадению
+      (переживает <br> и двухстрочную разметку), подстрочник «v-версия · сезон» — в собственном wrapper
+      .mob-stack (display:contents на десктопе = раскладка прежняя), шапка = общий предок с кнопкой меню.
+      Десктоп не тронут: .mob-sub скрыт базово, остальное под media-query --- */
 (function mobHeaderUpgrade(){
   function hexToRgba(hex, a){ const n = parseInt(hex.slice(1), 16); return 'rgba(' + ((n>>16)&255) + ',' + ((n>>8)&255) + ',' + (n&255) + ',' + a + ')'; }
   const SEASONS = [
@@ -1360,29 +1361,46 @@ shellApi.init();
     { m:[11,0,1],  word:'зима',  color:'#7E93B8' }
   ];
   const sez = SEASONS.find(s => s.m.indexOf(new Date().getMonth()) !== -1) || SEASONS[0];
-  if (document.getElementById('sg-mob-head-css')) return;
-  const st = document.createElement('style'); st.id = 'sg-mob-head-css';
-  st.textContent =
-    '.mob-sub{display:none}' +   // на десктопе подстрочника нет вовсе
-    '@media (max-width:900px){' +
-    '.mob-head{background:linear-gradient(90deg,' + hexToRgba(sez.color, .10) + ',rgba(0,0,0,0) 62%),linear-gradient(180deg,rgba(255,253,246,.9),rgba(255,253,246,.55))}' +
-    '.mob-head .mob-stack{display:flex;flex-direction:column;min-width:0;flex:1 1 auto;gap:2px}' +
-    '.mob-head .mob-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:19px;line-height:1.15}' +
-    '.mob-sub{display:flex;align-items:center;gap:6px;font:600 10.5px Manrope,sans-serif;color:#8A7A5A;cursor:pointer}' +
-    '.mob-sub .mob-dot{width:8px;height:8px;border-radius:50%;background:' + sez.color + ';flex:none;box-shadow:0 0 0 3px ' + hexToRgba(sez.color, .18) + '}' +
-    '.mob-sub .mob-ver{font-weight:700;color:#64754E;letter-spacing:.02em}' +
-    '}';
-  document.head.appendChild(st);
-  const titleLeaf = Array.from(document.querySelectorAll('header, .app-header, body > div')).map(root =>
-    Array.from(root.querySelectorAll('*')).find(el => el.children.length === 0 && /умный садовод/i.test(el.textContent || ''))
-  ).find(Boolean);
+  if (!document.getElementById('sg-mob-head-css')){
+    const st = document.createElement('style'); st.id = 'sg-mob-head-css';
+    st.textContent =
+      '.mob-stack{display:contents}' +   // десктоп: wrapper невидим для раскладки
+      '.mob-sub{display:none}' +
+      '@media (max-width:900px){' +
+      '.mob-head{background:linear-gradient(90deg,' + hexToRgba(sez.color, .10) + ',rgba(0,0,0,0) 62%),linear-gradient(180deg,rgba(255,253,246,.9),rgba(255,253,246,.55))}' +
+      '.mob-head .mob-stack{display:flex;flex-direction:column;min-width:0;flex:1 1 auto;gap:2px}' +
+      '.mob-head .mob-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:19px;line-height:1.15}' +
+      '.mob-sub{display:flex;align-items:center;gap:6px;font:600 10.5px Manrope,sans-serif;color:#8A7A5A;cursor:pointer}' +
+      '.mob-sub .mob-dot{width:8px;height:8px;border-radius:50%;background:' + sez.color + ';flex:none;box-shadow:0 0 0 3px ' + hexToRgba(sez.color, .18) + '}' +
+      '.mob-sub .mob-ver{font-weight:700;color:#64754E;letter-spacing:.02em}' +
+      '}';
+    document.head.appendChild(st);
+  }
+  const menuBtn = document.getElementById('menuBtn') ||
+    Array.from(document.querySelectorAll('button')).find(b => /меню/i.test((b.textContent || '') + ' ' + (b.getAttribute('aria-label') || '')));
+  // самый глубокий элемент, содержащий ВСЮ фразу (исключая script/style): переживает br и двухстрочную разметку
+  const matches = Array.from(document.querySelectorAll('body *')).filter(el => {
+    const t = String(el.tagName);
+    return t !== 'SCRIPT' && t !== 'STYLE' && /умный\s+садовод/i.test(el.textContent || '');
+  });
+  const titleLeaf = matches.find(el => !matches.some(o => o !== el && el.contains(o)));
   if (!titleLeaf) return;
-  const stack = titleLeaf.parentElement;
-  const header = titleLeaf.closest('header') || stack.parentElement || stack;
-  header.classList.add('mob-head');
-  stack.classList.add('mob-stack');
+  // wrapper-колонка: титул + подстрочник; ряд с иконкой логотипа остаётся снаружи
+  let stack = (titleLeaf.parentElement && titleLeaf.parentElement.classList.contains('mob-stack')) ? titleLeaf.parentElement : null;
+  if (!stack){
+    stack = document.createElement('div');
+    stack.className = 'mob-stack';
+    titleLeaf.parentNode.insertBefore(stack, titleLeaf);
+    stack.appendChild(titleLeaf);
+  }
+  // шапка = общий предок с кнопкой меню (тон фона); фолбэк — родитель стека
+  let header = stack.parentElement;
+  if (menuBtn){ while (header && !header.contains(menuBtn)) header = header.parentElement; }
+  if (!header) header = stack.parentElement;
+  if (header) header.classList.add('mob-head');
   titleLeaf.classList.add('mob-title');
-  titleLeaf.textContent = (titleLeaf.textContent || '').replace(/\s+/g, ' ').trim();   // схлопываем двухстрочность (br/переносы) в одну строку с многоточием
+  if (!titleLeaf.querySelector('svg,img')) titleLeaf.textContent = (titleLeaf.textContent || '').replace(/\s+/g, ' ').trim();   // схлоп br/переносов в одну строку
+  else titleLeaf.querySelectorAll('br').forEach(br => br.remove());   // иконка внутри титула: убираем только переносы
   if (!stack.querySelector('.mob-sub')){
     const sub = document.createElement('div');
     sub.className = 'mob-sub';
