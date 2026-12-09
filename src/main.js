@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.8-27: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
+// 3.84.8-28: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
 //      titleEl до 3 уровней с защитой «в скоупе нет кнопок строк» (titleEl — текстовый лист, svg лежит в обёртке)
@@ -1264,42 +1264,54 @@ shellApi.init();
   document.head.appendChild(st);
 })();
 
-/* --- 3.84.27: нормализация viewBox символов спрайта, чей контент не заполняет кадр
-      (si-compatibility: геометрия занимает долю кадра 24 → знак мелкий при любом размере бокса).
-      getBBox у <symbol> отсутствует, поэтому bbox = объединение bbox детей-path; viewBox
-      перекадрируется в квадрат вокруг контента. Действует на всех ширинах: кадр символа
-      объективно неверен, на десктопе знак тоже мелкий/обрезанный --- */
-(function spriteViewBoxNormalize(){
-  const IDS = ['si-compatibility','si-settings','si-companion','si-leaf','si-bloom-badge','si-cover','si-flower','si-ornament','si-flowerbed','si-flowerbed-cap'];
-  function contentBBox(sym){
-    let x1=Infinity, y1=Infinity, x2=-Infinity, y2=-Infinity, found=false;
-    sym.querySelectorAll('path,circle,rect,ellipse,line,polyline,polygon').forEach(g=>{
-      const fl = (g.getAttribute('fill')||'').toLowerCase(), st = (g.getAttribute('stroke')||'').toLowerCase();
-      const invisible = (fl==='none'||fl==='transparent') && (!st||st==='none'||st==='transparent');   // невидимые хит-рамки не учитываем
-      if (invisible) return;
-      let b; try { b = g.getBBox(); } catch(e){ return; }
-      if (!b || (b.width===0 && b.height===0)) return;
-      found = true;
-      x1=Math.min(x1,b.x); y1=Math.min(y1,b.y); x2=Math.max(x2,b.x+b.width); y2=Math.max(y2,b.y+b.height);
-    });
-    return found ? { x:x1, y:y1, w:x2-x1, h:y2-y1 } : null;
+/* --- 3.84.28: иконка «Совместимость» в общий кегль тулбара (только ≤900px):
+      контент символа измеряется оффскрин-клоном (getBBox по рендеренному дереву),
+      компенсация — transform scale+translate на svg кнопки; символ и десктоп не меняются --- */
+(function mobCompatGlyphFit(){
+  function contentBBox(sym, vb){
+    const ns = 'http://www.w3.org/2000/svg';
+    const host = document.createElementNS(ns, 'svg');
+    host.setAttribute('width', vb[2]); host.setAttribute('height', vb[3]);
+    host.setAttribute('viewBox', vb.join(' '));
+    host.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden';   // рендерится, но не виден: getBBox надёжен
+    const g = document.createElementNS(ns, 'g');
+    const clone = sym.cloneNode(true);
+    while (clone.firstChild) g.appendChild(clone.firstChild);   // дети символа → в группу оффскрин-svg
+    host.appendChild(g);
+    document.body.appendChild(host);
+    let bb = null;
+    try { bb = g.getBBox(); } catch(e){ bb = null; }
+    host.remove();
+    return (bb && bb.width > 0 && bb.height > 0) ? bb : null;
   }
-  IDS.forEach(id=>{
-    const sym = document.getElementById(id);
-    if (!sym) return;
-    const vb = (sym.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
-    if (vb.length!==4 || !vb[2] || !vb[3]) return;
-    const b = contentBBox(sym);
-    if (!b || b.w<=0 || b.h<=0) return;
-    const side = Math.max(b.w, b.h);
-    const ratio = side / Math.min(vb[2], vb[3]);
-    const cx = b.x + b.w/2, cy = b.y + b.h/2;
-    const centered = Math.abs(cx - (vb[0]+vb[2]/2)) <= vb[2]*0.08 && Math.abs(cy - (vb[1]+vb[3]/2)) <= vb[3]*0.08;
-    if (ratio >= 0.85 && ratio <= 1.12 && centered) return;   // кадр уже корректен — не трогаем
-    const pad = side*0.06;
-    const s = side + pad*2;
-    sym.setAttribute('viewBox', (cx - s/2).toFixed(2)+' '+(cy - s/2).toFixed(2)+' '+s.toFixed(2)+' '+s.toFixed(2));
-  });
+  function apply(){
+    const narrowNow = !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches);
+    const btn = document.getElementById('compatBtn');
+    const svg = btn && btn.querySelector('svg');
+    const sym = document.getElementById('si-compatibility');
+    if (!svg || !sym) return;
+    if (!narrowNow){ svg.style.transform = ''; svg.style.overflow = ''; return; }   // десктоп: никаких компенсаций
+    const vb = (sym.getAttribute('viewBox') || '0 0 24 24').trim().split(/[\s,]+/).map(Number);
+    if (vb.length !== 4 || !vb[2] || !vb[3]) return;
+    const r = svg.getBoundingClientRect();
+    const boxW = r.width || 20, boxH = r.height || 20;
+    const ppuX = boxW / vb[2], ppuY = boxH / vb[3];
+    const bb = contentBBox(sym, vb);
+    let k = 2.2, cx = vb[0] + vb[2] / 2, cy = vb[1] + vb[3] / 2;   // фолбэк: центр кадра, фактор 2.2
+    if (bb){
+      k = Math.min(3, Math.max(1, Math.min(vb[2], vb[3]) / Math.max(bb.width, bb.height)));
+      cx = bb.x + bb.width / 2; cy = bb.y + bb.height / 2;
+    }
+    if (k <= 1.15){ svg.style.transform = ''; svg.style.overflow = ''; return; }   // глиф уже заполняет кадр
+    const Ox = boxW / 2, Oy = boxH / 2;
+    const cxPx = (cx - vb[0]) * ppuX, cyPx = (cy - vb[1]) * ppuY;
+    const tx = k * (Ox - cxPx), ty = k * (Oy - cyPx);   // центрируем контент после масштаба
+    svg.style.transformOrigin = '50% 50%';
+    svg.style.overflow = 'visible';                      // масштабированный глиф не режется боксом
+    svg.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + k.toFixed(2) + ')';
+  }
+  apply();
+  window.addEventListener('resize', () => { clearTimeout(window.__mcfT); window.__mcfT = setTimeout(apply, 200); });
 })();
 
 function mCloseSheets(){ shellApi.closeSheets(); }   // hoisted: вызывается из installBtn-обработчика
