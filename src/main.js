@@ -1264,27 +1264,42 @@ shellApi.init();
   document.head.appendChild(st);
 })();
 
-/* --- 3.84.27: привод viewBox символов тулбара к фактическому bbox глифа (только ≤900px;
-      на десктопе исходный viewBox восстанавливается) — лечит и обрезанный глиф (f>1), и мелкий (f<0.72) --- */
-(function mobCompatGlyphFit(){
-  const ORIG = new Map();
-  function fit(id){
+/* --- 3.84.27: нормализация viewBox символов спрайта, чей контент не заполняет кадр
+      (si-compatibility: геометрия занимает долю кадра 24 → знак мелкий при любом размере бокса).
+      getBBox у <symbol> отсутствует, поэтому bbox = объединение bbox детей-path; viewBox
+      перекадрируется в квадрат вокруг контента. Действует на всех ширинах: кадр символа
+      объективно неверен, на десктопе знак тоже мелкий/обрезанный --- */
+(function spriteViewBoxNormalize(){
+  const IDS = ['si-compatibility','si-settings','si-companion','si-leaf','si-bloom-badge','si-cover','si-flower','si-ornament','si-flowerbed','si-flowerbed-cap'];
+  function contentBBox(sym){
+    let x1=Infinity, y1=Infinity, x2=-Infinity, y2=-Infinity, found=false;
+    sym.querySelectorAll('path,circle,rect,ellipse,line,polyline,polygon').forEach(g=>{
+      const fl = (g.getAttribute('fill')||'').toLowerCase(), st = (g.getAttribute('stroke')||'').toLowerCase();
+      const invisible = (fl==='none'||fl==='transparent') && (!st||st==='none'||st==='transparent');   // невидимые хит-рамки не учитываем
+      if (invisible) return;
+      let b; try { b = g.getBBox(); } catch(e){ return; }
+      if (!b || (b.width===0 && b.height===0)) return;
+      found = true;
+      x1=Math.min(x1,b.x); y1=Math.min(y1,b.y); x2=Math.max(x2,b.x+b.width); y2=Math.max(y2,b.y+b.height);
+    });
+    return found ? { x:x1, y:y1, w:x2-x1, h:y2-y1 } : null;
+  }
+  IDS.forEach(id=>{
     const sym = document.getElementById(id);
     if (!sym) return;
-    if (!ORIG.has(id)) ORIG.set(id, sym.getAttribute('viewBox'));
-    const narrowNow = !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches);
-    if (!narrowNow){ const o = ORIG.get(id); if (o) sym.setAttribute('viewBox', o); return; }   // десктоп: исходный кадр
-    let b; try { b = sym.getBBox(); } catch(e){ return; }
-    const vb = (ORIG.get(id) || '0 0 24 24').trim().split(/[\s,]+/).map(Number);
-    if (!b || b.width <= 0 || !vb[2] || !vb[3]) return;
-    const f = Math.max(b.width / vb[2], b.height / vb[3]);
-    if (f >= 0.72 && f <= 1.08) return;   // глиф заполняет кадр — правка не нужна
-    const pad = Math.max(b.width, b.height) * 0.06;
-    sym.setAttribute('viewBox', (b.x - pad) + ' ' + (b.y - pad) + ' ' + (b.width + pad * 2) + ' ' + (b.height + pad * 2));   // весь глиф в кадр, с полями
-  }
-  function applyAll(){ ['si-compatibility', 'si-settings'].forEach(fit); }
-  applyAll();
-  window.addEventListener('resize', () => { clearTimeout(window.__mcfT); window.__mcfT = setTimeout(applyAll, 200); });
+    const vb = (sym.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number);
+    if (vb.length!==4 || !vb[2] || !vb[3]) return;
+    const b = contentBBox(sym);
+    if (!b || b.w<=0 || b.h<=0) return;
+    const side = Math.max(b.w, b.h);
+    const ratio = side / Math.min(vb[2], vb[3]);
+    const cx = b.x + b.w/2, cy = b.y + b.h/2;
+    const centered = Math.abs(cx - (vb[0]+vb[2]/2)) <= vb[2]*0.08 && Math.abs(cy - (vb[1]+vb[3]/2)) <= vb[3]*0.08;
+    if (ratio >= 0.85 && ratio <= 1.12 && centered) return;   // кадр уже корректен — не трогаем
+    const pad = side*0.06;
+    const s = side + pad*2;
+    sym.setAttribute('viewBox', (cx - s/2).toFixed(2)+' '+(cy - s/2).toFixed(2)+' '+s.toFixed(2)+' '+s.toFixed(2));
+  });
 })();
 
 function mCloseSheets(){ shellApi.closeSheets(); }   // hoisted: вызывается из installBtn-обработчика
