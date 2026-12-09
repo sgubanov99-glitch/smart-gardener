@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.30-33: мобильная шапка: титул в одну строку + подстрочник «версия · сезон» с сезонной точкой и лёгким сезонным тоном фона
+// 3.84.30: мобильная шапка: титул в одну строку + подстрочник «версия · сезон» с сезонной точкой и лёгким сезонным тоном фона
 // 3.84.8-29: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
@@ -1348,75 +1348,46 @@ shellApi.init();
   };
 })();
 
-/* --- 3.84.33: мобильная шапка: титул в одну строку + подстрочник «версия · сезон» с сезонной точкой
-      и лёгким сезонным тоном фона; тап по подстрочнику = история ревизий. Десктоп не тронут:
-      .mob-sub скрыт базово, .mob-stack = display:contents, остальное под media-query.
-      Поиск титула: самое глубокое совпадение /умный\W{0,6}садовод/i (переживает <br>, две строки,
-      иконку внутри и любые разделители); диагностика в консоль на каждом исходе --- */
-(function mobHeaderUpgrade(){
-  function hexToRgba(hex, a){ const n = parseInt(hex.slice(1), 16); return 'rgba(' + ((n>>16)&255) + ',' + ((n>>8)&255) + ',' + (n&255) + ',' + a + ')'; }
-  const SEASONS = [
-    { m:[2,3,4],   word:'весна', color:'#7FA863' },
-    { m:[5,6,7],   word:'лето',  color:'#E8A05C' },
-    { m:[8,9,10],  word:'осень', color:'#D97E6A' },
-    { m:[11,0,1],  word:'зима',  color:'#7E93B8' }
-  ];
-  const sez = SEASONS.find(s => s.m.indexOf(new Date().getMonth()) !== -1) || SEASONS[0];
-  if (!document.getElementById('sg-mob-head-css')){
-    const st = document.createElement('style'); st.id = 'sg-mob-head-css';
-    st.textContent =
-      '.mob-stack{display:contents}' +   // десктоп: wrapper невидим для раскладки
-      '.mob-sub{display:none}' +         // десктоп: подстрочника нет вовсе
-      '@media (max-width:900px){' +
-      '.mob-head{background:linear-gradient(90deg,' + hexToRgba(sez.color, .10) + ',rgba(0,0,0,0) 62%),linear-gradient(180deg,rgba(255,253,246,.9),rgba(255,253,246,.55))}' +
-      '.mob-head .mob-stack{display:flex;flex-direction:column;min-width:0;flex:1 1 auto;gap:2px}' +
-      '.mob-head .mob-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:19px;line-height:1.15}' +
-      '.mob-sub{display:flex;align-items:center;gap:6px;font:600 10.5px Manrope,sans-serif;color:#8A7A5A;cursor:pointer}' +
-      '.mob-sub .mob-dot{width:8px;height:8px;border-radius:50%;background:' + sez.color + ';flex:none;box-shadow:0 0 0 3px ' + hexToRgba(sez.color, .18) + '}' +
-      '.mob-sub .mob-ver{font-weight:700;color:#64754E;letter-spacing:.02em}' +
-      '}';
-    document.head.appendChild(st);
-  }
+/* --- 3.84.30: мобильная шапка: имя в одну строку + тапабельная ревизия с сезонным тоном + бренд-линия;
+      десктоп не тронут (CSS под media-query, клик-гейт по ширине) --- */
+(function mobileHeader38430(){
+  const st = document.createElement('style'); st.id = 'sg-mob-hdr-38430';
+  st.textContent =
+    '@media (max-width:900px){' +
+    '.mob-hdr{position:relative;flex-wrap:nowrap!important;row-gap:0!important;align-items:center!important}' +
+    '.mob-hdr::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;border-radius:2px;' +
+    'background:linear-gradient(90deg,rgba(138,155,110,0),rgba(138,155,110,.45) 30%,rgba(215,149,172,.40) 70%,rgba(138,155,110,0))}' +
+    '.mob-hdr > svg,.mob-hdr > img{flex:none}' +
+    '.mob-hdr #menuBtn{flex:0 0 auto}' +
+    '.mob-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(18px,5.4vw,22px);line-height:1.15;flex:0 1 auto;min-width:0}' +
+    '.mob-ver{display:inline-flex;align-items:center;flex:none;cursor:pointer;' +
+    'font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.2px;padding:4px 8px;border-radius:999px}' +
+    '.mob-ver.season-spring{background:rgba(126,164,84,.16);color:#4E6B3A}' +
+    '.mob-ver.season-summer{background:rgba(138,155,110,.18);color:#5E7247}' +
+    '.mob-ver.season-autumn{background:rgba(232,160,92,.18);color:#8A5A2B}' +
+    '.mob-ver.season-winter{background:rgba(126,147,184,.16);color:#46587A}' +
+    '}';
+  document.head.appendChild(st);
+  const av = document.getElementById('appVersion');
+  if (!av) return;
+  const pill = (av.parentElement && (av.parentElement.textContent || '').trim() === (av.textContent || '').trim()) ? av.parentElement : av;
+  pill.classList.remove('mob-hide');   // 3.84.30: возвращаем ревизию в мобильную шапку (скрывалась с 3.84.15)
+  const mo = new Date().getMonth();
+  const season = (mo >= 2 && mo <= 4) ? 'spring' : (mo >= 5 && mo <= 7) ? 'summer' : (mo >= 8 && mo <= 10) ? 'autumn' : 'winter';
+  pill.classList.add('mob-ver', 'season-' + season);
   const menuBtn = document.getElementById('menuBtn') ||
     Array.from(document.querySelectorAll('button')).find(b => /меню/i.test((b.textContent || '') + ' ' + (b.getAttribute('aria-label') || '')));
-  const RE_TITLE = /умный\W{0,6}садовод/i;   // 3.84.33: \W{0,6} переживает пробел, <br>-склейку, «—», nbsp и отсутствие разделителя
-  const matches = Array.from(document.querySelectorAll('body *')).filter(el => {
-    const t = String(el.tagName);
-    return t !== 'SCRIPT' && t !== 'STYLE' && RE_TITLE.test(el.textContent || '');
+  const hdr = (menuBtn && (menuBtn.closest('header') || menuBtn.parentElement)) || pill.parentElement;
+  if (hdr) hdr.classList.add('mob-hdr');
+  const title = Array.from((hdr || document).querySelectorAll('*')).find(el =>
+    el.children.length === 0 && /умный\s+садовод/i.test((el.textContent || '').trim()));
+  if (title) title.classList.add('mob-title');   // имя в одну строку с многоточием-страховкой
+  pill.addEventListener('click', () => {
+    if (!(window.matchMedia && window.matchMedia('(max-width:900px)').matches)) return;   // десктоп: пилюля статична, как прежде
+    const hb = document.getElementById('historyBtn') || document.querySelector('[data-mact="historyBtn"]');
+    if (hb) hb.click();
+    else showToast('Ревизия ' + (av.textContent || '').trim() + ' · история версий — в Меню');
   });
-  const titleLeaf = matches.find(el => !matches.some(o => o !== el && el.contains(o)));   // самое глубокое совпадение
-  if (!titleLeaf){
-    console.warn('[mob-head 3.84.33] титул не найден; разметка шапки:', (document.querySelector('header') || document.body).outerHTML.slice(0, 400));
-    return;
-  }
-  let stack = (titleLeaf.parentElement && titleLeaf.parentElement.classList.contains('mob-stack')) ? titleLeaf.parentElement : null;
-  if (!stack){
-    stack = document.createElement('div');
-    stack.className = 'mob-stack';
-    titleLeaf.parentNode.insertBefore(stack, titleLeaf);
-    stack.appendChild(titleLeaf);
-  }
-  let header = stack.parentElement;
-  if (menuBtn){ while (header && !header.contains(menuBtn)) header = header.parentElement; }
-  if (!header) header = stack.parentElement;
-  if (header){ header.classList.add('mob-head'); header.dataset.mobHead = '1'; }
-  titleLeaf.classList.add('mob-title');
-  if (!titleLeaf.querySelector('svg,img')) titleLeaf.textContent = (titleLeaf.textContent || '').replace(/\s+/g, ' ').trim();
-  else titleLeaf.querySelectorAll('br').forEach(br => br.remove());
-  if (!stack.querySelector('.mob-sub')){
-    const sub = document.createElement('div');
-    sub.className = 'mob-sub';
-    sub.setAttribute('role', 'button');
-    sub.setAttribute('aria-label', 'Версия приложения и история ревизий');
-    sub.innerHTML = '<span class="mob-dot"></span><span class="mob-ver">v' + APP_VERSION + '</span><span>·</span><span>' + sez.word + '</span>';
-    stack.appendChild(sub);
-    sub.addEventListener('click', () => {
-      const hb = document.getElementById('historyBtn');
-      if (hb) hb.click();
-      else showToast('Умный садовод v' + APP_VERSION + ' · история ревизий: Меню → История');
-    });
-  }
-  console.info('[mob-head 3.84.33] применено: титул=', titleLeaf.tagName + '.' + (titleLeaf.className || ''), '; сезон=', sez.word, '; подстрочник=', !!stack.querySelector('.mob-sub'));
 })();
 
 function mCloseSheets(){ shellApi.closeSheets(); }   // hoisted: вызывается из installBtn-обработчика
