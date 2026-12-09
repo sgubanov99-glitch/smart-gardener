@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.30-32: мобильная шапка: титул в одну строку + подстрочник «версия · сезон» с сезонной точкой и лёгким сезонным тоном фона
+// 3.84.30: мобильная шапка: титул в одну строку + подстрочник «версия · сезон» с сезонной точкой и лёгким сезонным тоном фона
 // 3.84.8-29: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
@@ -1348,65 +1348,45 @@ shellApi.init();
   };
 })();
 
-/* --- 3.84.32: мобильная шапка МИНИМАЛЬНО: без перестройки раскладки — только точечные размеры
-      (имя 17px в одну строку со скрытым br, версия микро-пилюлей рядом с именем, бургер фикс 48px)
-      + модалки/обучение по ширине экрана. Десктоп не тронут: инлайны снимаются при >900px --- */
-(function mobileHeader38432(){
-  const st = document.createElement('style'); st.id = 'sg-mob-hdr-38432';
+/* --- 3.84.30: мобильная шапка: имя в одну строку + тапабельная ревизия с сезонным тоном + бренд-линия;
+      десктоп не тронут (CSS под media-query, клик-гейт по ширине) --- */
+(function mobileHeader38430(){
+  const st = document.createElement('style'); st.id = 'sg-mob-hdr-38430';
   st.textContent =
     '@media (max-width:900px){' +
-    '.mh-title br{display:none}' +
-    '.mh-ver{font:700 10px/1 Manrope,sans-serif!important;letter-spacing:.2px;padding:3px 7px!important;border-radius:999px!important;' +
-    'display:inline-flex!important;align-items:center;flex:none!important;cursor:pointer}' +
-    '.mh-ver.season-spring{background:rgba(126,164,84,.16);color:#4E6B3A}' +
-    '.mh-ver.season-summer{background:rgba(138,155,110,.18);color:#5E7247}' +
-    '.mh-ver.season-autumn{background:rgba(232,160,92,.18);color:#8A5A2B}' +
-    '.mh-ver.season-winter{background:rgba(126,147,184,.16);color:#46587A}' +
-    /* обучение и модалки — по ширине экрана */
-    '.modal,[role="dialog"],.onboarding-card,.m-sheet-panel,' +
-    '[class*="onboard" i] > div,[id*="onboard" i] > div,[class*="tutorial" i] > div,[id*="tutorial" i] > div,' +
-    '[class*="overlay" i] > div{max-width:calc(100vw - 24px)!important;box-sizing:border-box!important}' +
-    '.modal img,.modal svg,[role="dialog"] img,[role="dialog"] svg,[class*="onboard" i] img,[class*="onboard" i] svg{max-width:100%!important;height:auto!important}' +
+    '.mob-hdr{position:relative;flex-wrap:nowrap!important;row-gap:0!important;align-items:center!important}' +
+    '.mob-hdr::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;border-radius:2px;' +
+    'background:linear-gradient(90deg,rgba(138,155,110,0),rgba(138,155,110,.45) 30%,rgba(215,149,172,.40) 70%,rgba(138,155,110,0))}' +
+    '.mob-hdr > svg,.mob-hdr > img{flex:none}' +
+    '.mob-hdr #menuBtn{flex:0 0 auto}' +
+    '.mob-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(18px,5.4vw,22px);line-height:1.15;flex:0 1 auto;min-width:0}' +
+    '.mob-ver{display:inline-flex;align-items:center;flex:none;cursor:pointer;' +
+    'font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.2px;padding:4px 8px;border-radius:999px}' +
+    '.mob-ver.season-spring{background:rgba(126,164,84,.16);color:#4E6B3A}' +
+    '.mob-ver.season-summer{background:rgba(138,155,110,.18);color:#5E7247}' +
+    '.mob-ver.season-autumn{background:rgba(232,160,92,.18);color:#8A5A2B}' +
+    '.mob-ver.season-winter{background:rgba(126,147,184,.16);color:#46587A}' +
     '}';
   document.head.appendChild(st);
-  const saved = new Map();
-  function setS(el, props){ if (!el) return; let m = saved.get(el); if (!m){ m = new Map(); saved.set(el, m); } Object.keys(props).forEach(k => { if (!m.has(k)) m.set(k, el.style[k] || ''); el.style[k] = props[k]; }); }
-  function resetS(){ saved.forEach((m, el) => { m.forEach((old, k) => { if (old) el.style[k] = old; else el.style.removeProperty(k); }); }); saved.clear(); }
-  function narrow(){ return !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches); }
   const av = document.getElementById('appVersion');
-  const pill = av ? ((av.parentElement && (av.parentElement.textContent || '').trim() === (av.textContent || '').trim()) ? av.parentElement : av) : null;
+  if (!av) return;
+  const pill = (av.parentElement && (av.parentElement.textContent || '').trim() === (av.textContent || '').trim()) ? av.parentElement : av;
+  pill.classList.remove('mob-hide');   // 3.84.30: возвращаем ревизию в мобильную шапку (скрывалась с 3.84.15)
+  const mo = new Date().getMonth();
+  const season = (mo >= 2 && mo <= 4) ? 'spring' : (mo >= 5 && mo <= 7) ? 'summer' : (mo >= 8 && mo <= 10) ? 'autumn' : 'winter';
+  pill.classList.add('mob-ver', 'season-' + season);
   const menuBtn = document.getElementById('menuBtn') ||
     Array.from(document.querySelectorAll('button')).find(b => /меню/i.test((b.textContent || '') + ' ' + (b.getAttribute('aria-label') || '')));
-  const hdr = (menuBtn && (menuBtn.closest('header') || menuBtn.parentElement)) || (pill && pill.parentElement);
-  const norm = s => (s || '').replace(/\s+/g, ' ').trim();
-  let title = null;
-  if (hdr){
-    const cands = Array.from(hdr.querySelectorAll('*')).filter(el => norm(el.textContent).toLowerCase() === 'умный садовод');
-    title = cands.find(el => !cands.some(o => o !== el && el.contains(o))) || cands[0] || null;
-    if (!title) title = Array.from(hdr.querySelectorAll('*')).find(el => el.querySelector && el.querySelector('br') && /умный/i.test(el.textContent || '')) || null;
-  }
-  function apply(){
-    if (!narrow()){ resetS(); return; }   // десктоп: снимаем все инлайны = состояние базы
-    if (pill){
-      pill.classList.remove('mob-hide');   // возвращаем ревизию в мобильную шапку
-      const mo = new Date().getMonth();
-      const season = (mo >= 2 && mo <= 4) ? 'spring' : (mo >= 5 && mo <= 7) ? 'summer' : (mo >= 8 && mo <= 10) ? 'autumn' : 'winter';
-      pill.classList.add('mh-ver', 'season-' + season);
-    }
-    if (title){
-      title.classList.add('mh-title');
-      setS(title, { fontSize: '17px', lineHeight: '1.15', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: '0', flex: '0 1 auto' });   // одна строка, многоточие только в крайнем случае
-    }
-    if (menuBtn){
-      setS(menuBtn, { width: '48px', minWidth: '48px', maxWidth: '48px', padding: '10px 0', boxSizing: 'border-box', flex: '0 0 auto' });   // бургер фикс-ширины — не расползается и не обрезается
-    }
-  }
-  apply();
-  window.addEventListener('resize', () => { clearTimeout(window.__mh32T); window.__mh32T = setTimeout(apply, 200); });
-  if (pill) pill.addEventListener('click', () => {   // мобиль: тап по ревизии = история версий; десктоп: статична
-    if (!narrow()) return;
+  const hdr = (menuBtn && (menuBtn.closest('header') || menuBtn.parentElement)) || pill.parentElement;
+  if (hdr) hdr.classList.add('mob-hdr');
+  const title = Array.from((hdr || document).querySelectorAll('*')).find(el =>
+    el.children.length === 0 && /умный\s+садовод/i.test((el.textContent || '').trim()));
+  if (title) title.classList.add('mob-title');   // имя в одну строку с многоточием-страховкой
+  pill.addEventListener('click', () => {
+    if (!(window.matchMedia && window.matchMedia('(max-width:900px)').matches)) return;   // десктоп: пилюля статична, как прежде
     const hb = document.getElementById('historyBtn') || document.querySelector('[data-mact="historyBtn"]');
-    if (hb) hb.click(); else showToast('Ревизия ' + (av.textContent || '').trim() + ' · история версий — в Меню');
+    if (hb) hb.click();
+    else showToast('Ревизия ' + (av.textContent || '').trim() + ' · история версий — в Меню');
   });
 })();
 
