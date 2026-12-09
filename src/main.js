@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.30-34: мобильная шапка: титул в одну строку + подстрочник «версия · сезон» с сезонной точкой и лёгким сезонным тоном фона
+// 3.84.30-35: мобильная шапка: титул в одну строку + подстрочник «версия · сезон» с сезонной точкой и лёгким сезонным тоном фона
 // 3.84.8-29: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
@@ -1348,63 +1348,79 @@ shellApi.init();
   };
 })();
 
-/* --- 3.84.34: мобильная шапка: строка 1 = иконка + имя в одну строку + Меню (размер Меню не меняем);
-      строка 2 = пилюля ревизии ПОД именем (колонка .mh-col); на десктопе .mh-col = display:contents,
-      поэтому десктопная шапка идентична прежней; бренд-линия сохранена --- */
-(function mobileHeader38434(){
-  const st = document.createElement('style'); st.id = 'sg-mob-hdr-38434';
+/* --- 3.84.35: мобильная шапка: перенос ревизии ПОД имя — ТОЛЬКО на мобильной ширине:
+      колонка .mh-col собирается при ≤900px и разбирается при >900px с восстановлением
+      исходных позиций узлов (запомнены до первой перестановки) — десктопный DOM и раскладка
+      прежние; иконка у левого края, имя меньшим кеглем в одну строку, размер «Меню» не меняем --- */
+(function mobileHeader38435(){
+  const st = document.createElement('style'); st.id = 'sg-mob-hdr-38435';
   st.textContent =
     '@media (max-width:900px){' +
     '.mob-hdr{position:relative;display:flex;flex-wrap:nowrap;align-items:center;column-gap:8px;row-gap:0;' +
-    'max-width:100vw;box-sizing:border-box;padding-right:8px}' +
+    'max-width:100vw;box-sizing:border-box;padding-left:0;padding-right:8px;justify-content:flex-start}' +
+    '.mob-hdr > *:first-child{margin-left:0!important}' +   // иконка вплотную к левому краю
     '.mob-hdr::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;border-radius:2px;' +
     'background:linear-gradient(90deg,rgba(138,155,110,0),rgba(138,155,110,.45) 30%,rgba(215,149,172,.40) 70%,rgba(138,155,110,0))}' +
     '.mob-hdr > svg,.mob-hdr > img{flex:none}' +
-    '.mob-hdr #menuBtn{flex:0 0 auto}' +   // только запрет сжатия; ширина/высота/паддинги кнопки не изменяются
-    '.mh-col{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;flex:0 1 auto}' +   // колонка «имя + ревизия»
+    '.mob-hdr #menuBtn{flex:0 0 auto}' +   // только запрет сжатия; размер кнопки не изменяется
+    '.mh-col{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;flex:0 1 auto}' +
     '.mob-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' +
-    'font-size:clamp(16px,4.6vw,20px);line-height:1.15;min-width:0;max-width:100%}' +
-    '.mob-title br{display:none}' +   // разметочный перенос гасим — имя в одну строку
+    'font-size:clamp(15px,4.3vw,18px);line-height:1.15;min-width:0;max-width:100%}' +
+    '.mob-title br{display:none}' +   // разметочный перенос имени гасим — одна строка
     '.mob-ver{display:inline-flex;align-items:center;flex:none;cursor:pointer;' +
-    'font:700 10.5px/1 Manrope,sans-serif;letter-spacing:.2px;padding:4px 8px;border-radius:999px}' +
+    'font:700 10px/1 Manrope,sans-serif;letter-spacing:.2px;padding:3px 7px;border-radius:999px}' +
     '.mob-ver.season-spring{background:rgba(126,164,84,.16);color:#4E6B3A}' +
     '.mob-ver.season-summer{background:rgba(138,155,110,.18);color:#5E7247}' +
     '.mob-ver.season-autumn{background:rgba(232,160,92,.18);color:#8A5A2B}' +
     '.mob-ver.season-winter{background:rgba(126,147,184,.16);color:#46587A}' +
-    '}' +
-    '@media (min-width:901px){.mh-col{display:contents}}';   // десктоп: обёртка невидима для раскладки
+    '}';
   document.head.appendChild(st);
+  function narrow(){ return !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches); }
   const av = document.getElementById('appVersion');
   if (!av) return;
   const pill = (av.parentElement && (av.parentElement.textContent || '').trim() === (av.textContent || '').trim()) ? av.parentElement : av;
-  pill.classList.remove('mob-hide');   // ревизия видна на мобильном (скрывалась с 3.84.15)
+  pill.classList.remove('mob-hide');   // ревизия видна на мобильном (скрывалась с 3.84.15); на десктопе она и так видна
   const mo = new Date().getMonth();
   const season = (mo >= 2 && mo <= 4) ? 'spring' : (mo >= 5 && mo <= 7) ? 'summer' : (mo >= 8 && mo <= 10) ? 'autumn' : 'winter';
-  pill.classList.add('mob-ver', 'season-' + season);
+  pill.classList.add('mob-ver', 'season-' + season);   // классы инертны на десктопе (CSS под media-query)
   const menuBtn = document.getElementById('menuBtn') ||
     Array.from(document.querySelectorAll('button')).find(b => /меню/i.test((b.textContent || '') + ' ' + (b.getAttribute('aria-label') || '')));
   const hdr = (menuBtn && (menuBtn.closest('header') || menuBtn.parentElement)) || pill.parentElement;
   if (!hdr) return;
   hdr.classList.add('mob-hdr');
-  // имя: элемент с точным текстом (допускаем единственный <br> внутри) либо фолбэк — прямой потомок шапки со словом «Умный»
   const norm = s => (s || '').replace(/\s+/g, ' ').trim();
   let title = Array.from(hdr.querySelectorAll('*')).find(el =>
-    norm(el.textContent).toLowerCase() === 'умный садовод' &&
-    (el.children.length === 0 || (el.children.length === 1 && String(el.children[0].tagName).toLowerCase() === 'br')));
+    (el.children.length === 0 || (el.children.length === 1 && String(el.children[0].tagName).toLowerCase() === 'br')) &&
+    norm(el.textContent).toLowerCase() === 'умный садовод');
   if (!title) title = Array.from(hdr.children).find(c => /умный/i.test(norm(c.textContent))) || null;
-  if (title) title.classList.add('mob-title');
-  // колонка «имя + ревизия»: ревизия второй строкой под именем; на десктопе display:contents сохраняет прежнюю раскладку
-  if (title && pill && title.parentElement){
-    const parent = title.parentElement;
-    if (!parent.querySelector(':scope > .mh-col')){
-      const col = document.createElement('div'); col.className = 'mh-col';
-      parent.insertBefore(col, title);
-      col.appendChild(title);
-      col.appendChild(pill);
-    }
+  if (!title) return;
+  title.classList.add('mob-title');
+  // исходные позиции ЗАПОМИНАЕМ один раз до первой перестановки — по ним разбираем колонку на десктопе
+  const origT = { parent: title.parentElement, next: title.nextSibling };
+  const origP = { parent: pill.parentElement, next: pill.nextSibling };
+  let col = null;
+  function wrap(){   // мобиль: колонка «имя + ревизия второй строкой»
+    if (col) return;
+    col = document.createElement('div'); col.className = 'mh-col';
+    origT.parent.insertBefore(col, title);
+    col.appendChild(title);
+    col.appendChild(pill);
   }
+  function unwrap(){   // десктоп: возвращаем узлы на исходные места, колонку удаляем
+    if (!col) return;
+    const put = (node, orig) => {
+      const ref = (orig.next && orig.next.parentNode === orig.parent) ? orig.next : null;
+      if (ref) orig.parent.insertBefore(node, ref); else orig.parent.appendChild(node);
+    };
+    put(pill, origP);   // сначала пилюля, затем титул — ссылки «следующий узел» снова валидны
+    put(title, origT);
+    col.remove(); col = null;
+  }
+  function apply(){ if (narrow()) wrap(); else unwrap(); }
+  apply();
+  window.addEventListener('resize', () => { clearTimeout(window.__mh35T); window.__mh35T = setTimeout(apply, 200); });
   pill.addEventListener('click', () => {   // мобиль: тап по ревизии = история версий; десктоп: статична
-    if (!(window.matchMedia && window.matchMedia('(max-width:900px)').matches)) return;
+    if (!narrow()) return;
     const hb = document.getElementById('historyBtn') || document.querySelector('[data-mact="historyBtn"]');
     if (hb) hb.click(); else showToast('Ревизия ' + (av.textContent || '').trim() + ' · история версий — в Меню');
   });
