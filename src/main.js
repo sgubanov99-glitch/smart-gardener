@@ -1,4 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
+// 3.84.30: мобильная шапка: титул в одну строку + подстрочник «версия · сезон» с сезонной точкой и лёгким сезонным тоном фона
 // 3.84.8-29: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
@@ -1345,6 +1346,56 @@ shellApi.init();
     const pad = Math.max(bb.width, bb.height) * 0.06;
     return (bb.x - pad).toFixed(2) + ' ' + (bb.y - pad).toFixed(2) + ' ' + (bb.width + pad * 2).toFixed(2) + ' ' + (bb.height + pad * 2).toFixed(2);
   };
+})();
+
+/* --- 3.84.30: мобильная шапка: титул в одну строку + подстрочник «версия · сезон» с сезонной точкой
+      и лёгким сезонным тоном фона; тап по подстрочнику = история ревизий. Десктоп не тронут:
+      все правила под media-query, подстрочник базово скрыт --- */
+(function mobHeaderUpgrade(){
+  function hexToRgba(hex, a){ const n = parseInt(hex.slice(1), 16); return 'rgba(' + ((n>>16)&255) + ',' + ((n>>8)&255) + ',' + (n&255) + ',' + a + ')'; }
+  const SEASONS = [
+    { m:[2,3,4],   word:'весна', color:'#7FA863' },
+    { m:[5,6,7],   word:'лето',  color:'#E8A05C' },
+    { m:[8,9,10],  word:'осень', color:'#D97E6A' },
+    { m:[11,0,1],  word:'зима',  color:'#7E93B8' }
+  ];
+  const sez = SEASONS.find(s => s.m.indexOf(new Date().getMonth()) !== -1) || SEASONS[0];
+  if (document.getElementById('sg-mob-head-css')) return;
+  const st = document.createElement('style'); st.id = 'sg-mob-head-css';
+  st.textContent =
+    '.mob-sub{display:none}' +   // на десктопе подстрочника нет вовсе
+    '@media (max-width:900px){' +
+    '.mob-head{background:linear-gradient(90deg,' + hexToRgba(sez.color, .10) + ',rgba(0,0,0,0) 62%),linear-gradient(180deg,rgba(255,253,246,.9),rgba(255,253,246,.55))}' +
+    '.mob-head .mob-stack{display:flex;flex-direction:column;min-width:0;flex:1 1 auto;gap:2px}' +
+    '.mob-head .mob-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:19px;line-height:1.15}' +
+    '.mob-sub{display:flex;align-items:center;gap:6px;font:600 10.5px Manrope,sans-serif;color:#8A7A5A;cursor:pointer}' +
+    '.mob-sub .mob-dot{width:8px;height:8px;border-radius:50%;background:' + sez.color + ';flex:none;box-shadow:0 0 0 3px ' + hexToRgba(sez.color, .18) + '}' +
+    '.mob-sub .mob-ver{font-weight:700;color:#64754E;letter-spacing:.02em}' +
+    '}';
+  document.head.appendChild(st);
+  const titleLeaf = Array.from(document.querySelectorAll('header, .app-header, body > div')).map(root =>
+    Array.from(root.querySelectorAll('*')).find(el => el.children.length === 0 && /умный садовод/i.test(el.textContent || ''))
+  ).find(Boolean);
+  if (!titleLeaf) return;
+  const stack = titleLeaf.parentElement;
+  const header = titleLeaf.closest('header') || stack.parentElement || stack;
+  header.classList.add('mob-head');
+  stack.classList.add('mob-stack');
+  titleLeaf.classList.add('mob-title');
+  titleLeaf.textContent = (titleLeaf.textContent || '').replace(/\s+/g, ' ').trim();   // схлопываем двухстрочность (br/переносы) в одну строку с многоточием
+  if (!stack.querySelector('.mob-sub')){
+    const sub = document.createElement('div');
+    sub.className = 'mob-sub';
+    sub.setAttribute('role', 'button');
+    sub.setAttribute('aria-label', 'Версия приложения и история ревизий');
+    sub.innerHTML = '<span class="mob-dot"></span><span class="mob-ver">v' + APP_VERSION + '</span><span>·</span><span>' + sez.word + '</span>';
+    stack.appendChild(sub);
+    sub.addEventListener('click', () => {
+      const hb = document.getElementById('historyBtn');
+      if (hb) hb.click();
+      else showToast('Умный садовод v' + APP_VERSION + ' · история ревизий: Меню → История');
+    });
+  }
 })();
 
 function mCloseSheets(){ shellApi.closeSheets(); }   // hoisted: вызывается из installBtn-обработчика
