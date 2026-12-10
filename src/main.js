@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.30-42: мобильная шапка: титул в одну строку + подстрочник «версия · сезон» с сезонной точкой и лёгким сезонным тоном фона
+// 3.84.30-46: мобильная шапка: титул в одну строку + подстрочник «версия · сезон» с сезонной точкой и лёгким сезонным тоном фона
 // 3.84.8-29: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
@@ -1348,12 +1348,12 @@ shellApi.init();
   };
 })();
 
-/* --- 3.84.42: мобильная шапка (генерация): брендовый шрифт/цвет надписи восстановлены
-      (углублённый детект оригинала + фолбэк Neucha), выравнивание низа ростка с низом букв
-      с пересчётом после загрузки веб-шрифта (document.fonts.ready) и ограничением подъёма;
-      строка 2: пилюля ревизии слева … «Меню» справа; десктоп = исходная шапка без изменений --- */
-(function mobileHeaderRebuild38442(){
-  const st = document.createElement('style'); st.id = 'sg-mob-hdr-38442';
+/* --- 3.84.46: мобильная шапка = ревизия 3.84.42 + укрупнённый шрифт надписи «Умный садовод»:
+      генерируемый header (исходный контейнер скрыт под media-query), строка 1 = росток + имя
+      (низ ростка на линии низа букв), строка 2 = пилюля ревизии слева … «Меню» справа;
+      десктоп = исходная шапка без изменений --- */
+(function mobileHeaderRebuild38446(){
+  const st = document.createElement('style'); st.id = 'sg-mob-hdr-38446';
   st.textContent =
     '.sg-mob-header{display:none}' +
     '@media (max-width:900px){' +
@@ -1364,8 +1364,8 @@ shellApi.init();
     '.sgmh-row1{display:flex;align-items:flex-end;gap:8px;margin:0;padding:0}' +
     '.sgmh-logo{line-height:0}' +
     '.sgmh-logo svg,.sgmh-logo img{width:30px;height:30px;display:inline-block}' +
-    '.sgmh-title{font-family:Neucha,"Comic Sans MS",cursive;color:#64754E;' +   // 3.84.42: брендовый фолбэк, если оригинал не найден; инлайн-копия оригинала перекроет
-    'font-size:clamp(18px,5.2vw,22px);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}' +
+    '.sgmh-title{font-family:Neucha,"Comic Sans MS",cursive;color:#64754E;' +
+    'font-size:clamp(20px,6vw,26px);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}' +   // 3.84.46: шрифт крупнее (в 3.84.42 было 18–22px)
     '.sgmh-row2{display:flex;align-items:flex-end;gap:10px;margin:2px 0 0;padding:0}' +
     '.sgmh-ver{border:none;cursor:pointer;font:700 10px/1 Manrope,sans-serif;letter-spacing:.2px;padding:4px 8px;border-radius:999px;align-self:flex-end}' +
     '.sgmh-ver.season-spring{background:rgba(126,164,84,.16);color:#4E6B3A}' +
@@ -1387,8 +1387,7 @@ shellApi.init();
     while (origHeader.parentElement && origHeader.parentElement !== document.body) origHeader = origHeader.parentElement;
   }
   const norm = s => (s || '').replace(/\s+/g, ' ').trim();
-  // 3.84.42: оригинал имени = самый глубокий элемент, СОДЕРЖАЩИЙ имя (не только точное совпадение);
-  // фолбэк — любой элемент шапки с Neucha в computed-шрифте
+  // оригинал имени = самый глубокий элемент, содержащий имя; фолбэк — любой элемент шапки с Neucha
   const cands = Array.from(origHeader.querySelectorAll('*')).filter(el => norm(el.textContent).toLowerCase().indexOf('умный садовод') !== -1);
   let titleOrig = cands.find(el => !cands.some(o => o !== el && el.contains(o))) || null;
   if (!titleOrig) titleOrig = Array.from(origHeader.querySelectorAll('*')).find(el => /neucha/i.test(getComputedStyle(el).fontFamily)) || null;
@@ -1403,7 +1402,7 @@ shellApi.init();
   if (titleOrig){
     const tcs = getComputedStyle(titleOrig);
     title.style.fontFamily = tcs.fontFamily; title.style.fontWeight = tcs.fontWeight;
-    title.style.fontStyle = tcs.fontStyle; title.style.color = tcs.color;   // бренд-шрифт и цвет оригинала
+    title.style.fontStyle = tcs.fontStyle; title.style.color = tcs.color;   // бренд-шрифт и цвет оригинала (кегль — из CSS-класса)
   }
   row1.appendChild(logo); row1.appendChild(title);
   const row2 = document.createElement('div'); row2.className = 'sgmh-row2';
@@ -1423,7 +1422,7 @@ shellApi.init();
   // вставляем соседом перед исходной шапкой и скрываем её целиком на мобильном
   origHeader.parentElement.insertBefore(hdr, origHeader);
   origHeader.classList.add('sgmh-orig');
-  // --- низ ростка = низ букв: зазор «низ строкового бокса → базовая линия» по метрикам ЗАГРУЖЕННОГО шрифта ---
+  // --- низ ростка = низ букв: зазор «низ строкового бокса → базовая линия» по метрикам загруженного шрифта ---
   function alignLogo(){
     if (!narrow()) return;
     const cs = getComputedStyle(title);
@@ -1439,13 +1438,13 @@ shellApi.init();
         gap = m.fontBoundingBoxDescent + (lh - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2;
       }
     } catch(e){}
-    gap = Math.max(0, Math.min(gap, fs * 0.3));   // 3.84.42: ограничение подъёма — защита от метрик фолбэка
+    gap = Math.max(0, Math.min(gap, fs * 0.3));   // ограничение подъёма — защита от метрик фолбэка
     logo.style.marginBottom = Math.round(gap) + 'px';
   }
   alignLogo();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => alignLogo());   // 3.84.42: пересчёт после загрузки Neucha
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => alignLogo());   // пересчёт после загрузки Neucha
   setTimeout(alignLogo, 300);
-  window.addEventListener('resize', () => { clearTimeout(window.__mh42T); window.__mh42T = setTimeout(alignLogo, 200); });   // кегль clamp меняется с шириной
+  window.addEventListener('resize', () => { clearTimeout(window.__mh46T); window.__mh46T = setTimeout(alignLogo, 200); });   // кегль clamp меняется с шириной
   menu.addEventListener('click', () => { menuBtnOrig.click(); });   // прокси открывает то же меню
   ver.addEventListener('click', () => {
     const hb = document.getElementById('historyBtn') || document.querySelector('[data-mact="historyBtn"]');
