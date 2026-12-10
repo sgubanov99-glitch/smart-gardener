@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.30-37: мобильная шапка: титул в одну строку + подстрочник «версия · сезон» с сезонной точкой и лёгким сезонным тоном фона
+// 3.84.30-41: мобильная шапка: титул в одну строку + подстрочник «версия · сезон» с сезонной точкой и лёгким сезонным тоном фона
 // 3.84.8-29: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
@@ -1348,97 +1348,104 @@ shellApi.init();
   };
 })();
 
-/* --- 3.84.37: мобильная шапка финальная: строка 1 = росток (поднят выше) + имя крупнее;
-      строка 2 = пилюля ревизии у ЛЕВОГО края окна … кнопка «Меню» с подписью у ПРАВОГО края;
-      на десктопе DOM восстанавливается в исходные позиции (wrap/unwrap), шапка прежняя --- */
-(function mobileHeader38437(){
-  const st = document.createElement('style'); st.id = 'sg-mob-hdr-38437';
+/* --- 3.84.41: мобильная шапка сгенерирована (фикс 3.84.40: лишняя верхняя строка — исходная шапка
+      скрывалась частично; теперь скрывается ВЕСЬ исходный контейнер (<header> или верхнеуровневый
+      блок до body), наша шапка вставляется СОСЕДОМ перед ним: строка 1 = росток + наименование
+      (низ выровнен), строка 2 = пилюля ревизии у левого края … кнопка «Меню» у правого;
+      десктоп = исходная шапка без изменений --- */
+(function mobileHeaderRebuild38441(){
+  const st = document.createElement('style'); st.id = 'sg-mob-hdr-38441';
   st.textContent =
+    '.sg-mob-header{display:none}' +
     '@media (max-width:900px){' +
-    '.mob-hdr{position:relative;display:flex;flex-wrap:nowrap;align-items:center;column-gap:8px;row-gap:0;' +
-    'max-width:100vw;box-sizing:border-box;padding-left:0;padding-right:0;justify-content:flex-start}' +   // 3.84.37: оба края вровень с окном
-    '.mob-hdr > *:first-child{margin-left:0!important}' +
-    '.mob-hdr::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;border-radius:2px;' +
+    '.sgmh-orig{display:none!important}' +
+    '.sg-mob-header{display:block;position:relative;padding:4px 0 6px;box-sizing:border-box;max-width:100vw}' +
+    '.sg-mob-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;' +
     'background:linear-gradient(90deg,rgba(138,155,110,0),rgba(138,155,110,.45) 30%,rgba(215,149,172,.40) 70%,rgba(138,155,110,0))}' +
-    '.mh-col{display:flex;flex-direction:column;gap:6px;width:100%;min-width:0}' +
-    '.mh-row1{display:flex;align-items:center;gap:10px;min-width:0}' +
-    '.mh-row2{display:flex;align-items:center;gap:10px;min-width:0}' +
-    '.mh-logo{transform:translateY(-5px)}' +   // 3.84.37: иконка поднята выше (в 3.84.36 было -3px)
-    '.mh-row2 #menuBtn{display:inline-flex;align-items:center;gap:8px;margin-left:auto}' +   // 3.84.37: меню прижато вправо
-    '.mob-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' +
-    'font-size:clamp(18px,5.2vw,22px);line-height:1.15;min-width:0;max-width:100%}' +   // 3.84.37: кегль имени крупнее
-    '.mob-title br{display:none}' +
-    '.mob-ver{display:inline-flex;align-items:center;flex:none;cursor:pointer;' +
-    'font:700 10px/1 Manrope,sans-serif;letter-spacing:.2px;padding:3px 7px;border-radius:999px}' +
-    '.mob-ver.season-spring{background:rgba(126,164,84,.16);color:#4E6B3A}' +
-    '.mob-ver.season-summer{background:rgba(138,155,110,.18);color:#5E7247}' +
-    '.mob-ver.season-autumn{background:rgba(232,160,92,.18);color:#8A5A2B}' +
-    '.mob-ver.season-winter{background:rgba(126,147,184,.16);color:#46587A}' +
+    '.sgmh-row1{display:flex;align-items:flex-end;gap:8px;margin:0;padding:0}' +
+    '.sgmh-logo{line-height:0}' +
+    '.sgmh-logo svg,.sgmh-logo img{width:30px;height:30px;display:inline-block}' +
+    '.sgmh-title{font-size:clamp(18px,5.2vw,22px);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}' +
+    '.sgmh-row2{display:flex;align-items:flex-end;gap:10px;margin:2px 0 0;padding:0}' +
+    '.sgmh-ver{border:none;cursor:pointer;font:700 10px/1 Manrope,sans-serif;letter-spacing:.2px;padding:4px 8px;border-radius:999px;align-self:flex-end}' +
+    '.sgmh-ver.season-spring{background:rgba(126,164,84,.16);color:#4E6B3A}' +
+    '.sgmh-ver.season-summer{background:rgba(138,155,110,.18);color:#5E7247}' +
+    '.sgmh-ver.season-autumn{background:rgba(232,160,92,.18);color:#8A5A2B}' +
+    '.sgmh-ver.season-winter{background:rgba(126,147,184,.16);color:#46587A}' +
+    '.sgmh-menu{margin-left:auto;display:inline-flex;align-items:center;gap:8px;align-self:flex-end}' +
+    '.sgmh-menu svg,.sgmh-menu img{width:20px;height:20px;flex:none}' +
     '}';
   document.head.appendChild(st);
   function narrow(){ return !!(window.matchMedia && window.matchMedia('(max-width:900px)').matches); }
-  const av = document.getElementById('appVersion');
-  if (!av) return;
-  const pill = (av.parentElement && (av.parentElement.textContent || '').trim() === (av.textContent || '').trim()) ? av.parentElement : av;
-  pill.classList.remove('mob-hide');   // ревизия видна на мобильном (скрывалась с 3.84.15)
+  const menuBtnOrig = document.getElementById('menuBtn') ||
+    Array.from(document.querySelectorAll('button')).find(b => /меню/i.test((b.textContent || '') + ' ' + (b.getAttribute('aria-label') || '')));
+  if (!menuBtnOrig) return;
+  // 3.84.41: исходный контейнер шапки ЦЕЛИКОМ: <header> или подъём до верхнеуровневого блока body
+  let origHeader = menuBtnOrig.closest('header');
+  if (!origHeader){
+    origHeader = menuBtnOrig;
+    while (origHeader.parentElement && origHeader.parentElement !== document.body) origHeader = origHeader.parentElement;
+  }
+  const norm = s => (s || '').replace(/\s+/g, ' ').trim();
+  const titleOrig = Array.from(origHeader.querySelectorAll('*')).find(el =>
+    (el.children.length === 0 || (el.children.length === 1 && String(el.children[0].tagName).toLowerCase() === 'br')) &&
+    norm(el.textContent).toLowerCase() === 'умный садовод') || null;
+  const logoOrig = Array.from(origHeader.querySelectorAll('svg,img')).find(el => !menuBtnOrig.contains(el)) || null;
+  // --- собираем нашу шапку ---
+  const hdr = document.createElement('div'); hdr.className = 'sg-mob-header';
+  const row1 = document.createElement('div'); row1.className = 'sgmh-row1';
+  const logo = document.createElement('span'); logo.className = 'sgmh-logo';
+  if (logoOrig) logo.innerHTML = logoOrig.outerHTML;   // клон ростка из исходной шапки
+  const title = document.createElement('span'); title.className = 'sgmh-title';
+  title.textContent = 'Умный садовод';
+  if (titleOrig){
+    const tcs = getComputedStyle(titleOrig);
+    title.style.fontFamily = tcs.fontFamily; title.style.fontWeight = tcs.fontWeight;
+    title.style.fontStyle = tcs.fontStyle; title.style.color = tcs.color;   // шрифт Neucha как в оригинале
+  }
+  row1.appendChild(logo); row1.appendChild(title);
+  const row2 = document.createElement('div'); row2.className = 'sgmh-row2';
   const mo = new Date().getMonth();
   const season = (mo >= 2 && mo <= 4) ? 'spring' : (mo >= 5 && mo <= 7) ? 'summer' : (mo >= 8 && mo <= 10) ? 'autumn' : 'winter';
-  pill.classList.add('mob-ver', 'season-' + season);
-  const menuBtn = document.getElementById('menuBtn') ||
-    Array.from(document.querySelectorAll('button')).find(b => /меню/i.test((b.textContent || '') + ' ' + (b.getAttribute('aria-label') || '')));
-  const hdr = (menuBtn && (menuBtn.closest('header') || menuBtn.parentElement)) || pill.parentElement;
-  if (!hdr) return;
-  hdr.classList.add('mob-hdr');
-  const lbl = menuBtn.querySelector('.mob-hide');
-  if (lbl) lbl.classList.remove('mob-hide');   // подпись «Меню» видна, иконка бургера слева от неё
-  const norm = s => (s || '').replace(/\s+/g, ' ').trim();
-  let title = Array.from(hdr.querySelectorAll('*')).find(el =>
-    (el.children.length === 0 || (el.children.length === 1 && String(el.children[0].tagName).toLowerCase() === 'br')) &&
-    norm(el.textContent).toLowerCase() === 'умный садовод');
-  if (!title) title = Array.from(hdr.children).find(c => /умный/i.test(norm(c.textContent))) || null;
-  if (!title) return;
-  title.classList.add('mob-title');
-  let iconNode = Array.from(hdr.children).find(c =>
-    c !== title && !c.contains(title) && !c.contains(menuBtn) && !c.contains(pill) &&
-    (String(c.tagName).toLowerCase() === 'svg' || String(c.tagName).toLowerCase() === 'img' || (c.querySelector && c.querySelector('svg,img')))) || null;
-  let iconEl = iconNode ? (iconNode.matches('svg,img') ? iconNode : iconNode.querySelector('svg,img')) :
-    (Array.from(hdr.querySelectorAll('svg,img')).find(el => !menuBtn.contains(el) && !pill.contains(el) && !title.contains(el)) || null);
-  if (iconEl) iconEl.classList.add('mh-logo');
-  // исходные позиции запоминаем ДО перестановки — по ним восстанавливаем десктоп
-  const orig = new Map();
-  function remember(n){ if (n && !orig.has(n)) orig.set(n, { parent: n.parentElement, next: n.nextSibling }); }
-  [iconNode, title, menuBtn, pill].forEach(remember);
-  let col = null, row1 = null, row2 = null;
-  function wrap(){   // мобиль: две строки
-    if (col) return;
-    col = document.createElement('div'); col.className = 'mh-col';
-    row1 = document.createElement('div'); row1.className = 'mh-row1';
-    row2 = document.createElement('div'); row2.className = 'mh-row2';
-    col.appendChild(row1); col.appendChild(row2);
-    const first = iconNode || title;
-    first.parentElement.insertBefore(col, first);
-    if (iconNode) row1.appendChild(iconNode);
-    row1.appendChild(title);
-    row2.appendChild(pill);      // 3.84.37: пилюля первая = у левого края окна
-    row2.appendChild(menuBtn);   // кнопка с margin-left:auto = у правого края окна
-  }
-  function put(n){
-    const o = orig.get(n); if (!o) return;
-    const ref = (o.next && o.next.parentNode === o.parent) ? o.next : null;
-    if (ref) o.parent.insertBefore(n, ref); else o.parent.appendChild(n);
-  }
-  function unwrap(){   // десктоп: узлы на исходных местах, контейнеры удалены
-    if (!col) return;
-    [pill, menuBtn, title, iconNode].forEach(put);   // обратный порядок возвращает валидность ссылок «следующий узел»
-    col.remove(); col = row1 = row2 = null;
-  }
-  function apply(){ if (narrow()) wrap(); else unwrap(); }
-  apply();
-  window.addEventListener('resize', () => { clearTimeout(window.__mh37T); window.__mh37T = setTimeout(apply, 200); });
-  pill.addEventListener('click', () => {   // мобиль: тап по ревизии = история версий; десктоп: статична
+  const ver = document.createElement('button'); ver.type = 'button';
+  ver.className = 'sgmh-ver season-' + season;
+  ver.textContent = 'v' + APP_VERSION;
+  ver.setAttribute('aria-label', 'Ревизия приложения — история версий');
+  const menu = document.createElement('button'); menu.type = 'button';
+  menu.className = (menuBtnOrig.className || '') + ' sgmh-menu';   // класс оригинала = прежний вид кнопки
+  const burger = menuBtnOrig.querySelector('svg,img');
+  menu.innerHTML = (burger ? burger.outerHTML : '') + '<span class="sgmh-menu-label">Меню</span>';   // иконка слева от подписи
+  menu.setAttribute('aria-label', 'Меню');
+  row2.appendChild(ver); row2.appendChild(menu);
+  hdr.appendChild(row1); hdr.appendChild(row2);
+  // 3.84.41: вставляем СОСЕДОМ перед исходной шапкой и скрываем её целиком — лишних строк не остаётся
+  origHeader.parentElement.insertBefore(hdr, origHeader);
+  origHeader.classList.add('sgmh-orig');
+  // --- низ ростка = низ букв: зазор «низ строкового бокса → базовая линия» по font-метрикам ---
+  function alignLogo(){
     if (!narrow()) return;
+    const cs = getComputedStyle(title);
+    const fs = parseFloat(cs.fontSize) || 20;
+    const lhRaw = parseFloat(cs.lineHeight);
+    const lh = isNaN(lhRaw) ? fs : lhRaw;
+    try {
+      const c = document.createElement('canvas').getContext('2d');
+      c.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      const m = c.measureText('Умный садовод');
+      if (m && m.fontBoundingBoxAscent != null && m.fontBoundingBoxDescent != null){
+        const gap = m.fontBoundingBoxDescent + (lh - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2;
+        logo.style.marginBottom = Math.max(0, Math.round(gap)) + 'px';
+        return;
+      }
+    } catch(e){}
+    logo.style.marginBottom = Math.round(fs * 0.18) + 'px';   // фолбэк без font-метрик
+  }
+  alignLogo();
+  window.addEventListener('resize', () => { clearTimeout(window.__mh41T); window.__mh41T = setTimeout(alignLogo, 200); });
+  menu.addEventListener('click', () => { menuBtnOrig.click(); });   // прокси открывает то же меню
+  ver.addEventListener('click', () => {
     const hb = document.getElementById('historyBtn') || document.querySelector('[data-mact="historyBtn"]');
-    if (hb) hb.click(); else showToast('Ревизия ' + (av.textContent || '').trim() + ' · история версий — в Меню');
+    if (hb) hb.click(); else showToast('Ревизия ' + ver.textContent + ' · история версий — в Меню');
   });
 })();
 
