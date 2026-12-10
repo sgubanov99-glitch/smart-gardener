@@ -1,5 +1,5 @@
 // src/main.js — точка входа (ревизия 3.79.4)
-// 3.84.30-41: мобильная шапка: титул в одну строку + подстрочник «версия · сезон» с сезонной точкой и лёгким сезонным тоном фона
+// 3.84.30-42: мобильная шапка: титул в одну строку + подстрочник «версия · сезон» с сезонной точкой и лёгким сезонным тоном фона
 // 3.84.8-29: мобильные правки ПОЭТАПНО (десктоп не трогает): инлайн-оверрайды с сохранением/восстановлением оригиналов
 // 3.84.1-7: быстрый селектор региона на панели «Схема» (рядом с 3D и Настройками)
 // 3.79.4: заголовок колонки «Посаженные цветы и декор» получает знак si-flower: use ищется подъёмом от
@@ -1348,24 +1348,24 @@ shellApi.init();
   };
 })();
 
-/* --- 3.84.41: мобильная шапка сгенерирована (фикс 3.84.40: лишняя верхняя строка — исходная шапка
-      скрывалась частично; теперь скрывается ВЕСЬ исходный контейнер (<header> или верхнеуровневый
-      блок до body), наша шапка вставляется СОСЕДОМ перед ним: строка 1 = росток + наименование
-      (низ выровнен), строка 2 = пилюля ревизии у левого края … кнопка «Меню» у правого;
-      десктоп = исходная шапка без изменений --- */
-(function mobileHeaderRebuild38441(){
-  const st = document.createElement('style'); st.id = 'sg-mob-hdr-38441';
+/* --- 3.84.42: мобильная шапка (генерация): брендовый шрифт/цвет надписи восстановлены
+      (углублённый детект оригинала + фолбэк Neucha), выравнивание низа ростка с низом букв
+      с пересчётом после загрузки веб-шрифта (document.fonts.ready) и ограничением подъёма;
+      строка 2: пилюля ревизии слева … «Меню» справа; десктоп = исходная шапка без изменений --- */
+(function mobileHeaderRebuild38442(){
+  const st = document.createElement('style'); st.id = 'sg-mob-hdr-38442';
   st.textContent =
     '.sg-mob-header{display:none}' +
     '@media (max-width:900px){' +
     '.sgmh-orig{display:none!important}' +
     '.sg-mob-header{display:block;position:relative;padding:4px 0 6px;box-sizing:border-box;max-width:100vw}' +
-    '.sg-mob-header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;' +
+    '.sg-mob-header::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;border-radius:2px;' +
     'background:linear-gradient(90deg,rgba(138,155,110,0),rgba(138,155,110,.45) 30%,rgba(215,149,172,.40) 70%,rgba(138,155,110,0))}' +
     '.sgmh-row1{display:flex;align-items:flex-end;gap:8px;margin:0;padding:0}' +
     '.sgmh-logo{line-height:0}' +
     '.sgmh-logo svg,.sgmh-logo img{width:30px;height:30px;display:inline-block}' +
-    '.sgmh-title{font-size:clamp(18px,5.2vw,22px);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}' +
+    '.sgmh-title{font-family:Neucha,"Comic Sans MS",cursive;color:#64754E;' +   // 3.84.42: брендовый фолбэк, если оригинал не найден; инлайн-копия оригинала перекроет
+    'font-size:clamp(18px,5.2vw,22px);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}' +
     '.sgmh-row2{display:flex;align-items:flex-end;gap:10px;margin:2px 0 0;padding:0}' +
     '.sgmh-ver{border:none;cursor:pointer;font:700 10px/1 Manrope,sans-serif;letter-spacing:.2px;padding:4px 8px;border-radius:999px;align-self:flex-end}' +
     '.sgmh-ver.season-spring{background:rgba(126,164,84,.16);color:#4E6B3A}' +
@@ -1380,16 +1380,18 @@ shellApi.init();
   const menuBtnOrig = document.getElementById('menuBtn') ||
     Array.from(document.querySelectorAll('button')).find(b => /меню/i.test((b.textContent || '') + ' ' + (b.getAttribute('aria-label') || '')));
   if (!menuBtnOrig) return;
-  // 3.84.41: исходный контейнер шапки ЦЕЛИКОМ: <header> или подъём до верхнеуровневого блока body
+  // исходный контейнер шапки целиком: <header> или подъём до верхнеуровневого блока body
   let origHeader = menuBtnOrig.closest('header');
   if (!origHeader){
     origHeader = menuBtnOrig;
     while (origHeader.parentElement && origHeader.parentElement !== document.body) origHeader = origHeader.parentElement;
   }
   const norm = s => (s || '').replace(/\s+/g, ' ').trim();
-  const titleOrig = Array.from(origHeader.querySelectorAll('*')).find(el =>
-    (el.children.length === 0 || (el.children.length === 1 && String(el.children[0].tagName).toLowerCase() === 'br')) &&
-    norm(el.textContent).toLowerCase() === 'умный садовод') || null;
+  // 3.84.42: оригинал имени = самый глубокий элемент, СОДЕРЖАЩИЙ имя (не только точное совпадение);
+  // фолбэк — любой элемент шапки с Neucha в computed-шрифте
+  const cands = Array.from(origHeader.querySelectorAll('*')).filter(el => norm(el.textContent).toLowerCase().indexOf('умный садовод') !== -1);
+  let titleOrig = cands.find(el => !cands.some(o => o !== el && el.contains(o))) || null;
+  if (!titleOrig) titleOrig = Array.from(origHeader.querySelectorAll('*')).find(el => /neucha/i.test(getComputedStyle(el).fontFamily)) || null;
   const logoOrig = Array.from(origHeader.querySelectorAll('svg,img')).find(el => !menuBtnOrig.contains(el)) || null;
   // --- собираем нашу шапку ---
   const hdr = document.createElement('div'); hdr.className = 'sg-mob-header';
@@ -1401,7 +1403,7 @@ shellApi.init();
   if (titleOrig){
     const tcs = getComputedStyle(titleOrig);
     title.style.fontFamily = tcs.fontFamily; title.style.fontWeight = tcs.fontWeight;
-    title.style.fontStyle = tcs.fontStyle; title.style.color = tcs.color;   // шрифт Neucha как в оригинале
+    title.style.fontStyle = tcs.fontStyle; title.style.color = tcs.color;   // бренд-шрифт и цвет оригинала
   }
   row1.appendChild(logo); row1.appendChild(title);
   const row2 = document.createElement('div'); row2.className = 'sgmh-row2';
@@ -1418,30 +1420,32 @@ shellApi.init();
   menu.setAttribute('aria-label', 'Меню');
   row2.appendChild(ver); row2.appendChild(menu);
   hdr.appendChild(row1); hdr.appendChild(row2);
-  // 3.84.41: вставляем СОСЕДОМ перед исходной шапкой и скрываем её целиком — лишних строк не остаётся
+  // вставляем соседом перед исходной шапкой и скрываем её целиком на мобильном
   origHeader.parentElement.insertBefore(hdr, origHeader);
   origHeader.classList.add('sgmh-orig');
-  // --- низ ростка = низ букв: зазор «низ строкового бокса → базовая линия» по font-метрикам ---
+  // --- низ ростка = низ букв: зазор «низ строкового бокса → базовая линия» по метрикам ЗАГРУЖЕННОГО шрифта ---
   function alignLogo(){
     if (!narrow()) return;
     const cs = getComputedStyle(title);
     const fs = parseFloat(cs.fontSize) || 20;
     const lhRaw = parseFloat(cs.lineHeight);
     const lh = isNaN(lhRaw) ? fs : lhRaw;
+    let gap = fs * 0.18;   // фолбэк без canvas-метрик
     try {
       const c = document.createElement('canvas').getContext('2d');
       c.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
       const m = c.measureText('Умный садовод');
       if (m && m.fontBoundingBoxAscent != null && m.fontBoundingBoxDescent != null){
-        const gap = m.fontBoundingBoxDescent + (lh - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2;
-        logo.style.marginBottom = Math.max(0, Math.round(gap)) + 'px';
-        return;
+        gap = m.fontBoundingBoxDescent + (lh - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2;
       }
     } catch(e){}
-    logo.style.marginBottom = Math.round(fs * 0.18) + 'px';   // фолбэк без font-метрик
+    gap = Math.max(0, Math.min(gap, fs * 0.3));   // 3.84.42: ограничение подъёма — защита от метрик фолбэка
+    logo.style.marginBottom = Math.round(gap) + 'px';
   }
   alignLogo();
-  window.addEventListener('resize', () => { clearTimeout(window.__mh41T); window.__mh41T = setTimeout(alignLogo, 200); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => alignLogo());   // 3.84.42: пересчёт после загрузки Neucha
+  setTimeout(alignLogo, 300);
+  window.addEventListener('resize', () => { clearTimeout(window.__mh42T); window.__mh42T = setTimeout(alignLogo, 200); });   // кегль clamp меняется с шириной
   menu.addEventListener('click', () => { menuBtnOrig.click(); });   // прокси открывает то же меню
   ver.addEventListener('click', () => {
     const hb = document.getElementById('historyBtn') || document.querySelector('[data-mact="historyBtn"]');
